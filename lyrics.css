@@ -1,0 +1,66 @@
+/* The lyrics layer shares the full-screen deck, transport and theme. */
+/* The expanded player's controls replace the search field in the draggable
+   caption. Leave the logo and system buttons in their native hit regions. */
+body{--action-size:38px;--action-inset:clamp(12px,1vw,18px);--action-top:calc((var(--cap) - var(--action-size)) / 2)}
+#windowBar .fs-actions{
+  display:none;position:absolute;inset:0;margin:auto;width:max-content;height:max-content;
+  align-items:center;gap:8px;-webkit-app-region:no-drag;app-region:no-drag
+}
+body:not(.mini-mode):has(#fsView:not(.hidden)) #windowBar .fs-actions{display:flex}
+.app-fullscreen #exitFullscreen{top:var(--action-top);left:var(--action-inset)}
+#exitFullscreen,.fs-actions button,#lyricFollow,.lyricMessage button{
+  background:var(--panel);color:var(--text);border:1px solid var(--border);
+  border-radius:9px;font-size:13px;font-weight:650;min-height:36px;padding:0 15px;
+  transition:background-color .18s,color .18s,border-color .18s
+}
+.fs-actions button,#exitFullscreen{
+  height:var(--action-size);min-height:0;line-height:1;margin:0;
+  place-items:center;transform:none;scale:1;flex:none
+}
+.fs-actions button{display:inline-flex;justify-content:center;gap:7px;white-space:nowrap}
+#exitFullscreen,#fsCloseBtn{width:var(--action-size);padding:0}
+.fs-actions button svg,#exitFullscreen svg{width:18px;height:18px;display:block}
+.fs-actions button:hover,#exitFullscreen:hover,.lyricMessage button:hover{
+  background:var(--panel2);color:var(--accent);border-color:var(--strong);transform:none
+}
+#fsLyricsBtn[aria-pressed=true]{background:var(--soft);border-color:var(--strong);color:var(--accent)}
+body[data-font=press] #fsLyricsBtn{font-size:11px}
+#fsView.with-lyrics{--cover:min(32vw,43vh,490px);--deck:min(35vw,480px)}
+.with-lyrics .fs-inner{width:44%;padding-inline:0}
+.with-lyrics #fsStars{mask-image:linear-gradient(to right,#000 76%,transparent)}
+#lyricsPanel:not([hidden]){
+  position:absolute;z-index:3;inset:calc(var(--cap) + 68px) 5% 5vh 46%;display:flex;flex-direction:column;
+  animation:lyricsEnter .45s cubic-bezier(.16,1,.3,1) both
+}
+@keyframes lyricsEnter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#lyricScroll{
+  position:relative;min-height:0;flex:1;overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:none;overscroll-behavior:contain;overflow-anchor:none;outline-offset:-3px;
+  mask-image:linear-gradient(transparent,#000 14%,#000 85%,transparent)
+}
+.lyricTimed::before,.lyricTimed::after{content:'';display:block;height:50%}
+.lyricTrack{position:relative;will-change:transform}
+#lyricScroll.lyricPlain{white-space:pre-wrap;overflow-wrap:anywhere;padding-block:12vh;line-height:1.75;font-weight:650;font-size:clamp(18px,2.1vw,36px)}
+.lyricLine{
+  display:block;width:100%;padding:clamp(9px,1.7vh,21px) 2px;text-align:left;overflow-wrap:anywhere;
+  font-size:calc(clamp(22px,2.65vw,48px) * var(--read-scale,1));font-weight:800;letter-spacing:-.032em;line-height:1.25;
+  transform-origin:left center;transform:scale(.91);opacity:.6;color:var(--text);
+  transition:opacity .42s ease,filter .45s ease,transform .56s cubic-bezier(.18,.85,.25,1)
+}
+.lyricLine.interlude{letter-spacing:.14em;font-size:24px}
+.lyricMessage{height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:22px;font-size:clamp(20px,2vw,34px);line-height:1.35;font-weight:700}
+#lyricFollow{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--bg);background:var(--accent);box-shadow:0 5px 25px #0005}
+@media(max-width:1330px){#miniViz{display:none}}
+@media(max-width:960px){
+  .with-lyrics .fs-controls{gap:6px}
+  .with-lyrics .fs-controls .icon-btn{width:37px;height:37px}
+  #lyricsPanel:not([hidden]){right:3%;bottom:3vh}
+}
+@media(max-width:760px){
+  #lyricsPanel:not([hidden]){left:44%}
+  .with-lyrics .fs-controls{gap:2px}
+  .player-right .icon-btn{width:30px}
+}
+@media(max-height:600px){#fsView.with-lyrics{--cover:min(30vw,35vh)}}
+body.game-mode #lyricsPanel:not([hidden]),body.game-mode .lyricLine{animation:none;transition:none;filter:none}
+@media(prefers-reduced-motion:reduce){#lyricsPanel:not([hidden]),.lyricLine{animation:none;transition:none;filter:none}}

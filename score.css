@@ -1,0 +1,222 @@
+/* Score · one motion scale; no effect ever takes input away from the player. */
+:root {
+  --score-touch:130ms;
+  --score-menu:190ms;
+  --score-out:cubic-bezier(.18,.75,.22,1);
+  --score-return:cubic-bezier(.18,.78,.26,1.05);
+}
+.score-echo,.score-glint,.score-light,.score-reflection {
+  display:block;
+  pointer-events:none;
+  user-select:none;
+}
+.score-echo,.score-glint {
+  position:fixed;
+  z-index:211;
+  overflow:hidden;
+  transform-origin:0 0;
+  contain:strict;
+}
+.score-echo {opacity:0}
+.score-glint {
+  opacity:0;
+  mask:url("app-icon.png") center/contain no-repeat;
+  background:linear-gradient(112deg,transparent 37%,#ffffff32 44%,#fff 49%,#fff 51%,#ffffff32 56%,transparent 63%) 125% 50% / 350% 100% no-repeat;
+  mix-blend-mode:screen;
+}
+.score-light,.score-reflection {
+  position:absolute;
+  opacity:0;
+  background:radial-gradient(closest-side,var(--air-main,var(--accent)),transparent 98%);
+  border-radius:50%;
+}
+.wave-frame>.score-light {
+  z-index:1;
+  width:47%;
+  aspect-ratio:1.75;
+  left:73%;
+  top:54%;
+  translate:-50% -50%;
+  mix-blend-mode:screen;
+}
+.wave-sky>.score-reflection {
+  inset:1% 2% 5% 46%;
+  background:radial-gradient(closest-side,var(--air-edge,var(--accent)),transparent 98%);
+  mix-blend-mode:screen;
+}
+.fs-art-stage>.score-light {
+  inset:-31%;
+  background:radial-gradient(closest-side,var(--air-edge,var(--accent)) 15%,transparent 100%);
+}
+body[data-score] .beat-surface { will-change:auto; }
+body[data-score] #app #main #waveArtwork,
+body[data-score] #app #playerBar #npCover { transition:none; }
+body[data-score] #app #playerBar #npCover:hover { transform:none; }
+body[data-score] #app #main .mix-active #waveArtwork,
+body[data-score] #app #main .view.active,
+body[data-score] #app #playerBar,
+body[data-score] #fsView,
+body[data-score] #fsView .fs-inner,
+body[data-score] #app .liked svg,
+body[data-score] #fsView .liked svg,
+body[data-score] #app .live-dot {animation:none}
+/* The Figma transport borrows one cover during a
+   switch. It sits above the fixed stage, independent of both live layouts. */
+.score-flight{display:contents;pointer-events:none}
+.score-flight-cover{
+  position:fixed;inset:0 auto auto 0;z-index:213;display:block;
+  transform-origin:0 0;pointer-events:none;user-select:none;
+}
+.score-flight-pixels,.score-flight-tail{
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  pointer-events:none;user-select:none;
+}
+.score-flight-pixels{box-shadow:0 8px 26px #09090c30}
+.score-flight-tail{opacity:0}
+.score-flight-cover>.score-flight-tail{
+  inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);
+  border-radius:11%;filter:blur(4px);
+  background:color-mix(in srgb,var(--air-edge) 28%,var(--panel2));
+}
+body[data-score] .score-flight-masked{opacity:0!important}
+body:is(.game-mode,.score-sleep,.score-economy) .score-flight{display:none}
+body:is(.game-mode,.score-sleep,.score-economy)[data-score] .score-flight-masked{opacity:1!important}
+@media (prefers-reduced-motion:reduce){
+  .score-flight{display:none}
+  body[data-score] .score-flight-masked{opacity:1!important}
+}
+@media (forced-colors:active){
+  .score-flight-tail{display:none}
+}
+/* Shared matte selection plate. If its geometry is unavailable, the original
+   aria-current appearance stays intact as the no-JavaScript fallback. */
+body[data-score] #app #sidebar[data-score-rail] {
+  --score-rail-fill:color-mix(in srgb,var(--wash) 96%,var(--picked-accent) 4%);
+}
+#sidebar>.score-rail-plate {
+  position:absolute;inset:0 auto auto 0;z-index:0;
+  display:block;pointer-events:none;user-select:none;transform-origin:0 0;
+}
+#sidebar>.score-rail-plate[hidden] {display:none}
+.score-rail-plate::before,.score-rail-smear {
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:var(--score-rail-fill);
+}
+.score-rail-plate::before {
+  content:"";z-index:1;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 7%,transparent);
+}
+.score-rail-smear {
+  opacity:0;
+  filter:blur(3px);
+}
+body[data-score] #app #sidebar[data-score-rail] :is(.nav-item,#shelfButton) {
+  position:relative;z-index:1;
+}
+body[data-score] #app #sidebar[data-score-rail] :is(.nav-item,#shelfButton)[aria-current=page] {
+  background:transparent;box-shadow:none;color:var(--text);
+}
+body[data-score] #app #sidebar[data-score-rail] :is(.nav-item,#shelfButton)[aria-current=page] svg {
+  color:var(--accent);
+}
+body[data-score] #app #sidebar[data-score-rail] :is(.nav-item,#shelfButton)[aria-current=page]::after {
+  content:none;
+}
+body[data-score] #app #sidebar[data-score-rail] :is(.nav-item,#shelfButton)[aria-current=page]:not(:focus-visible) {
+  outline:none;
+}
+body[data-score] #app #sidebar[data-score-rail] :is(.nav-item,#shelfButton):focus-visible {
+  outline:2px solid var(--accent);outline-offset:1px;
+}
+body[data-score] #app:has(#shelf:popover-open) #sidebar[data-score-rail] #shelfButton:not([aria-current=page]) {
+  background:var(--wash);box-shadow:none;color:var(--text);
+}
+body:is(.score-economy,.score-sleep,.game-mode) .score-rail-smear {display:none}
+@media (prefers-reduced-motion:reduce) {
+  .score-rail-smear {display:none}
+}
+@media (forced-colors:active) {
+  .score-rail-plate::before {border:1px solid Highlight}
+  .score-rail-smear {display:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+  body[data-score].playing:not(.score-sleep,.game-mode,.score-locked) :is(#npCover,#waveArtwork,#fsArt) { will-change:transform; }
+  /* Same spatial rhythm from a compact bar to the reading stage. */
+  body[data-score]:not(.game-mode) :is(button,[role=button],.track-row,.track-card) {
+    transition-property:color,background-color,border-color,box-shadow,opacity,scale,transform;
+    transition-duration:var(--score-touch);
+    transition-timing-function:var(--score-out);
+  }
+  body[data-score]:not(.game-mode,[data-motion=off]) :is(button,[role=button]):not(:disabled,#waveArtwork,#npCover,.track-row,.track-card,.lyricLine) {
+    transition:color var(--score-touch),background-color var(--score-touch),border-color var(--score-touch),
+      box-shadow var(--score-touch),opacity var(--score-touch),transform 210ms ease-out,
+      scale 290ms cubic-bezier(.2,.72,.24,1);
+  }
+  body[data-score]:not(.game-mode,[data-motion=off]) :is(button,[role=button]):not(:disabled,#waveArtwork,#npCover,.track-row,.track-card,.lyricLine):is(:active,.score-press) {
+    scale:.96;
+    transition-duration:130ms;
+    transition-timing-function:cubic-bezier(.32,0,.24,1);
+  }
+  body[data-score]:not(.game-mode) :is(.controls,.fs-controls)>button:active {transform:none}
+  body[data-score]:not(.game-mode) :is(.controls,.fs-controls)>button:active svg {transform:none}
+  body[data-score]:not(.game-mode) :is(input[type=range],#fsBar,#waveBar) {
+    transition:scale var(--score-menu) var(--score-return);
+    transform-origin:50% 50%;
+  }
+  body[data-score]:not(.game-mode) input[type=range]:active::-webkit-slider-thumb {scale:1.18}
+  /* Use two command-matched shapes. Reversing mid-morph continues from the
+     current path, instead of swapping the playback button in the document. */
+  @supports (d:path("M0 0 L1 1")) {
+    body[data-score] :is(#playBtn,#fsPlayBtn)>svg:first-child {opacity:1}
+    body[data-score] :is(#playBtn,#fsPlayBtn)>svg:last-child {opacity:0}
+    body[data-score] :is(#playBtn,#fsPlayBtn)>svg:first-child path {
+      d:path("M6 4 L12.55 7.72 L12.55 16.28 L6 20 Z M12.45 7.66 L20 11.96 L20 12.04 L12.45 16.34 Z");
+      stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;
+      transition:d 166ms var(--score-out);
+    }
+    body[data-score] :is(#playBtn,#fsPlayBtn).playing-now>svg:first-child path {
+      d:path("M6 4.65 L10 4.65 L10 19.35 L6 19.35 Z M14 4.65 L18 4.65 L18 19.35 L14 19.35 Z");
+    }
+  }
+  body[data-score]:not(.game-mode) :is(#trackMenu,#shelf,#queueDrawer,#eqPanel,#deckPreview,#lookDock,#atlasFinder) {
+    animation:none;
+    transition:opacity 155ms var(--score-out),transform var(--score-menu) var(--score-return),
+      display var(--score-menu) allow-discrete,overlay var(--score-menu) allow-discrete;
+  }
+  body[data-score] #lookDock {transform-origin:top right}
+  body[data-score] #deckPreview {transform-origin:bottom center}
+  body[data-score] :is(#queueDrawer.hidden,#eqPanel.hidden,#deckPreview[hidden],#trackMenu:not(:popover-open),#shelf:not(:popover-open),#lookDock:not(:popover-open)) {
+    opacity:0;transform:translateY(5px) scale(.978);pointer-events:none;
+  }
+  @starting-style {
+    body[data-score] :is(#queueDrawer:not(.hidden),#eqPanel:not(.hidden),#deckPreview:not([hidden]),#trackMenu:popover-open,#shelf:popover-open,#lookDock:popover-open) {
+      opacity:0;transform:translateY(8px) scale(.97)
+    }
+  }
+  body[data-score]:not(.game-mode) #modalRoot[open] .modal {
+    animation:score-focus 195ms var(--score-out) backwards;
+    transform-origin:center;
+  }
+  @keyframes score-focus {
+    from {opacity:0;transform:scale(.99)}
+    to {opacity:1;transform:none}
+  }
+  body[data-score]:not(.game-mode) #toasts .toast {animation:score-rise 180ms var(--score-out) backwards}
+  @keyframes score-rise {
+    from {opacity:0;transform:translateY(9px) scale(.988)}
+    to {opacity:1;transform:none}
+  }
+}
+body.score-economy :is(.score-glint,.score-reflection){display:none}
+body.score-economy #app :is(#lookDock,#shelf,#queueDrawer,#eqPanel,#trackMenu),
+body.score-economy :is(#modalRoot .modal,#atlasFinder){backdrop-filter:none!important}
+body.score-sleep *,body.score-sleep *::before,body.score-sleep *::after {
+  animation-play-state:paused!important;
+  transition:none!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  body[data-score] *,body[data-score] *::before,body[data-score] *::after {
+    animation:none!important;transition:none!important;
+  }
+  body[data-score] :is(.score-reflection,.score-echo,.score-glint,.score-light) {display:none}
+}

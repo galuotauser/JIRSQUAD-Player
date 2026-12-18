@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JIRSQUAD · Громкость</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#101116;color:#f1f1f5;font:15px "Segoe UI",sans-serif}
+main{width:min(480px,92vw)}
+header,footer,.control{display:flex;align-items:center;justify-content:space-between}
+header{margin-bottom:20px}
+h1{font-size:21px;font-weight:600;letter-spacing:-.4px;margin:0}
+output{font-variant-numeric:tabular-nums;color:#afc99f;font-size:20px}
+section{display:grid;place-items:center;height:190px;background:linear-gradient(115deg,#242732,#1d1f29);border:1px solid #373944;border-radius:22px;box-shadow:0 20px 55px #0003}
+.control{width:136px;transform:scale(2.5);transition:transform .28s ease}
+@media(max-width:410px){.control{transform:scale(1.85)}}
+.control.small{transform:scale(1)}
+button{font:inherit;cursor:pointer;background:none;color:inherit;border:0;border-radius:8px;padding:0}
+button:focus-visible,input:focus-visible{outline:1px solid #c1e1ad;outline-offset:3px}
+#mute{width:30px;height:34px;display:grid;place-items:center;color:#c5c6cf;transition:color .16s}
+#mute:hover{color:white}
+#mute svg{width:19px;overflow:visible}
+.track{width:96px;height:34px;position:relative;display:grid;align-items:center}
+.track svg{width:100%;overflow:visible}
+input{position:absolute;inset:0;margin:0;width:100%;height:100%;appearance:none;background:transparent;cursor:pointer;touch-action:pan-y}
+input::-webkit-slider-thumb{appearance:none;width:8px;height:24px;background:transparent}
+input::-moz-range-thumb{width:8px;background:transparent;border:0}
+footer{margin-top:19px;color:#c6c7d0;font-size:14px}
+footer button{padding:9px 13px;background:#22242d}
+footer button:hover{background:#30323c;color:white}
+p{color:#999ba9;font-size:13px;line-height:1.55;margin-top:22px}
+kbd{font:inherit;border:1px solid #42434d;border-radius:5px;padding:0 5px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+  <header><h1>Громкость</h1><output for="volume">28 %</output></header>
+  <section>
+    <div class="control">
+      <button id="mute" aria-label="Выключить звук" aria-keyshortcuts="M">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true">
+          <path id="speaker" fill="currentColor" stroke="none" d="M11 5.8Q11 4.5 10 5.3L5.5 9H2.8Q2 9 2 10V14Q2 15 2.8 15H5.5L10 18.7Q11 19.5 11 18.2Z"/>
+          <path class="arc" d="M14.7 9Q17.1 12 14.7 15"/>
+          <path class="arc" d="M17.6 6.8Q22 12 17.6 17.2"/>
+          <path class="arc" d="M20.4 4.5Q26.5 12 20.4 19.5"/>
+          <path id="cross" d="M15.5 9.5L20.5 14.5M20.5 9.5L15.5 14.5"/>
+        </svg>
+      </button>
+      <div class="track">
+        <svg viewBox="0 0 96 24" aria-hidden="true">
+          <defs>
+            <linearGradient id="sage" gradientUnits="userSpaceOnUse" x1="4" x2="92"><stop stop-color="#789963"/><stop offset="1" stop-color="#b6d59f"/></linearGradient>
+            <linearGradient id="pearl" x2="0" y2="1"><stop stop-color="#e1efd5"/><stop offset=".48" stop-color="#a8c995"/><stop offset="1" stop-color="#789865"/></linearGradient>
+          </defs>
+          <g fill="none" stroke-width="2.6" stroke-linecap="round">
+            <path id="base" stroke="#424550"/>
+            <path id="fill" stroke="url(#sage)"/>
+          </g>
+          <circle id="halo" fill="#b9e598" opacity=".14"/>
+          <circle id="knob" fill="url(#pearl)"/>
+        </svg>
+        <input id="volume" type="range" min="0" max="100" value="28" aria-label="Громкость">
+      </div>
+    </div>
+  </section>
+  <footer><button id="demo">▶ Убавить звук</button><button id="size">Реальный размер</button></footer>
+  <p>Потяните ползунок или нажмите на динамик. Клавиша <kbd>M</kbd> выключает звук и возвращает прежний уровень.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s), slider=$('#volume'), arcs=document.querySelectorAll('.arc');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let target=28, level=28, previous=28, hover=false, down=false, lift=0, frame=0, last=0, demoStart=null;
+function setLevel(value){
+  target=Math.round(Math.max(0,Math.min(100,value)));
+  slider.value=target;
+  $('output').value=target+' %';
+  $('#mute').ariaLabel=target?'Выключить звук':'Вернуть звук';
+  if(target && demoStart===null)previous=target;
+  requestDraw();
+}
+function requestDraw(){if(!frame)frame=requestAnimationFrame(draw)}
+function ease(x){
+  x=Math.max(0,Math.min(1,x));
+  return x*x*(3-2*x);
+}
+function draw(now){
+  const dt=Math.min(40,now-last);last=now;
+  if(demoStart!==null){
+    const elapsed=now-demoStart;
+    setLevel(90*(1-ease((elapsed-320)/2100)));
+    if(elapsed>=2420)stopDemo();
+  }
+  const desired=down ? 1 : hover ? .48 : 0;
+  level+=(target-level)*(reduced.matches?1:1-Math.exp(-dt/45));
+  lift+=(desired-lift)*(reduced.matches?1:1-Math.exp(-dt/85));
+  if(Math.abs(level-target)<.015)level=target;
+  if(Math.abs(lift-desired)<.002)lift=desired;
+  const head=4+level*.88;
+  const y=x=>12-3*lift*Math.exp(-(((x-head)/9)**2));
+  function curve(end){
+    let d='M4 '+y(4);
+    for(let x=5;x<end;x++)d+=' L'+x+' '+y(x);
+    return d+' L'+end+' '+y(end);
+  }
+  $('#base').setAttribute('d',curve(92));
+  $('#fill').setAttribute('d',curve(head));
+  for(const circle of [$('#knob'),$('#halo')]){
+    circle.setAttribute('cx',head);
+    circle.setAttribute('cy',y(head));
+  }
+  $('#knob').setAttribute('r',3.65+lift*.85);
+  $('#halo').setAttribute('r',3.65+lift*4.8);
+  const mute=1-ease(level/1.5);
+  arcs.forEach((arc,i)=>{
+    const strength=i?ease((level-(i===1?27:61))/18):1-mute;
+    const scale=(.65+.35*strength)*(.83+.17*level/100);
+    arc.style.opacity=strength;
+    arc.setAttribute('transform','translate(12 12) scale('+scale+') translate(-12 -12)');
+  });
+  $('#cross').style.opacity=mute;
+  $('#cross').setAttribute('transform','translate(18 12) scale('+mute+') translate(-18 -12)');
+  $('#speaker').setAttribute('transform','translate('+(-.85*mute)+' 0)');
+  frame=0;
+  if(level!==target||lift!==desired||demoStart!==null)requestDraw();
+}
+function stopDemo(){demoStart=null;$('#demo').textContent='▶ Убавить звук'}
+$('#demo').onclick=()=>{
+  if(demoStart!==null)return stopDemo();
+  demoStart=performance.now();
+  $('#demo').textContent='■ Остановить';
+  requestDraw();
+};
+$('#mute').onclick=()=>{stopDemo();setLevel(target?0:previous)};
+slider.oninput=()=>{stopDemo();setLevel(+slider.value)};
+slider.onpointerenter=()=>{hover=true;requestDraw()};
+slider.onpointerleave=()=>{hover=false;requestDraw()};
+slider.onpointerdown=()=>{stopDemo();down=true;requestDraw()};
+for(const name of ['pointerup','pointercancel','blur'])window.addEventListener(name,()=>{down=false;requestDraw()});
+document.onkeydown=e=>{
+  if(e.code==='KeyM'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)$('#mute').click();
+};
+$('#size').onclick=()=>{
+  $('#size').textContent=$('.control').classList.toggle('small')?'Увеличить':'Реальный размер';
+};
+requestDraw();
+</script>
+</html>

@@ -1,0 +1,932 @@
+/* JIRSQUAD / Folio. An album sleeve, its liner notes and a compact tape transport.
+   The selected accent tints the whole palette. Artwork adds reflected light. */
+@property --air-main {syntax:"<color>";inherits:true;initial-value:#ad6844}
+@property --air-edge {syntax:"<color>";inherits:true;initial-value:#49515c}
+body[data-font=onest] {
+  --type:Onest,"Segoe UI",sans-serif;
+  --display:"Libertinus Serif",Georgia,serif;
+  --mark:Unbounded,Onest,sans-serif;
+  --air-main:color-mix(in srgb,var(--picked-accent) 60%,#7d7566);
+  --air-edge:#607487;
+  --album-tone:var(--air-main);
+  --surface-fill:100%;
+  --well:color-mix(in srgb,var(--panel) 80%,var(--bg2));
+  --wash:color-mix(in srgb,var(--text) 6%,var(--panel));
+  --transport:color-mix(in srgb,var(--air-main) 6%,var(--panel));
+  --soft:color-mix(in srgb,var(--picked-accent) 10%,var(--panel));
+  --hush:color-mix(in srgb,var(--text) 7%,transparent);
+  --quiet:color-mix(in srgb,var(--text) 8%,var(--muted));
+  --air-shadow:0 12px 38px #04040930,0 2px 6px #04040926;
+  --disc-shadow:0 1px 3px #0001,0 5px 12px #0002;
+  --window-tint:color-mix(in srgb,var(--air-edge) 6%,var(--panel));
+  --window-edge:color-mix(in srgb,var(--text) 10%,transparent);
+  --folio-radius:clamp(8px,.72vw,14px);
+  --section-gap:clamp(20px,3.8vh,38px);
+  --title:clamp(28px,3.3vw,56px);
+  --subhead:clamp(20px,1.8vw,33px);
+  --weight:460;
+  --label:clamp(13px,1vw,17px);
+  --caption:clamp(12px,.89vw,15px);
+  --gutter:clamp(18px,2.4vw,48px);
+  font-variant-numeric:lining-nums;font-synthesis:style;
+  letter-spacing:-.012em;
+}
+body[data-scheme=light]{
+  --air-shadow:0 18px 38px #342f2812,0 2px 6px #342f2814;
+  --disc-shadow:0 2px 6px #4e423516;
+  --shade-ink:#393b42;
+}
+body[data-scheme=light] :is(#launch,.brand-cap,.fs-eyebrow) img{filter:brightness(.13)}
+/* Give the original mark an ink backing. Filtering the whole image would
+   darken its backing too, losing the mark on the paper theme. */
+body[data-scheme=light] #app #playerBar #npCover[src="app-icon.png"],
+body[data-scheme=light] #app img.app-art,body[data-scheme=light] #fsView img.app-art{
+  filter:none;background-color:var(--text)
+}
+body[data-font=onest] #app{
+  background:var(--bg);
+}
+body:not(.mini-mode)[data-font=onest] #windowBar{
+  background:var(--bg);border-bottom-color:transparent;
+}
+body:not(.mini-mode)[data-font=onest] #windowBar .brand-cap{
+  font-family:var(--mark);letter-spacing:-.045em;font-size:clamp(12px,1vw,16px);font-weight:770;
+}
+body:not(.mini-mode) #windowBar .brand-cap img{width:32px;height:32px;margin-right:2px}
+body:not(.mini-mode)[data-font=onest] #windowBar .search-box.surface{
+  background:color-mix(in srgb,var(--panel) 96%,var(--air-edge));border:1px solid var(--hush);
+  border-radius:12px;
+}
+#windowBar .search-box input{font-weight:450;font-size:14px}
+#windowBar .search-box kbd{font-family:var(--type);font-size:11px;letter-spacing:0;border:0;color:var(--quiet);background:var(--hush);border-radius:5px}
+#windowBar #topbar .search-box:focus-within{box-shadow:0 0 0 2px var(--accent)}
+#windowBar #topbar #searchInput:focus-visible{outline:none}
+#windowBar #topbar .profile-button{width:36px;height:36px;border-radius:10px;border:0;color:var(--quiet);background:none}
+#windowBar #topbar .profile-button:hover{background:var(--wash);color:var(--text)}
+#windowBar .top-actions .folio-glyph{display:block;width:20px;height:20px}
+#windowBar .window-actions .folio-glyph{stroke-width:1.8}
+body[data-font=onest] #app #main{padding-top:clamp(12px,1.9vh,23px)}
+body[data-font=onest] #app #main .view{padding-top:0}
+body[data-font=onest] #app #main .view:not(#view-home){padding-top:clamp(5px,.8vh,10px)}
+/* The floating rail keeps exactly the established tab order; the inset
+   strike on the current tab remains recognizable without color. */
+body[data-navigation=floating]:not(.mini-mode)[data-font=onest] #app #sidebar{
+   background:var(--transport);border:none;
+   box-shadow:var(--disc-shadow);border-radius:18px;padding:8px;
+}
+body[data-font=onest][data-navigation=floating] #app #sidebar :is(.nav-item,#shelfButton){
+  border-radius:11px;color:var(--quiet);position:relative;outline:none;
+}
+body[data-font=onest][data-navigation=floating] #app #sidebar :is(.nav-item,#shelfButton):hover{
+  background:var(--wash);color:var(--text)
+}
+body[data-font=onest][data-navigation=floating] #app #sidebar :is(.nav-item,#shelfButton)[aria-current=page]{
+  background:color-mix(in srgb,var(--accent) 15%,var(--panel));color:var(--accent);box-shadow:none;
+}
+body[data-font=onest][data-navigation=floating] #app #sidebar :is(.nav-item,#shelfButton)[aria-current=page]::after{
+  content:"";position:absolute;left:0;top:27%;width:2.5px;height:46%;background:var(--accent);display:block;
+  border-radius:0 3px 3px 0;
+}
+body[data-font=onest][data-navigation=floating] #app #sidebar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+body[data-font=onest] #app #sidebar button .nav-ico,body[data-font=onest] #app #sidebar button svg{color:inherit}
+body[data-font=onest] #app #sidebar button svg{width:20px;height:20px;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* Horizon pressing. Both the index dial and the physical mark are in
+   source image coordinates, so they stay centered after responsive crops. */
+body[data-font=onest] #app #main #view-home .mix-heading{
+  margin:0 0 14px;min-height:clamp(244px,min(22vw,34vh),408px);
+  border:0;border-radius:clamp(10px,1.24vw,21px);background:#161310;
+  padding:clamp(25px,3.2vw,64px) clamp(28px,3.85vw,74px);box-shadow:var(--air-shadow);
+}
+body[data-font=onest] #main .wave-sky::after{
+  background:linear-gradient(90deg,#0d0e10fa 0%,#121214b3 30%,#090a0d26 55%,transparent 73%),
+    linear-gradient(0deg,#08090c33,transparent 58%);
+}
+body[data-font=onest] #app #main .wave-frame .sun-mark{width:8.6%}
+body[data-font=onest] #app #main .mix-heading h1{
+  color:#fff9ef;font-family:var(--display);font-size:clamp(52px,6.15vw,118px);font-weight:400;
+  margin:clamp(6px,1.4vh,18px) 0 10px -.028em;letter-spacing:-.068em;line-height:1;
+}
+#main .mix-heading h1 em{font-weight:400;letter-spacing:-.052em;font-style:normal;display:inline-block;transform:skewX(-11deg);transform-origin:20% 75%;padding-right:.15em}
+body[data-font=onest] #app #main #waveSummary{
+  font:450 clamp(13px,1vw,17px)/1.44 var(--type);color:#ede8e4;max-width:44ch;text-wrap:pretty
+}
+body[data-font=onest] #app #main .mix-meta{
+  color:var(--scene-label);font-weight:650;letter-spacing:.13em;font-size:clamp(10px,.78vw,13px);
+}
+body[data-font=onest] #app #main .mix-heading .hero-btns{margin-top:clamp(16px,2.4vh,30px);gap:10px}
+body[data-font=onest] #app #main #view-home #wavePlayBtn,
+body[data-font=onest] #app #main .btn-primary,
+body[data-font=onest] #modalRoot .btn-primary,#fsView #fsPlayBtn,
+body[data-font=onest] #app #playerBar #playBtn{
+  background:var(--picked-accent);color:var(--accent-ink);border:none;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent),0 4px 14px #0001;
+}
+body[data-font=onest] #app #main .btn-primary,body[data-font=onest] #app #main .btn-ghost{
+  font-weight:620;font-size:13px;border-radius:9px;padding-inline:16px;line-height:1.3;
+}
+body[data-font=onest] #app #main #view-home #wavePlayBtn{padding-inline:25px;min-height:44px;font-size:15px;border-radius:32px;line-height:1;box-shadow:0 0 0 1px #ffffff38}
+body[data-font=onest] #app #main #view-home #waveRefresh{border:1px solid #fff3;background:#302f2fa6;min-height:44px;min-width:44px}
+body[data-font=onest] #app #main #view-home #waveRefresh:hover{background:#fff;color:#161517}
+body[data-font=onest] #app #main .mix-heading .hero.mix-active{border-radius:var(--folio-radius);border:none;box-shadow:0 12px 35px #0f09076b}
+body[data-font=onest] #app #main .mix-heading .hero.mix-active #waveArtwork{border-radius:inherit}
+body[data-font=onest] #app #main #homeJump{margin-bottom:0}
+body[data-font=onest] #app #main #homeJump button{border:none;background:var(--hush);border-radius:8px;padding:6px 12px;gap:8px}
+body[data-font=onest] #app #main #homeJump button:hover{background:var(--wash)}
+/* Horizontal sleeves. Reserve real space for artist credit and touch targets. */
+#app #main #view-home .section-heading{margin:clamp(16px,2.4vh,30px) 0 13px}
+#app #main #view-home .section-title{font-size:var(--subhead);letter-spacing:-.037em;font-weight:650}
+#app #main #view-home #mixCount{font-size:var(--caption);font-weight:480;color:var(--muted);font-variant-numeric:tabular-nums}
+#app #main #view-home #mixLayout, #app #main .rail-arrows button{
+  background:var(--hush);color:var(--quiet);border:0;border-radius:50%;
+}
+#app #main #view-home #mixLayout:hover,#app #main .rail-arrows button:enabled:hover{background:var(--wash);color:var(--accent)}
+#app #main #view-home .rail-arrows button:disabled{opacity:.42}
+#app #main #view-home.show-sleeves #waveGrid:not(:empty){border:0}
+#app #main #view-home :is(.track-grid:not(#waveGrid),.show-sleeves #waveGrid){--gap:clamp(12px,1.25vw,24px)}
+#app #main #view-home.show-sleeves #waveGrid .track-card,
+#app #main #view-home .track-grid:not(#waveGrid) .track-card{
+  position:relative;border:0;background:transparent;
+}
+#app #main #view-home.show-sleeves #waveGrid .tc-cover-wrap,
+#app #main #view-home .track-grid:not(#waveGrid) .tc-cover-wrap{
+  border-radius:var(--folio-radius);box-shadow:var(--disc-shadow)
+}
+#app #main #view-home.show-sleeves #waveGrid .tc-title,
+#app #main #view-home .track-grid:not(#waveGrid) .tc-title{font-size:var(--label);font-weight:640;letter-spacing:-.019em}
+#app #main #view-home .tc-artist,#app #main .tc-why{
+  font-size:var(--caption);color:var(--quiet);font-weight:430;
+}
+#app #main #view-home .tc-foot :is(.dur,.icon-btn){font-variant-numeric:tabular-nums}
+#app #main #view-home .tc-play{color:var(--accent-ink);background:var(--picked-accent);box-shadow:0 3px 14px #0004}
+@media(min-width:1220px){#app #main #view-home .track-grid{--columns:6}}
+@media(min-width:1680px){#app #main #view-home .track-grid{--columns:7}}
+@media(min-width:2080px){#app #main #view-home .track-grid{--columns:8}}
+/* Listening desk */
+body[data-font=onest]:not(.mini-mode) #app #playerBar.surface{
+  background-color:var(--transport);border-color:var(--hush);box-shadow:0 -4px 25px #0503030a;
+}
+body[data-font=onest] #app #playerBar .controls #playBtn{border-radius:50%}
+body[data-font=onest] #app #playerBar #npCover{border-radius:8px;box-shadow:var(--disc-shadow)}
+body[data-font=onest]:not(.mini-mode) #app #playerBar #npTitle{font-weight:640;letter-spacing:-.015em}
+body[data-font=onest] #app #playerBar #npArtist{color:var(--muted);font-weight:430}
+body[data-font=onest] #app #playerBar #deckToggle{border:0;background:var(--transport);box-shadow:0 -2px 5px #09090908}
+#app #playerBar .player-right :is(.icon-btn,.player-tools) svg{stroke-width:1.65}
+#app #playerBar .time,#fsView .fs-times,#app .tr-dur{font-variant-numeric:tabular-nums;color:var(--quiet);font-weight:450}
+body.mini-mode[data-font=onest] #app #playerBar.surface{
+  background:var(--transport);
+}
+body.mini-mode[data-font=onest] #windowBar{background:color-mix(in srgb,var(--transport) 82%,var(--bg));border:none;border-radius:7px 7px 0 0}
+/* The native range handles pointer, touch and keyboard input over the SVG. */
+.volume-track{position:relative;display:grid;align-items:center;width:clamp(65px,8vw,96px);min-width:42px;height:30px}
+body.mini-mode .volume-track{width:100%;max-width:85px}
+.volume-track svg{width:100%;overflow:visible;pointer-events:none}
+.volume-track .base{stroke:color-mix(in srgb,var(--text) 19%,transparent)}
+.volume-track .halo{fill:var(--control-accent)}
+.volume-track .fill{stroke:var(--picked-accent)}
+.volume-track .knob{fill:var(--picked-accent);stroke:var(--window-edge);stroke-width:.7}
+#app #playerBar .volume-track #volumeBar{
+  position:absolute;inset:0;display:block;margin:0;padding:0;width:100%;max-width:none;min-width:0;
+  height:100%;background:transparent;touch-action:pan-y;
+}
+#volumeBar::-webkit-slider-thumb{width:8px;height:24px;background:transparent;box-shadow:none}
+#volumeBar::-moz-range-thumb{width:8px;background:transparent;border:none}
+#muteBtn svg{overflow:visible}
+@media(forced-colors:active){
+  .volume-track svg{visibility:hidden}
+  #app #playerBar .volume-track #volumeBar{appearance:auto}
+  #volumeBar::-webkit-slider-thumb{appearance:auto}
+}
+body.mini-mode[data-font=onest] #app #playerBar #npCover{border-radius:6px}
+body.mini-mode[data-font=onest] #app #playerBar #npTitle{font-size:13px}
+/* Full screen has a physical sleeve with a long, softly colored shadow.
+   Keep the reading half of the spread neutral, even under extreme covers. */
+body[data-font=onest] #fsView{
+  --stage-fill:100%;
+  --stage-tint:color-mix(in srgb,var(--panel) 91%,var(--air-main));
+  background:var(--bg);
+}
+body[data-font=onest] #fsView::before{
+  display:none;
+}
+body[data-font=onest] #fsView #fsArt{
+  border-radius:clamp(8px,.95vw,16px);box-shadow:0 26px 64px #08070847,0 5px 10px #08070830;
+}
+#fsView .fs-eyebrow{display:flex;align-items:center;gap:9px;font-weight:660;letter-spacing:.16em;font-size:11px}
+#fsView.with-lyrics .fs-eyebrow{display:none}
+body[data-font=onest]:not(.game-mode) #fsView.with-lyrics::before{
+  content:"";display:block;position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 75% 110% at 15% 50%,color-mix(in srgb,var(--album-tone) 32%,transparent),transparent 90%);
+}
+body[data-font=onest] #fsView.with-lyrics:not(.lyrics-centered) .fs-meta{
+  text-align:left;width:min(var(--deck),max(205px,var(--cover)));max-width:95%;
+}
+body[data-font=onest] #fsView.with-lyrics #fsTitle{font-family:var(--type);font-weight:730}
+#fsView .fs-eyebrow img{display:block;width:24px;height:24px}
+body[data-font=onest] #fsView #fsTitle{font-family:var(--display);font-weight:700;letter-spacing:-.038em;line-height:1.035;padding-bottom:.06em}
+body[data-font=onest] #fsView #fsArtist{font-weight:450;letter-spacing:-.02em;color:var(--quiet)}
+body[data-font=onest] #fsView #fsSource{color:var(--muted)}
+body[data-font=onest] #windowBar .fs-actions button{background:var(--hush);color:var(--text);border-radius:10px}
+body[data-font=onest] #windowBar .fs-actions button:is([aria-pressed=true],[aria-expanded=true],:hover){background:var(--panel);color:var(--accent)}
+#fsView #lyricScroll .lyricLine{
+  font-weight:710;letter-spacing:-.036em;line-height:1.2;color:var(--text);
+  font-size:clamp(20px,calc(3.55vw / var(--ui-scale,1)),50px);
+  opacity:var(--strength,.4);filter:blur(var(--soften,2px));transform:scale(var(--size,.83));
+  transition:none;white-space:pre-wrap;
+}
+#fsView #lyricScroll.browsing .lyricLine,#fsView #lyricScroll .lyricLine:focus-visible{
+  opacity:.86;filter:none;
+}
+#fsView #lyricScroll .lyricLine>span{
+  position:relative;display:inline-block;max-width:100%;vertical-align:baseline;
+}
+#fsView #lyricScroll .lyricLine[aria-current]>span[style]{
+  /* Paint the glyph once so its antialiased edge has the same ink as its face. */
+  --ink:color-mix(in srgb,var(--control-accent) var(--glow,0%),var(--text));
+  background-image:linear-gradient(90deg,var(--ink) calc(var(--fill) - 8px),var(--text) calc(var(--fill) + 8px));
+  background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+@media(forced-colors:active){
+  #fsView #lyricScroll .lyricLine[aria-current]>span[style]{background:none;color:CanvasText}
+}
+#fsView #lyricScroll .lyricTranslation{font-size:.57em;letter-spacing:-.012em;line-height:1.35;margin-top:.38em;color:var(--quiet)}
+#fsView .lyricTools button[aria-pressed=true]{color:var(--control-accent);background:var(--hush)}
+#fsView .lyricTools button[hidden]{display:none}
+#fsView .lyricTools button:disabled{opacity:.56}
+#fsView .lyricTools button{padding-inline:7px}
+#lyricFocus svg{display:block}
+#fsView.with-lyrics.lyrics-centered #lyricsPanel:not([hidden]){
+  inset:calc(var(--cap) + 10px) 7% 84px;
+}
+#fsView.lyrics-centered #lyricScroll .lyricLine,#fsView.lyrics-centered #lyricScroll.lyricPlain{
+  text-align:center;transform-origin:center;
+}
+#fsView.with-lyrics.lyrics-centered .fs-inner{
+  position:absolute;inset:auto 5% 10px;width:90%;height:64px;display:flex;flex-direction:row;
+  justify-content:center;align-items:center;gap:12px;padding:0;
+}
+#fsView.with-lyrics.lyrics-centered .fs-inner :is(.fs-art-stage,.fs-meta,.fs-times){display:none}
+#fsView.with-lyrics.lyrics-centered .fs-inner #fsBar{width:clamp(100px,36%,430px);margin:0}
+#fsView.with-lyrics.lyrics-centered .fs-controls{margin:0;gap:4px}
+@media(min-width:1000px){
+  #fsView.with-lyrics.lyrics-centered .fs-inner{--cover:46px}
+  #fsView.with-lyrics.lyrics-centered .fs-inner .fs-art-stage{
+    display:block;flex:0 0 46px;margin:0;
+  }
+  #fsView.with-lyrics.lyrics-centered .fs-inner .fs-meta{
+    display:block;min-width:0;width:20%;margin:0;text-align:left;
+  }
+  body[data-font=onest] #fsView.with-lyrics.lyrics-centered .fs-meta :is(#fsTitle,#fsArtist){
+    display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;line-height:1.35;
+  }
+  body[data-font=onest] #fsView.with-lyrics.lyrics-centered .fs-meta #fsArtist{font-size:12px}
+}
+body:is(.game-mode,.score-economy) #fsView #lyricScroll .lyricLine{filter:none}
+@media(prefers-reduced-motion:reduce){
+  #fsView #lyricScroll .lyricLine{filter:none}
+}
+#fsView #lyricTiming:not([hidden]){background:var(--hush);border-radius:10px}
+@media(min-width:950px) and (min-height:635px){
+  body[data-font=onest] #fsView:not(.with-lyrics) #fsTitle{font-size:clamp(40px,4.35vw,76px)}
+}
+/* Liner notes: section mastheads, collection ledgers and contextual panels. */
+body[data-font=onest] #app #main .view:not(#view-home)>.hub-heading>.section-title,
+body[data-font=onest] #app #main .view:not(#view-home)>.section-title:first-child{
+  font-size:var(--title);line-height:1.09;letter-spacing:-.05em;font-weight:650;
+}
+#app #main .hub-heading>#libraryCount,#app #main #releaseLabel{
+  border:none;background:var(--hush);padding:4px 10px;border-radius:20px;
+  color:var(--quiet);font-family:var(--type);font-size:12px;font-weight:500;
+}
+body[data-font=onest] #app #main .view :is(.playlist-header,.artist-head) {
+  padding:clamp(16px,2.1vw,38px);
+  background:var(--panel);
+  border:none;border-radius:var(--folio-radius);
+}
+body[data-font=onest] #app #main .view :is(#playlistTitle,#artistName,#albumTitle){font:700 clamp(29px,3.8vw,68px)/1.01 var(--display);letter-spacing:-.031em}
+body[data-font=onest] #app #main .view :is(#playlistArt,#artistImage,#albumImage){border-radius:8px;box-shadow:var(--air-shadow)}
+body[data-font=onest] #app #main .view .artist-head #artistImage{border-radius:50%;overflow:hidden}
+body[data-font=onest] #app #main #libraryGroups .group-cover{border-radius:var(--folio-radius);box-shadow:var(--disc-shadow)}
+body[data-font=onest] #app #main #libraryGroups[data-kind=artists] .group-cover{border-radius:50%}
+#app #main .view :is(#libraryModes,.settings-nav){gap:18px}
+#app #main .view #libraryModes button[aria-pressed=true]{color:var(--accent);border-bottom-color:currentColor}
+#app #main .view .library-filter{border:0}
+#app #main .text-input,body #modalRoot .text-input,#app #eqPanel .text-input{
+  border:1px solid var(--hush);border-radius:9px;color:var(--text);background-color:var(--panel);
+  padding-block:9px;
+}
+#app #main .text-input:focus-visible,body #modalRoot .text-input:focus-visible,#app #eqPanel .text-input:focus-visible{
+  outline:2px solid var(--accent);outline-offset:0;
+}
+#app #main .view :is(#albumList,#localList,#libraryTracks,#historyList,#likedList,#playlistTracks,#artistTracks,#searchResults) {
+  background:none;border:none;padding-inline:0;
+}
+#app #main .view .track-row,.surface #queueList .track-row{
+  color:var(--text);border-color:transparent;border-radius:9px;
+}
+#app #main .view .track-row .tr-title,.surface #queueList .track-row .tr-title{
+  font-weight:590;font-size:var(--label);letter-spacing:-.014em;
+}
+#app #main .view .track-row :is(.tr-artist,.library-state){font-size:var(--caption);font-weight:425}
+#app #main .view .track-row .tr-artist{color:var(--muted)}
+/* One inset outline, without a fill or a change in text weight. The same
+   queue moves between the main window and the expanded player. */
+:is(#app #main .view,#app #queueList,#fsQueueSlot #queueList) .track-row.playing{
+  color:var(--text);background:none;box-shadow:none;border-color:transparent;
+  outline:2px solid var(--accent);outline-offset:-2px;
+}
+:is(#app #main .view,#app #queueList,#fsQueueSlot #queueList) .track-row.playing .tr-title{color:var(--text)}
+:is(#app,#fsQueueSlot) #queueList .track-row.playing .tr-cover{border-color:transparent}
+:is(#app #main .view,#app #queueList,#fsQueueSlot #queueList) .track-row.playing:focus-visible{
+  box-shadow:inset 0 0 0 2px var(--accent);outline:1px dashed var(--text);outline-offset:-4px;
+}
+#app .track-row .tr-signal,#fsView .track-row .tr-signal{
+  position:relative;display:grid;place-items:center;flex:none;width:15px;height:15px;color:var(--accent);
+}
+.track-row .tr-signal[aria-hidden=true]{visibility:hidden}
+.tr-signal svg{display:block;width:15px;height:15px}
+#app .track-row .tr-dur,#fsView .track-row .tr-dur{
+  display:inline-flex;gap:6px;align-items:center;justify-content:flex-end;
+  white-space:nowrap;min-width:49px;line-height:1;
+}
+@media (prefers-reduced-motion:no-preference){
+  body:not(.game-mode,.score-sleep) :is(.view.active,.surface:not(.hidden)) .tr-signal.np-ind svg{
+    animation:record-needle 230ms cubic-bezier(.22,.8,.22,1) backwards;
+  }
+  body:not(.game-mode,.score-economy,.score-sleep) :is(.view.active,.surface:not(.hidden)) .tr-signal.np-ind:after{
+    content:"";pointer-events:none;position:absolute;inset:5px 3px;border-radius:999px;
+    background:currentColor;filter:blur(1.6px);animation:record-shutter 210ms cubic-bezier(.22,.8,.22,1) both;
+  }
+  @keyframes record-needle{
+    from{transform:translateX(-8px) scaleX(.8);opacity:.2}
+    to{transform:translateX(0) scaleX(1);opacity:1}
+  }
+  @keyframes record-shutter{
+    0%{transform:translateX(-11px) scaleX(1.5);opacity:0}
+    30%{opacity:.42}
+    to{transform:translateX(0) scaleX(.8);opacity:0}
+  }
+}
+#app #main .track-row:focus-visible,#app #queueList .track-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#app #main .view .track-row .tr-cover,#app #queueList .tr-cover{border-radius:6px;box-shadow:var(--disc-shadow)}
+/* Let Chromium defer off-screen album rows. The music index retains its
+   actual 80-row keyboard page; an intrinsic hint stabilizes the scrollbar. */
+@supports(content-visibility:auto){
+  #app #main .view :is(#libraryTracks,#likedList,#localList,#historyList,#albumList,#artistTracks,#playlistTracks,#searchResults)>.track-row{
+    content-visibility:auto;contain-intrinsic-block-size:auto 42px;
+  }
+  #app #main #libraryTracks>.track-row{contain-intrinsic-block-size:auto 60px}
+  #app #main #libraryGroups button{content-visibility:auto;contain-intrinsic-block-size:auto 215px}
+}
+#app #main .view .track-row .row-number{font-variant-numeric:tabular-nums;font-weight:440}
+#app #main .view .track-row .brand-badge{color:var(--quiet)}
+#app #main #view-local #uploadZone,
+#app #main .view .hub-card.hub-intro,
+#app #main .view .collection-empty{
+  background:var(--panel);
+  border:none;border-radius:var(--folio-radius);padding:clamp(20px,3vw,48px);
+}
+#app #main #view-local #uploadZone.drag{outline:2px dashed var(--accent);outline-offset:-6px}
+#app #main .view #libraryTracks:has(.collection-empty) {padding:0}
+#app #main .view :is(.provider-panel,.hub-card,.spotify-card,#spLibrary){background:var(--panel);border:none;border-radius:var(--folio-radius);padding:20px}
+#app #main .view .hub-card h3,#app #main .view #uploadZone b,#app #main .collection-empty h3{
+  font:700 clamp(22px,2vw,34px)/1.14 var(--display);letter-spacing:-.025em;
+}
+#app #main .view :is(.loading,.empty,.hub-tip){line-height:1.55;color:var(--quiet);text-wrap:pretty}
+#app #main .view .hub-card .hub-tag{color:var(--accent);font-weight:670;letter-spacing:.13em}
+body[data-font=onest] #app #main #view-services .settings-nav{padding:7px 15px;gap:4px 18px;flex-wrap:wrap;
+  width:fit-content;max-width:100%;border-radius:16px;background:var(--panel);top:0;
+}
+body[data-font=onest] #app #main #view-services #appearanceCard{
+  background:var(--panel);
+  border:none;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  padding:clamp(14px,1.3vw,22px);gap:10px 24px;
+  border-radius:var(--folio-radius);margin:18px 0;
+}
+body[data-font=onest] #app #main #view-services #appearanceCard h2{margin:0 auto 0 0;font-size:18px}
+.scheme-choice{display:flex;align-items:stretch;gap:3px;min-width:0;background:var(--hush);border-radius:11px;padding:4px}
+.scheme-choice button{
+  display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:34px;
+  background:transparent;font-size:13px;padding:6px 12px;border-radius:8px;color:var(--quiet);font-weight:550;flex:1;
+}
+.scheme-choice button[aria-pressed=true]{color:var(--text);background:var(--panel);box-shadow:var(--disc-shadow)}
+.scheme-choice button:hover{color:var(--text)}
+.scheme-choice button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round}
+#lookDock .scheme-choice{margin-block:14px}
+#lookDock .accent-control,#app #appearanceCard .accent-control{font-size:14px;font-weight:500}
+body[data-font=onest] #app #main #view-services .mode-card,
+body[data-font=onest] #app #main #view-services .feat-card{
+  border:0;background:color-mix(in srgb,var(--panel) 90%,transparent);border-radius:var(--folio-radius);
+  padding:clamp(14px,1.3vw,22px);
+}
+body[data-font=onest] #app #main #view-services :is(.modes,.feat-grid){gap:12px}
+body[data-font=onest] #app #main #view-services .modes{grid-auto-rows:auto;align-items:stretch}
+body[data-font=onest] #app #main #view-services .modes .mode-card{margin:0;align-self:stretch}
+body[data-font=onest] #app #main #view-services .modes .tray-option{grid-column:auto}
+body[data-font=onest] #app #main #view-services .mode-card label.mode-title{font-weight:620;font-size:16px}
+body[data-font=onest] #app #main #view-services :is(.mode-card,.feat-card) p{font-size:14px;line-height:1.48;color:var(--quiet)}
+body[data-font=onest] #app #main #view-services :is(#outputSettings,#waveSettings){margin-block:12px}
+body[data-font=onest] #app #main #view-services :is(#outputSetup,#discordSetup){padding-block:3px;border:0}
+#app #main .playlist-actions :is(#syncLabel,#syncPlaylist)[hidden]{display:none}
+#app #main .playlist-actions #syncLabel{
+  cursor:pointer;user-select:none;gap:10px;padding-block:5px;white-space:nowrap;
+}
+#app #main #syncLabel:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+#app #main #syncToggle:focus-visible{outline:none}
+#app .switch:checked{background:var(--picked-accent);outline:1px solid var(--hush)}
+#app .switch:checked::after{background-color:var(--accent-ink)}
+#app #view-services .mode-title svg{color:var(--quiet)}
+/* Floating overlays and their opaque accessibility fallback. */
+body[data-font=onest] :is(#lookDock,#atlasFinder,#modalRoot .modal,#app .surface:is(#shelf,#queueDrawer,#eqPanel,#trackMenu)){
+  box-shadow:var(--air-shadow);border-radius:14px;border:1px solid var(--window-edge);background-clip:padding-box;
+}
+body[data-font=onest] #app #trackMenu a,
+body[data-font=onest] #app #trackMenu button{border-radius:7px;line-height:1.4}
+body[data-font=onest] #app :is(.queue-head,.eq-head){border-color:var(--window-edge)}
+body[data-font=onest] :is(#modalRoot,#atlasFinder,#app #eqPanel,#app #queueDrawer,#app #shelf,#lookDock) :is(h2,h3){
+  font-weight:660;letter-spacing:-.025em;
+}
+#toasts{align-items:flex-end}
+body #toasts .toast{
+  background:var(--panel);border:0;border-radius:999px;padding:12px 23px;
+  box-shadow:var(--air-shadow);color:var(--text);font-weight:500;text-align:center;
+  max-width:min(360px,100%);
+}
+@media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+  body:not(.game-mode,.score-economy) #toasts .toast{
+    background:color-mix(in srgb,var(--panel) 88%,transparent);
+    backdrop-filter:blur(10px);
+  }
+}
+#app #main button:hover:enabled.btn-primary,#app #playerBar #playBtn:hover,#fsView #fsPlayBtn:hover{filter:brightness(1.07)}
+body[data-font=onest].score-economy :is(#lookDock,#atlasFinder,#modalRoot .modal,#app .surface:is(#shelf,#queueDrawer,#eqPanel,#trackMenu)){
+  background:var(--window-tint);backdrop-filter:none;
+}
+body:is(.game-mode,.score-economy) #app #main .track-card .tc-cover-wrap{box-shadow:none}
+@media(min-width:1450px){
+  body[data-font=onest]:not(.mini-mode) #app #playerBar #npTitle{font-size:16px}
+}
+@media(max-width:1020px){
+  body:not(.mini-mode)[data-font=onest] #windowBar .brand-cap{font-size:0;gap:0;letter-spacing:0}
+}
+@media(max-width:900px),(max-height:610px){
+  body[data-font=onest] #app #main #view-home .mix-heading{min-height:202px;padding:21px 24px}
+  body[data-font=onest] #app #main .mix-heading h1{font-size:clamp(40px,6.6vw,58px);margin:6px 0}
+  body[data-font=onest] #app #main #waveSummary{font-size:12px;line-height:1.36}
+  body[data-font=onest] #app #main .mix-heading .hero-btns{margin-top:13px}
+  body[data-font=onest] #app #main #view-home #wavePlayBtn,
+  body[data-font=onest] #app #main #view-home #waveRefresh{font-size:13px;min-height:35px;height:35px}
+  body[data-font=onest] #app #main #view-home #wavePlayBtn{padding-inline:16px}
+  body[data-font=onest] #app #main #view-home #waveRefresh{min-width:35px}
+  #app #main #view-home .section-heading{margin:13px 0 9px}
+  #app #main #view-home #mixCount{font-size:11px}
+  #app #main #view-home .rail-arrows{gap:4px}
+  #app #main #view-home .section-title{font-size:19px}
+  #app #main .hub-heading button.btn-ghost{font-size:12px}
+  body[data-font=onest] #app #main #view-services #appearanceCard h2{font-size:16px}
+  #app #main .view #libraryModes button{font-size:13px}
+  body:not(.mini-mode) #windowBar .brand-cap img{width:26px;height:26px}
+}
+@media(max-width:740px){
+  body[data-font=onest] #app #main #view-services #appearanceCard h2{width:100%}
+  #app #main #view-services #appearanceCard .accent-control{flex:1}
+  body[data-font=onest] #app #main #view-services .modes{grid-template-columns:1fr}
+  body[data-font=onest] #app #main #view-services .mode-card p{font-size:13px}
+  body[data-font=onest] #windowBar .search-box input{font-size:13px}
+  body[data-font=onest] #app #main .mix-meta{font-size:9px;gap:7px;letter-spacing:.1em}
+  #main .mix-heading h1 em{padding-right:.08em}
+}
+@media(prefers-reduced-motion:no-preference){
+  /* Crossfade actual materials, not a blocking page-sized snapshot.
+     A second click retargets the current interpolated color. */
+  body[data-score]:not(.game-mode,.score-economy,.score-sleep) :is(
+    #windowBar,#app,#sidebar,#playerBar,#windowBar .search-box,#windowBar .search-box input,
+    #view-services .mode-card,#appearanceCard,#view-services .settings-nav,
+    #view-services .mode-card p,#view-services .mode-card label,#main .section-title,
+    #main .playlist-header,#main .artist-head,#main .collection-empty,#main .hub-card
+  ){
+    transition:background-color .26s var(--score-out),color .26s var(--score-out),
+      border-color .26s var(--score-out),box-shadow .26s var(--score-out);
+  }
+  body[data-font=onest]:not(.game-mode,.score-economy){
+    transition:background-color .26s ease;
+  }
+  body[data-cover-tone=sampled][data-font=onest]:not(.game-mode,.score-economy){
+    transition:background-color .26s ease,--air-main .7s ease,--air-edge .78s ease;
+  }
+}
+/* The picker supplies intermediate colors itself. Avoid retargeting transitions
+   on every visible control during a drag. */
+body.picking-accent,body.picking-accent *{transition:none!important}
+
+
+/* Keep the artwork outside the scroll container and below the window controls. */
+#trackBackdrop{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#playlistWave{margin-top:var(--section-gap);padding-top:24px;border-top:1px solid var(--window-edge)}
+#trackBackdrop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(8px);transform:scale(1.05);opacity:.23}
+#trackBackdrop img.fallback{object-fit:contain;transform:scale(.75);filter:none;opacity:.14}
+body[data-scheme=light] #trackBackdrop img{opacity:.17}
+body[data-scheme=light] #trackBackdrop img.fallback{filter:brightness(.2);opacity:.11}
+body.mini-mode #trackBackdrop{display:none}
+/* A sibling of the dock can sample the scrolling content behind both panels. */
+body[data-deck=dynamic]:not(.mini-mode) #app #deckPreview:not([hidden]){
+  bottom:calc(var(--dock-size) + 22px);max-width:var(--menu-width-limit);z-index:49;
+  border-radius:clamp(12px,1.45vw,20px);border-color:var(--window-edge);box-shadow:var(--air-shadow);
+}
+#deckPreview button,#deckTracks .deck-cover{border-radius:8px}
+#deckPreview #deckQueue{color:var(--control-accent)}
+/* Let scrolling artwork show through the dock, with clearance for the last row. */
+@supports (backdrop-filter:blur(1px)){
+  @media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+    body[data-font=onest]:not(.game-mode,.score-economy) #fsView{
+      --stage-fill:42%;
+      background:color-mix(in srgb,var(--bg) 72%,transparent);
+      backdrop-filter:blur(22px) saturate(1.2);
+    }
+    body[data-navigation=floating][data-font=onest]:not(.mini-mode) #app #sidebar.surface{
+      background:color-mix(in srgb,var(--transport) 56%,transparent);
+      box-shadow:inset 0 0 0 1px var(--window-edge),var(--disc-shadow);
+    }
+    body[data-navigation=floating][data-font=onest]:not(.mini-mode,.game-mode,.score-economy) #app #sidebar.surface{
+      backdrop-filter:blur(22px) saturate(1.2);
+    }
+    body[data-font=onest]:not(.mini-mode,.game-mode,.score-economy) #app #main{
+      grid-row:1 / 3;padding-bottom:calc(var(--dock-size) + 32px);
+      scroll-padding-bottom:calc(var(--dock-size) + 16px);
+    }
+    body[data-font=onest]:not(.mini-mode,.game-mode,.score-economy) #app #deckPreview:not([hidden]),
+    body[data-font=onest]:not(.mini-mode,.game-mode,.score-economy) #app #playerBar.surface{
+      background-color:color-mix(in srgb,var(--transport) 76%,transparent);
+      backdrop-filter:blur(22px) saturate(1.2);
+    }
+  }
+}
+body.mini-mode[data-font=onest] #app{background:var(--bg);border-radius:0 0 7px 7px}
+.transport-rail canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media (forced-colors:none){
+  .transport-seek .transport-rail{height:100%;background:none}
+  .transport-seek .transport-rail :is(i,b){opacity:0}
+}
+@media (forced-colors:active){.transport-rail canvas{display:none}}
+
+body[data-font=onest] #app #playerBar #waveBar.transport-seek{height:26px}
+body[data-font=onest] #fsView #fsBar.transport-seek{height:36px}
+.transport-seek{
+  --seek-ratio:0;--seek-position:0%;--seek-ink:var(--accent);--seek-inset:6px;
+  position:relative;display:grid;grid-template-rows:100%;align-items:center;min-width:0;
+  touch-action:none;user-select:none;isolation:isolate;border-radius:8px;
+}
+.transport-rail{
+  position:relative;margin-inline:var(--seek-inset);height:4px;
+  background:color-mix(in srgb,var(--text) 18%,transparent);
+  border-radius:999px;pointer-events:none;
+}
+.transport-rail i {
+  position:absolute;inset:0;border-radius:inherit;
+  background:var(--seek-ink);transform:scaleX(var(--seek-ratio));transform-origin:left center;
+}
+.transport-rail b{
+  position:absolute;left:var(--seek-position);top:50%;
+  width:9px;height:9px;border-radius:50%;background:var(--seek-ink);
+  transform:translate(-50%,-50%) scale(.78);
+  outline:2px solid var(--transport);
+}
+#fsBar .transport-rail b{outline-color:var(--bg)}
+.transport-seek[aria-disabled=true]{cursor:default}
+.transport-seek[aria-disabled=false]{cursor:ew-resize}
+.transport-seek[aria-disabled=false][data-time]::after{
+  content:attr(data-time);position:absolute;pointer-events:none;z-index:2;
+  bottom:calc(100% - 3px);left:clamp(25px,calc(var(--hover-x) + var(--seek-inset)),100% - 25px);
+  translate:-50% 0;padding:2px 6px;border-radius:6px;white-space:nowrap;
+  font:550 11px/1.3 var(--type);font-variant-numeric:tabular-nums;
+  background:var(--panel2);color:var(--text);box-shadow:0 2px 7px #0002;
+}
+.transport-seek[aria-disabled=true] .transport-rail b{visibility:hidden}
+.transport-seek:not([aria-disabled=true]):is(:hover,:focus-visible,.scrubbing) .transport-rail b{
+  transform:translate(-50%,-50%) scale(1);
+}
+body[data-font=onest] #app #playerBar #waveBar.transport-seek:focus-visible,
+body[data-font=onest] #fsView #fsBar.transport-seek:focus-visible{
+  outline:2px solid var(--accent);outline-offset:-1px;background:none;
+}
+#app #playerBar .progress-row :is(.time,#curTime,#durTime){font-variant-numeric:tabular-nums;font-weight:510}
+#app #playerBar #curTime,#fsView #fsCur{color:var(--text);text-align:right}
+#app #playerBar #durTime,#fsView #fsDur{text-align:left}
+@media (prefers-reduced-motion:no-preference){
+ .transport-rail b{transition:transform 130ms var(--score-out)}
+ .transport-seek.scrubbing .transport-rail b{transition:none}
+}
+@media (forced-colors:active){
+ .transport-rail{background:GrayText;forced-color-adjust:none}
+ .transport-rail :is(i,b){background:Highlight;forced-color-adjust:none}
+ .transport-seek:focus-visible{outline-color:Highlight!important}
+}
+
+/* Search starts from actual listening history and favorites. At desktop
+   widths they are parallel shelves, not five full-width blank lines. */
+#app #main #view-search .hub-heading{
+  margin-block:0 12px;max-width:1260px;gap:12px;
+}
+body[data-font=onest] #app #main #view-search .hub-heading .section-title{
+  font-size:clamp(28px,3vw,46px);letter-spacing:-.043em;
+}
+#app #main #view-search:has(#searchMeta:empty) #searchStart:not([hidden]){margin-top:22px}
+#app #main #view-search #searchResults:has(>.track-row),
+#app #main #view-search #searchStart{
+  max-width:1220px;
+}
+#app #main #view-search #searchResults:has(>.track-row){padding:0;max-width:1000px}
+.search-rack{display:grid;grid-template-columns:minmax(0,1fr);gap:22px 26px;max-width:870px}
+.search-rack.has-saved{max-width:none}
+.search-group{min-width:0}
+.search-group>header{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:34px;margin-bottom:6px;padding-inline:0 8px;
+}
+#searchStart .search-group h3{margin:0;font:630 clamp(16px,1.55vw,24px)/1.18 var(--type);letter-spacing:-.025em}
+.search-more{
+  flex:0 0 auto;min-height:32px;padding:4px 8px;border-radius:6px;
+  background:none;color:var(--quiet);font-size:12px;
+}
+.search-more:hover{background:var(--wash);color:var(--text)}
+.search-more span{color:var(--accent)}
+#app #main #view-search .track-row{
+  min-height:47px;gap:8px;padding:4px 9px;border-radius:8px;
+}
+#app #main #view-search .track-row> :is(.np-ind,.row-number){width:21px;min-width:21px;display:grid;place-items:center}
+#app #main #view-search .track-row>.tr-cover{
+  width:34px;height:34px;max-width:34px;max-height:34px;object-fit:cover;
+}
+#app #main #view-search .track-row .tr-title{line-height:1.28}
+#app #main #view-search .track-row .tr-artist{line-height:1.22}
+#app #main #view-search .track-row>.tr-btns{margin:0;gap:0}
+#app #main #view-search .track-row .tr-btns .icon-btn{width:27px;height:30px}
+#app #main #view-search .track-row>.tr-dur{font-size:12px;min-width:34px}
+@media (min-width:1100px){
+  .search-rack.has-saved{grid-template-columns:minmax(0,1.53fr) minmax(330px,1fr)}
+}
+@media (max-width:760px){
+  #app #main #view-search .track-row{gap:6px;padding-inline:7px}
+  #app #main #view-search :is(.search-group header,.hub-heading){padding-right:0}
+  #app #main #view-search .track-row .tr-btns .icon-btn{width:24px}
+}
+
+
+body[data-font=onest]:not(.mini-mode) #app #playerBar.surface{
+  width:auto;height:auto;align-self:stretch;margin:0 clamp(6px,1vw,14px) clamp(5px,.9vh,9px);
+  border-radius:clamp(12px,1.45vw,20px);border:1px solid var(--window-edge);box-shadow:0 6px 21px #0e0b0b17;
+}
+body[data-font=onest] #app #playerBar #deckToggle{border-bottom-color:var(--transport)}
+body.mini-mode[data-font=onest] #app #playerBar.surface{box-shadow:none;border-radius:0 0 7px 7px}
+#fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-meta{min-width:0}
+@media (min-width:950px) and (min-height:600px){
+  body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue){
+    --cover:min(calc(37vw / var(--ui-scale)),484px,calc(var(--folio-shell-h) - 74px));
+  }
+  body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-inner{
+    display:grid;place-content:stretch;align-items:center;grid-template-columns:var(--cover) minmax(0,1fr);
+    grid-template-rows:auto 64px 21px auto;column-gap:clamp(28px,4vw,60px);
+    width:min(1130px,calc(100% - 54px));margin:0 auto;
+    padding:clamp(18px,2.4vw,35px);
+    border:1px solid var(--window-edge);border-radius:20px;
+    box-shadow:var(--air-shadow);
+  }
+  body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue) #fsBar.transport-seek{height:62px}
+  #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-meta,
+  body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue) :is(#fsBar,.fs-times){width:100%}
+}
+body[data-font=onest] #fsView.with-queue{
+  --cover:clamp(138px,min(22vh,19vw),202px);--deck:100%;
+  --queue-frame-top:calc(var(--cap) + 10px);
+}
+body[data-font=onest] #fsView.with-queue .fs-inner{
+  display:grid;place-content:stretch;align-items:center;grid-template-columns:var(--cover) minmax(0,1fr);
+  grid-template-rows:minmax(0,auto) 32px 16px 51px minmax(0,1fr);
+  column-gap:clamp(16px,3vw,44px);
+  width:min(1040px,calc(100% - 46px));height:calc(100% - var(--queue-frame-top) - 18px);top:var(--queue-frame-top);
+  margin:0 auto;padding:clamp(12px,2vh,27px) clamp(16px,2.2vw,27px);overflow:hidden;
+  border:1px solid var(--window-edge);border-radius:20px;box-shadow:var(--air-shadow);
+  --stage-tint:color-mix(in srgb,var(--panel) 96%,var(--air-main));
+}
+body[data-font=onest] #fsView:not(.with-lyrics,.cover-only) .fs-inner{
+  background:color-mix(in srgb,var(--stage-tint) var(--stage-fill),transparent);
+}
+#fsView.with-queue .fs-art-stage{grid-area:1/1/5/2;margin:0}
+#fsView.with-queue :is(#fsStars,#fsSpectrum){display:none}
+#fsView.with-queue .fs-meta{
+  grid-area:1/2;width:100%;margin:0;
+  display:grid;gap:3px;text-align:left;align-self:end;padding-bottom:5px;line-height:1.04;
+}
+body[data-font=onest] #fsView.with-queue #fsTitle{
+  font-size:clamp(25px,3.8vw,48px);font-weight:680;line-height:1;letter-spacing:-.043em;
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;
+}
+#fsView.with-queue .fs-eyebrow{margin-bottom:3px;font-size:10px}
+#fsView.with-queue .fs-eyebrow img{height:18px;width:18px}
+#fsView.with-queue #fsArtist{font-size:clamp(12px,1.7vw,18px);line-height:1.22}
+#fsView.with-queue #fsSource{display:none}
+body[data-font=onest] #fsView.with-queue #fsBar{grid-area:2/2;width:100%;height:28px;margin:0}
+#fsView.with-queue .fs-times{grid-area:3/2;width:100%;margin:0}
+#fsView.with-queue .fs-controls{
+  grid-area:4/2;justify-self:start;align-self:center;margin:0;gap:clamp(5px,1.4vw,16px);
+}
+body[data-font=onest] #fsView.with-queue .fs-controls .play-btn{width:44px;height:44px}
+#fsView.with-queue #fsQueueSlot{
+  grid-area:5/1/6/3;align-self:stretch;min-height:0;
+  margin-top:clamp(8px,2vh,18px);
+}
+#fsQueueSlot[hidden]{display:none}
+body[data-font=onest][data-score] #fsView.with-queue #queueDrawer.surface{
+  position:static;inset:auto;z-index:auto;width:100%;height:100%;max-height:none;min-height:0;
+  display:flex;flex-direction:column;opacity:1;transform:none;transition:none;
+  border:0;border-top:1px solid var(--window-edge);border-radius:0;background:transparent;
+  box-shadow:none;backdrop-filter:none;padding:0;overflow:hidden;
+}
+#fsQueueSlot .queue-head{padding:5px 2px 6px 2px;border:0}
+#fsQueueSlot .queue-head h3{font-size:clamp(15px,1.6vw,21px)}
+#fsQueueSlot #queueList{min-height:0;padding:0 4px 2px 0}
+#fsQueueSlot #queueList .track-row{
+  min-height:47px;padding:4px 6px;border-radius:11px;gap:12px;
+  grid-template-columns:22px 36px minmax(0,1fr) max-content 32px;
+}
+#fsQueueSlot #queueList .track-row .tr-cover{width:36px;height:36px;border-radius:7px;box-shadow:var(--disc-shadow)}
+#fsQueueSlot #queueList .track-row .tr-title{font-size:clamp(13px,1.28vw,16px);font-weight:590;line-height:1.2}
+#fsQueueSlot #queueList .track-row .tr-artist{color:var(--quiet);font-size:13px;line-height:1.2}
+#fsQueueSlot #queueList .track-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#fsView>#trackMenu{
+  background:var(--panel);color:var(--text);border:1px solid var(--window-edge);
+  border-radius:11px;box-shadow:var(--air-shadow);
+}
+@media(max-width:850px),(max-height:620px){
+  body[data-font=onest] #fsView.with-queue{
+    --cover:clamp(94px,min(22vh,18vw),142px);
+  }
+  body[data-font=onest] #fsView.with-queue .fs-inner{
+    width:calc(100% - 24px);height:calc(100% - var(--queue-frame-top) - 12px);
+    padding:12px;border-radius:14px;grid-template-rows:minmax(0,auto) 27px 14px 43px minmax(0,1fr);
+  }
+  #fsView.with-queue #fsBar.transport-seek{height:24px}
+  #fsView.with-queue .fs-controls .icon-btn{width:34px;height:36px}
+  body[data-font=onest] #fsView.with-queue .fs-controls .play-btn{width:38px;height:38px}
+  #fsQueueSlot #queueList .track-row{min-height:42px}
+  #fsView.with-queue #fsQueueSlot{margin-top:5px}
+}
+
+/* Keep the same centered frame when opening the queue on desktop.
+   Short windows use the full space below the toolbar for scrolling. */
+@media(min-width:950px) and (min-height:750px){
+  body[data-font=onest] #fsView.with-queue .fs-inner{
+    width:min(1130px,calc(100% - 54px));
+  }
+}
+@media(max-width:949px),(max-height:599px){
+  body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue){
+    --cover:min(calc(32vw / var(--ui-scale)),342px,calc(var(--folio-shell-h) - 38px));--deck:100%;
+  }
+  body[data-font=onest] #fsView:not(.with-lyrics,.cover-only) .fs-inner{
+    width:calc(100% - 24px);margin:0 auto;border-radius:14px;
+  }
+  body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-inner{
+    display:grid;place-content:stretch;align-items:center;grid-template-columns:var(--cover) minmax(0,1fr);
+    grid-template-rows:auto 30px 19px auto;column-gap:clamp(16px,3vw,34px);padding:clamp(16px,2.4vw,27px);
+    border:1px solid var(--window-edge);box-shadow:var(--air-shadow);
+  }
+  #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-art-stage{grid-area:1/1/5/2;margin:0}
+  #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-meta{align-self:end;text-align:left;padding-bottom:8px}
+  body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue) #fsTitle{
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;
+    font-size:clamp(27px,4.35vw,43px);text-wrap:pretty;
+  }
+  #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-controls{justify-self:center;align-self:start;margin-top:12px}
+}
+
+/* One design scale for the entire document, including the mini player.
+   Chromium reports viewport units before CSS zoom, but grid tracks are local. */
+:root{--ui-scale:1.25;zoom:var(--ui-scale)}
+body{
+  --menu-height:calc(100dvh / var(--ui-scale));
+  --menu-width-limit:calc(100vw / var(--ui-scale) - 24px);
+  --dock-size:max(98px,var(--player-h));
+}
+body #app{height:calc(var(--menu-height) - var(--cap))}
+body:not(.mini-mode) #app{
+  grid-template-rows:minmax(0,1fr) var(--dock-size);
+  grid-template-columns:var(--rail) minmax(0,1fr);
+}
+body #app #shelf,body #app #queueDrawer,body #app #eqPanel{
+  max-height:calc(var(--menu-height) - var(--cap) - var(--dock-size) - 22px);
+  max-width:var(--menu-width-limit);overflow-y:auto;
+}
+body #app #eqPanel,body #app #queueDrawer{bottom:calc(var(--dock-size) + 10px)}
+body #app #shelf{max-width:calc(var(--menu-width-limit) - var(--rail))}
+body[data-font=onest] #lookDock{
+  max-width:calc(var(--menu-width-limit) - 4px);max-height:calc(var(--menu-height) - var(--cap) - 24px);
+}
+body[data-font=onest] #modalRoot .modal,body #atlasFinder,body #trackMenu{
+  max-width:var(--menu-width-limit);max-height:calc(var(--menu-height) - 24px);overflow:auto;
+}
+body #toasts{max-width:calc(var(--menu-width-limit) - 16px);bottom:calc(var(--dock-size) + 15px)}
+body.mini-mode #toasts{bottom:8px;max-width:var(--menu-width-limit)}
+body:not(.mini-mode) #windowBar .search-box{min-width:0}
+body:not(.mini-mode) #windowBar #searchInput{min-width:0}
+@media(max-width:1300px){
+  body:not(.mini-mode)[data-font=onest] #windowBar .brand-cap{font-size:0;gap:0}
+  body:not(.mini-mode) #windowBar #topbar{left:auto;right:166px;transform:translateY(-50%);width:calc(100% - 225px);max-width:590px}
+  body:not(.mini-mode).app-fullscreen #windowBar #topbar{left:60px;right:auto;width:calc(100% - 75px)}
+  body[data-font=onest] #app #main #view-services .modes{grid-template-columns:1fr}
+  body:not(.mini-mode) #app #playerBar{padding-inline:10px;gap:6px;grid-template-columns:minmax(0,1fr) minmax(188px,1.3fr) auto}
+  body:not(.mini-mode) #playerBar #miniViz{display:none}
+  body:not(.mini-mode) #playerBar .player-right{gap:3px}
+  body:not(.mini-mode) #playerBar .controls{gap:4px}
+  body:not(.mini-mode) #playerBar .volume-track{width:63px}
+  body:not(.mini-mode) #playerBar #npLikeBtn{display:none}
+}
+@media(max-width:1000px){
+  body:not(.mini-mode){--dock-size:116px}
+  body:not(.mini-mode) #app #playerBar{
+    grid-template:46px minmax(0,1fr) / minmax(0,1fr) auto;gap:0 6px;padding:2px 10px 4px;
+  }
+  body:not(.mini-mode) #playerBar .now-playing{grid-area:1/1;gap:6px}
+  body:not(.mini-mode) #playerBar #npCover{width:36px;height:36px}
+  body:not(.mini-mode) #playerBar .player-right{grid-area:1/2}
+  body:not(.mini-mode) #playerBar .player-center{grid-area:2/1/3/3;gap:0}
+  body:not(.mini-mode) #playerBar .controls :is(.icon-btn,.play-btn){height:34px;width:34px}
+  body:not(.mini-mode) #app #playerBar .transport-seek{height:20px}
+  body:not(.mini-mode) #windowBar kbd{display:none}
+  body[data-font=onest] #app #main #view-services #appearanceCard h2{width:100%}
+  #app #main #view-services #appearanceCard .accent-control{flex:1}
+  #app #main #view-services :is(.row,.mode-title,.setup-row,.tray-option,.settings-nav){flex-wrap:wrap}
+  #app #main #view-services :is(input:not(.switch),select,.text-input){min-width:0;max-width:100%}
+  #app #main #view-services .mode-title>span{min-width:0;flex:1}
+}
+@media(max-width:820px){
+  body:not(.mini-mode) #windowBar #topbar{right:139px;width:calc(100% - 182px);gap:3px}
+  body:not(.mini-mode) #windowBar .window-actions button{width:30px}
+  body:not(.mini-mode) #windowBar .top-actions{gap:1px}
+  body:not(.mini-mode) #windowBar .top-actions button{width:29px}
+  body:not(.mini-mode) #windowBar .search-box{padding-inline:6px}
+  body:not(.mini-mode) #windowBar .search-ico{display:none}
+  body:not(.mini-mode) #windowBar{padding-inline:8px}
+  #app #main #view-services .settings-nav{position:static}
+  #app #main #view-services .mode-card{padding:12px}
+  #app #main #view-services .mode-title{gap:6px}
+  #app #eqPanel .eq-effects,#app #eqPanel .eq-setup{grid-template-columns:1fr}
+  #app #eqPanel .eq-save{flex-wrap:wrap}
+  #app #eqPanel .eq-sliders{gap:2px}
+  #app #eqPanel .eq-band{min-width:0}
+}
+
+/* Keep all nine targets visible where possible, with a scrollable rail on short screens. */
+body[data-navigation=floating]:not(.mini-mode) #app #sidebar :is(.nav-item,#shelfButton){
+  height:clamp(26px,calc((var(--menu-height) - var(--cap) - var(--dock-size) - 72px) / 9),42px);
+  flex-shrink:0;
+}
+body[data-navigation=floating]:not(.mini-mode) #app #sidebar :is(.nav,.side-foot){flex-shrink:0}
+@media(max-height:700px){
+  body[data-navigation=floating]:not(.mini-mode) #app #sidebar{scrollbar-width:thin;scrollbar-color:var(--border) transparent;width:62px;padding-inline:5px}
+  body[data-navigation=floating]:not(.mini-mode) #app #sidebar .nav{gap:1px}
+  body:not(.mini-mode) #windowBar #settingsShortcut{display:grid;place-items:center}
+}
+@media(max-width:850px){
+  #app #deckPreview #deckTracks{scroll-snap-type:x mandatory}
+  #app #deckPreview #deckTracks button{flex:0 0 100%;min-width:0;scroll-snap-align:start}
+}
+
+/* The lyric transport is 44% of the viewport, not 44% of unscaled vw.
+   Leave room for title, seek bar, controls, and the caption on short screens. */
+#fsView.with-lyrics{
+  --deck:min(90%,510px);
+  --cover:min(calc(35vw / var(--ui-scale)),510px,calc(var(--menu-height) - var(--cap) - 250px));
+}
+#fsView.cover-only:not(.with-lyrics){
+  --cover:min(74vh,82vw,960px,calc(var(--menu-height) - var(--cap) - 116px),var(--menu-width-limit));
+}
+/* Only one caption row remains. Keep a balanced sleeve at desk height and
+   reclaim the old second toolbar row on short windows, even for long titles. */
+body[data-font=onest] #fsView:not(.with-lyrics,.cover-only){
+  --stage-inset:clamp(var(--cap),calc((var(--menu-height) - 610px) / 2),108px);
+  --folio-shell-h:min(830px,calc(var(--menu-height) - 2 * var(--stage-inset)));
+}
+body.app-fullscreen[data-font=onest] #fsView:not(.with-lyrics,.cover-only){
+  --stage-inset:var(--cap);
+}
+@media(min-height:750px){
+  body[data-font=onest] #fsView.with-queue .fs-inner{
+    height:var(--folio-shell-h);top:calc((100% - var(--folio-shell-h))/2);
+  }
+}
+body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-inner{
+  --sleeve-height:min(var(--folio-shell-h),calc(var(--cover) + 100px));
+  height:var(--sleeve-height);top:calc((100% - var(--sleeve-height))/2);
+  margin-inline:auto;left:0;right:0;
+}
+@media(max-height:740px){
+  body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-inner{
+    padding:12px;grid-template-rows:auto 26px 16px auto;
+  }
+  body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue) #fsBar.transport-seek{height:26px}
+  body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue) #fsTitle{
+    font-size:clamp(23px,3vw,32px);-webkit-line-clamp:1;
+  }
+  #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-eyebrow{margin-bottom:2px}
+  #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-controls{margin-top:5px}
+}

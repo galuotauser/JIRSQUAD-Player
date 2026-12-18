@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIRSQUAD PLAYER — музыкальный плеер</title>
+<link rel="preload" as="image" href="app-icon.png">
+<link rel="preload" as="font" type="font/ttf" crossorigin href="fonts/Onest.ttf">
+<link rel="preload" as="font" type="font/ttf" crossorigin href="fonts/LibertinusSerif-Bold.ttf">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="lyrics.css">
+<link rel="stylesheet" href="cinema.css">
+<link rel="stylesheet" href="atlas.css">
+<link rel="stylesheet" href="signal.css">
+<link rel="stylesheet" href="stage.css">
+<link rel="icon" type="image/png" href="app-icon.png">
+<link rel="stylesheet" href="focus.css">
+<link rel="stylesheet" href="folio.css">
+<link rel="stylesheet" href="score.css">
+<script src="focus.js"></script>
+</head>
+<body>
+<div id="launch" aria-hidden="true"><span><img src="app-icon.png" alt="" width="112" height="112" fetchpriority="high"></span></div>
+<div hidden inert id="retainedPlaybackBindings"><article class="spotify-card" id="spotifyPanel">
+        <div class="spotify-head">
+          <div class="spotify-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11"/><path d="M5.5 9c4.3-1.6 9.2-1.3 13 1M6.5 12.5c4-1.3 7.5-1 11 1m-10.2 2.2c3-.9 6.2-.6 9 .9" fill="none" stroke="#101218" stroke-width="1.9" stroke-linecap="round"/></svg></div>
+          <div class="spotify-copy"><h3>Spotify</h3><div id="spotifyStatus" class="status-line" role="status">Подключение аккаунта</div></div>
+          <div class="spotify-actions">
+            <button id="spotifyImportBtn" class="btn-primary">Открыть Spotify</button>
+            <button id="spotifyConnectBtn" class="btn-ghost" disabled>Войти в Spotify</button>
+            <button id="spotifyCancelBtn" class="btn-ghost hidden">Отменить</button>
+            <button id="spotifyCheckBtn" class="btn-ghost hidden">Проверить доступ</button>
+            <button id="spotifyRetryBtn" class="btn-ghost hidden">Войти заново</button>
+            <button id="spotifyLibraryBtn" class="btn-primary hidden">Синхронизировать</button>
+            <button id="spotifyDisconnectBtn" class="btn-ghost hidden">Отключить</button>
+          </div>
+        </div>
+        <div class="setup-row hidden" id="spotifyDevices"><select class="text-input" id="spotifyDevice" aria-label="Где играть Spotify"><option value="">Встроенный плеер</option></select><button id="spotifyDevicesBtn" class="btn-ghost small">Найти устройства</button></div>
+        <div id="spotifyHelp" class="spotify-help hidden" role="status"></div>
+      </article>
+<article id="gaplessSettings" class="mode-card">
+        
+        <label class="mode-title" for="gaplessWav"><span>Без пауз между локальными WAV</span>
+          <input id="gaplessWav" type="checkbox" class="switch" role="switch"></label>
+        <p>Соединяет совместимые PCM WAV без паузы и без наложения.</p>
+        <div class="transition-controls">
+          <label class="mode-title" for="crossfadeWav"><span>Плавное сведение WAV</span>
+            <input id="crossfadeWav" type="checkbox" class="switch" role="switch"></label>
+          <label class="transition-length" for="crossfadeLength"><span>Длительность</span>
+            <input id="crossfadeLength" type="range" min="1" max="10" step=".5" value="4" disabled>
+            <output id="crossfadeValue" for="crossfadeLength">4 с</output>
+          </label>
+          <p>Накладывает конец одного трека на начало другого. На коротких треках наложение может быть короче. Настройка применяется к следующему запуску трека.</p>
+          <details>
+            <summary>Совместимые форматы</summary>
+            <p>Соседние локальные RIFF PCM WAV с одинаковой частотой, разрядностью и числом каналов (моно/стерео). Не для сетевых потоков, MP3, AAC, FLAC, OGG, shuffle, повтора одного трека или Волны.</p>
+          </details>
+        </div>
+      </article>
+<div id="servicesGrid" class="services-grid"></div>
+<input id="waveOnline" type="checkbox" hidden></div>
+<script src="palette.js"></script>
+<script src="studio.js"></script>
+<header id="windowBar">
+  <div class="brand-cap" title="JIRSQUAD PLAYER"><img src="app-icon.png" alt="" width="24" height="24"> JIRSQUAD <span>PLAYER</span></div>
+  <div class="window-separator"></div><span id="windowLabel">Главная</span>
+  <div id="topbar">
+
+    <div class="search-box surface">
+      <span class="search-ico"><svg class="folio-glyph" data-icon="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></span>
+      <input id="searchInput" type="text" aria-label="Поиск музыки" aria-keyshortcuts="Control+k" placeholder="Трек, артист, альбом" autocomplete="off">
+      <button id="clearSearch" class="icon-btn small" aria-label="Очистить поиск" title="Очистить поиск"><svg class="folio-glyph" data-icon="close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg></button>
+      <kbd>Ctrl K</kbd>
+    </div>
+    <button id="finderShortcut" type="button" aria-haspopup="dialog"><svg class="folio-glyph" data-icon="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>Поиск <kbd>Ctrl K</kbd></button>
+    <div class="top-actions">
+      <button class="game-pill hidden" id="gamePill" title="Отключить игровой режим">Игровой режим</button>
+      <button class="profile-button" type="button" id="lookShortcut" popovertarget="lookDock" title="Оформление" aria-label="Оформление"><svg class="folio-glyph" data-icon="tone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="1.8"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg></button>
+      <button class="profile-button" id="settingsShortcut" title="Настройки и подключения" aria-label="Настройки и подключения"><svg class="folio-glyph" data-icon="settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="3" fill="currentColor" stroke="none"/></svg></button>
+      <button class="profile-button mini-launch" id="miniBtn" data-window="mini" title="Мини-плеер" aria-label="Мини-плеер"><svg class="folio-glyph" data-icon="mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><rect x="11.5" y="11" width="7.5" height="6" rx="1.25" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+  </div>
+  <div id="fsActions" class="fs-actions" role="group" aria-label="Режимы проигрывателя">
+    <button id="fsLyricsBtn" title="Текст песни · Ctrl+O: открыть локальный файл при просмотре текста" aria-controls="lyricsPanel" aria-pressed="false"><svg class="tabler" data-icon="microphone-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12.9a5 5 0 1 0 -3.902 -3.9"/><path d="M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515z"/></svg><span>Текст</span></button>
+    <button id="fsQueueBtn" type="button" aria-controls="queueDrawer" aria-expanded="false" aria-label="Очередь" title="Открыть очередь"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h17M3 12h17M3 18.5h10"/><path d="m17 16 4 2.5-4 2.5"/></svg><span>Очередь</span></button>
+    <button id="fsCloseBtn" class="icon-btn" aria-label="Закрыть" title="Закрыть (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div id="miniActions" aria-label="Окно мини-плеера">
+    <button id="miniPin" class="icon-btn" type="button" data-window="mini-pin" title="Поверх других окон" aria-label="Поверх других окон" aria-pressed="false"><svg class="folio-glyph" data-icon="miniPin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10M9 4v6l-3 4h12l-3-4V4M12 14v7"/></svg></button>
+    <button id="miniRestore" class="icon-btn" type="button" data-window="mini" title="Вернуться к полному окну (Esc)" aria-label="Вернуться к полному окну"><svg class="folio-glyph" data-icon="miniRestore" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></button>
+    <button class="icon-btn" type="button" data-window="minimize" title="Свернуть" aria-label="Свернуть"><svg class="folio-glyph" data-icon="minimize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/></svg></button>
+  </div>
+  <div class="window-actions">
+    <button data-window="fullscreen" title="На весь экран (F11)" aria-label="На весь экран"><svg class="folio-glyph" data-icon="fullscreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-4"/></svg></button>
+    <button data-window="minimize" title="Свернуть" aria-label="Свернуть"><svg class="folio-glyph" data-icon="minimize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/></svg></button>
+    <button data-window="maximize" title="Развернуть или восстановить" aria-label="Развернуть или восстановить"><svg class="folio-glyph" data-icon="maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg></button>
+    <button data-window="close" title="Закрыть" aria-label="Закрыть"><svg class="folio-glyph" data-icon="close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 5.5 13 13m0-13-13 13"/></svg></button>
+  </div>
+</header>
+<button id="exitFullscreen" class="icon-btn" data-window="fullscreen" title="Выйти из полноэкранного режима (F11)" aria-label="Выйти из полноэкранного режима"><svg viewBox="0 0 24 24"><path d="M10 4v6H4m16 0h-6V4M4 14h6v6m4 0v-6h6"/></svg></button>
+<aside id="lookDock" popover="auto" aria-label="Настроить оформление"><button class="accent-close" popovertarget="lookDock" popovertargetaction="hide" aria-label="Закрыть">×</button><h2>Оформление</h2><div class="scheme-choice" role="group" aria-label="Цветовая тема">
+  <button type="button" data-color-mode="dark" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.4a9 9 0 1 0 11 11.1Z"/></svg>Тёмная</button>
+  <button type="button" data-color-mode="light" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Светлая</button>
+</div><label class="accent-control"><span>Акцентный цвет</span><output>#FF995E</output><input type="color" value="#ff995e" data-accent-picker aria-label="Акцентный цвет"></label></aside>
+<dialog id="atlasFinder" aria-labelledby="finderHeading"><form>
+  <div><h2 id="finderHeading">Поиск музыки</h2><button type="button" data-cancel aria-label="Закрыть">×</button></div>
+  <label for="queryDialog">Трек, исполнитель или альбом</label>
+  <div><input id="queryDialog" class="text-input" required autocomplete="off" autofocus maxlength="500"><button class="btn-primary">Найти</button></div>
+</form></dialog>
+<div id="app">
+  <div id="trackBackdrop" hidden aria-hidden="true"></div>
+  <!-- ===== SIDEBAR ===== -->
+  <!-- Folio glyphs in the rail; ancillary player controls: Tabler Icons, MIT. See tabler.LICENSE.txt. -->
+  <aside id="sidebar" class="surface">
+    <nav class="nav" aria-label="Навигация">
+      <button class="nav-item active" aria-label="Главная" id="homeShortcut" aria-current="page" data-view="home"><span class="nav-ico"><svg class="folio-glyph" data-icon="home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10 12 3l8.5 7v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/><path d="M9.5 20v-5a2.5 2.5 0 0 1 5 0v5Z" fill="currentColor" stroke="none"/></svg></span><span class="navigation-label">Главная</span><span class="badge ghost" aria-hidden="true">0</span></button>
+      <button class="nav-item" aria-label="Поиск" title="Поиск" data-view="search"><span class="nav-ico"><svg class="folio-glyph" data-icon="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg></span> <span class="navigation-label">Поиск </span><span class="badge ghost" aria-hidden="true">0</span></button>
+      <span class="navigation-index" aria-hidden="true">Коллекция</span>
+      <button class="nav-item" aria-label="Вся медиатека" title="Вся медиатека" data-view="library"><span class="nav-ico"><svg class="folio-glyph" data-icon="library" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16M9 4v16M14 5l5 15" stroke-width="2.6"/></svg></span><span class="navigation-label">Вся медиатека</span></button>
+      
+      <button id="shelfButton" class="icon-btn" popovertarget="shelf" title="Плейлисты" aria-label="Плейлисты">
+        <svg class="folio-glyph" data-icon="playlist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h17M3 11.5h10M3 17.5h7"/><path d="M16 14v7l6-3.5Z" fill="currentColor" stroke="currentColor" stroke-width="1"/></svg>
+        <span class="navigation-label">Плейлисты</span>
+      </button>
+      <button class="nav-item" aria-label="Понравившиеся" title="Понравившиеся" data-view="liked"><span class="nav-ico"><svg class="folio-glyph" data-icon="liked" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C9.5 18.6 3 14.2 3 8.8A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.8c0 5.4-6.5 9.8-9 11.7Z"/></svg></span> <span class="navigation-label">Избранное</span><span class="badge" id="likedCount">0</span></button>
+      <button class="nav-item" aria-label="Исполнители" title="Исполнители" data-view="artists"><span class="nav-ico"><svg class="folio-glyph" data-icon="artists" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="4" fill="currentColor" stroke="none"/><path d="M4 20a8 7 0 0 1 16 0Z"/></svg></span> <span class="navigation-label">Исполнители</span></button>
+      <button class="nav-item" aria-label="Мои файлы" title="Мои файлы" data-view="local"><span class="nav-ico"><svg class="folio-glyph" data-icon="local" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a1.5 1.5 0 0 1 1.5-1.5H10L12.5 7h7A1.5 1.5 0 0 1 21 8.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18Z"/></svg></span> <span class="navigation-label">Мои файлы </span><span class="badge" id="localCount">0</span></button>
+      <button class="nav-item" aria-label="История" title="История" data-view="history"><span class="nav-ico"><svg class="folio-glyph" data-icon="history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span> <span class="navigation-label">История </span><span class="badge ghost" aria-hidden="true">0</span></button>
+    </nav>
+
+    <div id="quickLists" aria-label="Быстрый доступ к плейлистам"></div>
+    <button id="sideImport" type="button"><svg class="folio-glyph" data-icon="import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>Импорт плейлиста</button>
+    <div class="side-foot">
+      <button class="nav-item" aria-label="Настройки" title="Настройки" data-view="services"><span class="nav-ico"><svg class="folio-glyph" data-icon="services" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="3" fill="currentColor" stroke="none"/></svg></span> <span class="navigation-label">Настройки </span><span class="badge ghost" aria-hidden="true">0</span></button>
+      <button id="dropHint" class="drop-hint" title="Перетащите аудиофайлы или папку с музыкой"><svg class="folio-glyph" data-icon="add" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Добавить файлы</button>
+    </div>
+  </aside>
+
+  <aside id="shelf" class="surface" popover aria-label="Плейлисты">
+    <div class="side-head">
+      <span>Плейлисты</span>
+      <span class="side-head-btns">
+        <button id="importPlaylistBtn" class="icon-btn small" title="Импортировать плейлист"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg></button>
+        <button id="newPlaylistBtn" class="icon-btn small" title="Создать плейлист"><svg class="tabler" data-icon="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg></button>
+      </span>
+    </div>
+    <div id="playlistList" class="playlist-list"></div>
+
+  </aside>
+  <!-- ===== MAIN ===== -->
+  <main id="main">
+    <!-- HOME VIEW -->
+    <section class="view active" id="view-home">
+      <header class="mix-heading surface">
+        <div class="wave-sky" aria-hidden="true"><div class="wave-frame"><img class="sun-mark" src="app-icon.png" alt=""></div></div>
+        <div class="wave-copy">
+          <div class="mix-meta"><svg width="25" height="20" viewBox="0 0 25 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 9v2M6 5v10M10 2v16M14 6v8M18 4v12M22 8v4"/></svg><span id="mixKind">Персональный микс</span><span id="waveTime"></span></div>
+          <h1>Моя <em>волна</em></h1>
+          <p id="waveSummary">Поставьте лайк или включите трек, чтобы волна подстроилась под ваш вкус.</p>
+          <div class="hero-btns">
+            <button class="btn-primary" id="wavePlayBtn"><span class="play-symbol" aria-hidden="true"></span><span id="wavePlayText">Слушать</span></button>
+            <button class="btn-ghost" id="waveRefresh" aria-label="Обновить волну" title="Обновить волну"><svg class="tabler" data-icon="refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg></button>
+            
+          </div>
+        </div>
+        <figure class="hero-deck">
+        <div class="hero">
+          <img id="visualizer" class="logo-icon-img" src="app-icon.png" alt="" fetchpriority="high">
+          <button id="waveArtwork" class="beat-surface hidden" title="Открыть трек" aria-label="Открыть трек"></button>
+        </div>
+          
+        </figure>
+      </header>
+      <div id="homeJump" aria-label="Быстрый доступ">
+        <button id="continueTrack" hidden type="button"><img id="continueCover" data-cover src="app-icon.png" alt=""><span id="continueLabel">Продолжить</span><b id="continueTitle"></b><span class="jump-arrow" aria-hidden="true">›</span></button>
+        <button type="button" data-home-view="local"><b>Мои файлы</b><span class="jump-arrow" aria-hidden="true">↗</span></button>
+        <div id="homeArtists"></div>
+      </div>
+      <div class="section-heading" id="mixTools">
+        <h2 class="section-title">В этой волне</h2><span id="mixCount"></span>
+        <button class="icon-btn" id="mixLayout" title="Показать обложки" aria-label="Показать обложки" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></svg>
+            </button>
+        <div class="rail-arrows"><button data-scroll="-1" aria-label="Назад по волне"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14 6 8 12 14 18"/></svg></button><button data-scroll="1" aria-label="Вперёд по волне"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="10 6 16 12 10 18"/></svg></button></div>
+      </div>
+      <div id="waveGrid" aria-label="В этой волне" class="track-grid" aria-live="polite"></div>
+      <h2 class="section-title" id="recentHeading">Недавние</h2>
+      <div id="recentGrid"></div>
+      <section id="homeLikes" hidden>
+        <div class="section-heading"><h2 class="section-title">Избранное</h2><button class="text-link" data-home-view="liked">Все треки</button></div>
+        <div id="favoriteRows"></div>
+      </section>
+      <section id="buzz" aria-labelledby="buzzTitle">
+        <div class="section-heading">
+          <h2 id="buzzTitle" class="section-title">В тренде</h2>
+          <a target="_blank" rel="noopener noreferrer" href="https://soundcloud.com/buzzing-playlists/sets/buzzing-hip-hop">SoundCloud Buzzing · Hip Hop &amp; Rap ↗</a>
+          <button type="button" class="text-link" id="buzzRefresh">Обновить</button>
+        </div>
+        <p id="buzzState" role="status"></p>
+        <div id="buzzTracks"></div>
+      </section>
+      <div class="section-heading">
+        <h2 class="section-title">Чарт Deezer</h2>
+        <div class="rail-arrows"><button data-scroll="-1" aria-label="Назад · Сейчас популярно"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14 6 8 12 14 18"/></svg></button><button data-scroll="1" aria-label="Вперёд · Сейчас популярно"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="10 6 16 12 10 18"/></svg></button></div>
+      </div>
+      <div id="chartGrid" class="track-grid"><div class="loading">Загружаем чарт…</div></div>
+      <div class="section-heading">
+        <h2 class="section-title">Демо SoundHelix</h2>
+        <div class="rail-arrows"><button data-scroll="-1" aria-label="Назад · Для знакомства"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14 6 8 12 14 18"/></svg></button><button data-scroll="1" aria-label="Вперёд · Для знакомства"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="10 6 16 12 10 18"/></svg></button></div>
+      </div>
+      <div id="demoGrid" class="track-grid"></div>
+    </section>
+
+    <!-- SEARCH VIEW -->
+    <section class="view" id="view-search">
+      <header class="hub-heading"><h2 class="section-title">Результаты поиска</h2></header>
+      <div id="searchMeta" role="status" class="search-meta"></div>
+      <div id="searchResults"></div>
+      <div id="searchStart" hidden></div>
+    </section>
+
+    <section class="view" id="view-library">
+      <header class="hub-heading"><h2 class="section-title">Вся медиатека</h2><span id="libraryCount" role="status" aria-live="polite"></span><button class="btn-primary" id="libraryPlay">Играть найденное</button></header>
+      <div id="libraryModes" role="group" aria-label="Вид медиатеки">
+        <button type="button" data-kind="tracks" aria-pressed="true">Треки</button>
+        <button type="button" data-kind="albums" aria-pressed="false">Альбомы</button>
+        <button type="button" data-kind="artists" aria-pressed="false">Исполнители</button>
+      </div>
+      <div class="library-filter">
+        <input id="librarySearch" class="text-input" type="search" aria-label="Найти в медиатеке" placeholder="Поиск в медиатеке" title="Поиск по треку, исполнителю или альбому">
+        <div class="library-choices">
+          <select id="librarySource" class="text-input" aria-label="Источник записи"><option value="all">Все источники</option></select>
+          <select class="text-input" id="libraryOrder" aria-label="Сортировка"><option value="default">По умолчанию</option><option value="artist">По исполнителю</option><option value="album">По альбому</option><option value="title">По названию</option></select>
+        </div>
+      </div>
+      <div id="libraryTracks"></div>
+      <div id="libraryGroups" hidden></div>
+      <div id="libraryEmpty" hidden><button class="btn-primary" data-home-view="local">Добавить файлы</button> <button class="btn-ghost" id="libraryImportGo">Импорт плейлиста</button></div>
+      <button class="btn-ghost" id="libraryMore" hidden>Показать ещё</button>
+    </section>
+
+    <section class="view" id="view-album">
+      <button id="albumBack" class="back-btn">← Назад</button>
+      <header class="playlist-header">
+        <div id="albumImage"></div>
+        <div class="playlist-copy">
+          <span class="fs-eyebrow">Альбом</span>
+          <h2 class="section-title" id="albumTitle"></h2>
+          <p id="albumInfo" class="muted"></p>
+          <div class="playlist-actions"><button class="btn-primary" id="albumPlay">Слушать</button></div>
+        </div>
+      </header>
+      <div id="albumList"></div>
+    </section>
+    <section class="view" id="view-liked">
+      <header class="hub-heading"><h2 class="section-title">Избранное</h2><button class="btn-primary" id="playFavorites">Слушать всё</button></header>
+      <div id="likedList"></div>
+    </section>
+
+    <section class="view" id="view-local">
+      <h2 class="section-title">Локальные файлы</h2>
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <p><b>Перетащите сюда аудиофайлы или папку</b></p>
+        <p class="muted">MP3, WAV, OGG, M4A и FLAC при поддержке формата системой</p>
+        <div class="upload-btns">
+          <button type="button" class="btn-primary" id="chooseFiles">Выбрать файлы</button>
+          <button type="button" class="btn-ghost" id="chooseFolder">Выбрать папку</button>
+          <input id="fileInput" type="file" accept="audio/*" multiple hidden>
+          <input id="folderInput" type="file" accept="audio/*" webkitdirectory multiple hidden>
+        </div>
+      </div>
+      <div id="localList"></div>
+    </section>
+
+    <section class="view" id="view-history">
+      <header class="hub-heading"><h2 class="section-title">Недавно слушали</h2><button id="clearHistoryBtn" class="btn-ghost" type="button">Очистить историю</button></header>
+      <div id="historyList"></div>
+    </section>
+
+    <section class="view" id="view-playlist">
+      <button class="back-btn" id="playlistBack">← Назад</button>
+      <header class="playlist-header">
+        <div id="playlistArt" aria-hidden="true"></div>
+        <div class="playlist-copy">
+          <h2 class="section-title" id="playlistTitle">Плейлист</h2>
+          <p class="muted" id="playlistNote"></p>
+          <div class="playlist-actions">
+            <button class="btn-primary" id="playPlaylistBtn">Играть всё</button>
+            <button class="btn-ghost" id="syncPlaylist" hidden>Обновить</button>
+            <label id="syncLabel" class="btn-ghost" hidden>При запуске <input type="checkbox" id="syncToggle" class="switch" role="switch" aria-label="При запуске обновлять плейлист"></label>
+            <button class="btn-ghost danger" id="deletePlaylistBtn">Удалить плейлист</button>
+          </div>
+        </div>
+      </header>
+      <div id="playlistTracks"></div>
+      <section id="playlistWave" hidden aria-labelledby="playlistWaveHeading">
+        <h2 class="section-title" id="playlistWaveHeading">Далее в Моей волне</h2>
+        <div id="playlistWaveTracks"></div>
+      </section>
+    </section>
+    <section class="view" id="view-artists">
+      <h2 class="section-title">Любимые исполнители</h2>
+      <div id="followedArtists"></div>
+    </section>
+    <section class="view" id="view-artist">
+      <button class="back-btn" id="artistBack">← Назад</button>
+      <div class="artist-head">
+        <div id="artistImage"></div>
+        <div class="artist-copy"><div class="hero-kicker">ИСПОЛНИТЕЛЬ</div>
+          <h1 id="artistName"></h1>
+          <div class="artist-actions"><button class="btn-primary" id="artistPlay">Слушать</button><button class="btn-ghost" id="artistFollow"></button></div>
+        </div>
+      </div>
+      <div class="section-heading"><h2 class="section-title">Треки</h2><span id="artistStatus" role="status"></span></div>
+      <div id="artistTracks"></div><button class="btn-ghost hidden" id="artistMore">Показать ещё</button>
+    </section>
+    <section class="view" id="view-spotify">
+      <header class="hub-heading">
+        <h2 class="section-title">Spotify</h2>
+        <button class="btn-ghost" id="spFinder">Найти запись в другом источнике</button>
+      </header>
+      <article class="hub-card hub-intro">
+        <div class="hub-tag">БЕЗ ВХОДА</div>
+        <h3>Слушать и импортировать</h3>
+        <form class="hub-tools" id="spForm">
+          <input class="text-input" id="spUrl" type="text" autocomplete="off" maxlength="2048"
+            placeholder="Ссылка на трек, альбом, плейлист или исполнителя" aria-label="Ссылка Spotify">
+          <button class="btn-primary" id="spFetch">Открыть</button>
+        </form>
+        <p class="hub-tip" id="spNotice" role="status">Вставьте публичную ссылку. Для поиска полной версии плеер проверит ваши файлы, YouTube, SoundCloud и Audius.</p>
+        <div id="spCard"></div>
+        <div id="spSaved" class="hub-list"></div>
+      </article>
+      <div id="spAccountSlot"></div>
+      <div class="hub-card hidden" id="spLibrary">
+        <div class="hub-heading"><h3>Моя медиатека</h3><button class="btn-ghost" id="spBack">Все списки</button></div>
+        <p class="hub-tip" id="spLibraryNote" role="status"></p><div id="spChoices" class="hub-list"></div>
+        <div id="spConfirm" class="hidden">
+          <label class="hub-opt"><input type="checkbox" id="spAuto"> Обновлять при запуске плеера</label>
+          <div class="hub-tools"><button class="btn-primary" id="spSave"></button><button class="btn-ghost" id="spCancel">Отмена</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="view" id="view-find">
+      <header class="hub-heading">
+        <h2 class="section-title">Найти запись</h2>
+        <button class="btn-ghost" id="findBack">К Spotify</button>
+      </header>
+      <article class="hub-card hub-intro">
+        <div class="hub-tag">НЕЗАВИСИМЫЙ ПОИСК</div>
+        <h3>Одна песня или целый список</h3>
+        <p class="hub-tip">Поиск полных записей среди ваших файлов, в SoundCloud и Audius. Версию для очереди выбираете вы.</p>
+        <textarea class="text-input" id="findInput" rows="2" placeholder="Исполнитель — название, по одной песне в строке" aria-label="Список песен" maxlength="180000"></textarea>
+        <div class="hub-tools">
+          <button class="btn-primary" id="findSubmit">Найти варианты</button>
+          <button class="btn-ghost" id="findImport">Мой список из файла</button>
+          <input type="file" id="findFile" accept=".txt,.json,text/plain,application/json" hidden>
+          <select class="text-input hidden" id="findLists" aria-label="Список из файла"></select>
+        </div>
+        <p class="hub-tip">Можно открыть свой экспорт Spotify (Playlist1.json, YourLibrary.json) или TXT. Файл читается на компьютере. При поиске в каталоги отправится только выбранная строка. Данные из аккаунта автоматически не переносятся.</p>
+      </article>
+      <div class="hub-card hidden" id="findSession">
+        <div id="findNav" class="hub-tools">
+          <button class="btn-ghost" id="findPrev" aria-label="Предыдущий запрос">←</button>
+          <select id="findRows" class="text-input" aria-label="Выберите песню для поиска"></select>
+          <button class="btn-ghost" id="findNext" aria-label="Следующий запрос">→</button>
+        </div>
+        <div class="hub-tools" id="findSelection">
+          <button class="btn-primary" id="findPlay" disabled>Слушать выбранные</button>
+          <input id="findName" class="text-input" placeholder="Название подборки" maxlength="90" aria-label="Название подборки">
+          <button class="btn-ghost" id="findSave" disabled>Сохранить подборку</button>
+        </div>
+        <p class="hub-tip" id="findStatus" role="status"></p>
+        <div class="hub-links" id="findLinks"></div>
+        <div id="findResults" class="hub-list"></div>
+      </div>
+    </section>
+    <!-- SERVICES VIEW -->
+    <section class="view" id="view-services">
+      <h2 class="section-title">Настройки <span id="releaseLabel" title="Версия приложения">4.2.2</span></h2>
+      <nav class="settings-nav" aria-label="Разделы настроек">
+        <a href="#appearanceCard">Оформление</a><a href="#outputSetup">Звук</a><a href="#waveSettings">Рекомендации</a><a href="#importCard">Импорт</a><a href="#discordSetup">Discord</a>
+      </nav>
+      <article id="appearanceCard"><h2>Оформление</h2><div class="scheme-choice" role="group" aria-label="Цветовая тема">
+  <button type="button" data-color-mode="dark" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.4a9 9 0 1 0 11 11.1Z"/></svg>Тёмная</button>
+  <button type="button" data-color-mode="light" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Светлая</button>
+</div><label class="accent-control"><span>Акцентный цвет</span><output>#FF995E</output><input type="color" value="#ff995e" data-accent-picker aria-label="Акцентный цвет"></label></article>
+      <div class="modes">
+        <article class="mode-card" id="coverSettings">
+          <label class="mode-title" for="coverBackground">
+            <span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 5-6 4 5"/></svg>Обложка трека на фоне</span>
+            <input id="coverBackground" class="switch" type="checkbox" role="switch">
+          </label>
+          <p>Если обложки нет, на фоне появится значок JIRSQUAD.</p>
+        </article>
+        <article class="mode-card" id="sourceSettings">
+          <label class="mode-title" for="autoFull"><span><svg class="folio-glyph" data-icon="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 10.4a7.4 7.4 0 1 1-14.8 0 7.4 7.4 0 0 1 14.8 0Z M15.7 15.7 21 21 M6.8 10.4a3.6 3.6 0 0 1 3.6-3.6"/></svg>Искать полные записи</span>
+            <input id="autoFull" class="switch" type="checkbox" role="switch"></label>
+          <p>Для импортированных треков плеер проверит ваши файлы и поищет совпадение в Audius, YouTube и SoundCloud по названию и исполнителю.</p>
+        </article>
+        <article class="mode-card">
+          <label class="mode-title" for="gameMode">
+            <span><svg viewBox="0 0 24 24"><path d="M8 5h8c3 0 4 2.5 4.7 5.5l1.1 5.6a2.6 2.6 0 0 1-4.4 2.4L14.9 16H9.1l-2.5 2.5a2.6 2.6 0 0 1-4.4-2.4l1.1-5.6C4 7.5 5 5 8 5Z"/><path d="M6 10.5h4M8 8.5v4"/><circle cx="15" cy="11.5" r=".95" fill="currentColor" stroke="none"/><circle cx="18" cy="9.5" r=".95" fill="currentColor" stroke="none"/></svg>Игровой режим</span>
+            <input id="gameMode" class="switch" type="checkbox" role="switch">
+          </label>
+          <p>Остановить анимации и скрыть всплывающие подсказки. Музыка и медиаклавиши продолжат работать.</p>
+          <small id="gameStatus" class="status-line"></small>
+        </article>
+        <article class="mode-card">
+          <label class="mode-title" for="discordEnabled">
+            <span><svg viewBox="0 0 24 24"><path d="M8 4 5 5c-2 2-3 7-3 11l5 3 2-2m6 0 2 2 5-3c0-4-1-9-3-11l-3-1M7 7c3-1 7-1 10 0M7 15c3 2 7 2 10 0"/><path stroke-width="2.8" d="M9 11v1m6-1v1"/></svg>Статус Discord</span>
+            <input id="discordEnabled" class="switch" type="checkbox" disabled role="switch" aria-describedby="discordStatus">
+          </label>
+          <p>Показывать трек в открытом Discord на этом компьютере. На паузе в статусе остаются трек и позиция.</p>
+          <details id="discordSetup"><summary>Подключение и видимость</summary>
+             <p>В Discord включите «Настройки → Конфиденциальность активности → Делиться активностью».</p>
+             <div id="discordPrivacyOptions">
+               <label for="discordDetail">Что показывать <select id="discordDetail" class="text-input"><option value="track">Трек и состояние</option><option value="app">Только плеер</option></select></label>
+               <label for="discordHideLocal"><span>Не показывать локальные файлы</span><input id="discordHideLocal" class="switch" type="checkbox" role="switch"></label>
+               <label for="discordArt"><span>Показывать обложку</span><input id="discordArt" class="switch" type="checkbox" role="switch" checked></label>
+               <label for="discordAlbum"><span>Показывать альбом</span><input id="discordAlbum" class="switch" type="checkbox" role="switch"></label>
+               <label for="discordLink"><span>Показывать публичную ссылку</span><input id="discordLink" class="switch" type="checkbox" role="switch"></label>
+               <p class="muted">У Spotify показывается только название плеера. Пути к локальным файлам не публикуются.</p>
+             </div>
+          </details>
+          <small class="status-line" id="discordStatus" role="status"></small>
+        </article>
+        <article class="mode-card tray-option">
+          <label class="mode-title" for="trayEnabled">
+            <span><svg viewBox="0 0 24 24"><path d="M4 13V5h16v8M3 13h5l2 3h4l2-3h5v6H3Z"/></svg>Сворачивать в трей при закрытии</span>
+            <input id="trayEnabled" class="switch" type="checkbox" role="switch" checked>
+          </label>
+          <p>Музыка продолжит играть. Чтобы закрыть плеер полностью, нажмите правой кнопкой на значок в трее и выберите «Выйти».</p>
+        </article>
+      </div>
+      
+      
+      
+      <article class="mode-card" id="outputSettings"><details id="outputSetup">
+          <summary>Устройство вывода звука</summary>
+          <div class="row"><select class="text-input" id="outputDevice" aria-label="Аудиовыход"><option value="">По умолчанию в Windows</option></select>
+          <button type="button" class="btn-ghost" id="outputScan">Обновить</button></div>
+          <p id="outputStatus" role="status">Для локальных файлов и записей в плеере.</p>
+        </details></article>
+      <article id="waveSettings" class="mode-card">
+        <div>
+          <label class="mode-title" for="wavesPersonal"><span>Персонализация Волны</span>
+            <input id="wavesPersonal" type="checkbox" class="switch" role="switch" checked></label>
+          <p>Если выключить, Волна не учитывает историю и лайки. История остаётся в медиатеке.</p>
+          
+          <p id="waveResetStatus" role="status">Начать подбор заново, не удаляя историю, лайки и плейлисты.</p>
+        </div>
+        <button id="resetWaveBtn" class="btn-ghost" type="button">Сбросить Волну</button>
+      </article>
+      <h2 class="section-title">Медиатека</h2>
+      <div class="feat-grid">
+        <div class="feat-card" id="importCard">
+          <h3>Импорт по ссылке</h3>
+          <p class="muted">Вставьте публичную ссылку. Название и исполнителей найдём автоматически.</p>
+          <select id="quickImportPlatform" aria-label="Площадка" class="text-input feat-select"><option value="auto">Определить автоматически</option><option value="spotify">Spotify</option><option value="soundcloud">SoundCloud</option><option value="yandex">Яндекс Музыка</option><option value="vk">VK Музыка</option><option value="apple">Apple Music</option><option value="deezer">Deezer</option><option value="youtube">YouTube</option><option value="youtubeMusic">YouTube Music</option><option value="tiktok">TikTok</option></select>
+          <input id="quickImportUrl" class="text-input" type="text" placeholder="Публичная ссылка на трек, альбом или плейлист" aria-label="Публичная ссылка">
+          <details id="importFallback"><summary>Вставить скопированный список</summary>
+            <textarea id="quickImportLines" class="text-input" rows="4" placeholder="Скопируйте треки прямо со страницы плейлиста. Поддерживаются строки с длительностью и пары «Название / Исполнитель»." aria-label="Список треков"></textarea>
+          </details>
+          <select class="text-input feat-select" id="importTarget" aria-label="Куда импортировать"><option value="">Новый плейлист</option></select>
+          <label><input id="quickSync" type="checkbox"> Добавлять новые треки по ссылке при запуске</label>
+          <input id="quickImportName" class="text-input" placeholder="Название плейлиста (необязательно)" aria-label="Название плейлиста">
+          <div id="importStatus" role="status"></div>
+          <div class="row"><button id="quickImportBtn" class="btn-primary" type="button">Импортировать</button>
+            <button id="quickImportCancel" class="btn-ghost" type="button" hidden>Отменить</button></div>
+        </div>
+        <div class="feat-card">
+          <div class="feat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"/><path d="M3 3v5h5"/></svg></div>
+          <h3>Моя медиатека</h3>
+          <p class="muted">Откройте аудиофайлы с диска или загрузите лайки, историю и плейлисты из предыдущей версии.</p>
+          <div class="row feat-btns"><button class="btn-ghost" type="button" id="goLocal">Мои файлы</button><button class="btn-ghost" type="button" id="goHistory">Недавние</button></div>
+          <p class="muted feat-note">Для переноса запустите «Перенос медиатеки.bat» и выберите сохранённый JSON.</p>
+          <button class="btn-primary" id="libraryImport">Загрузить JSON</button>
+          <input id="libraryFile" type="file" accept=".json,application/json" hidden>
+          <button class="btn-ghost" type="button" id="importExports">Spotify и Apple Music · JSON или CSV</button>
+          <input type="file" id="exportsFile" multiple accept=".csv,.json" hidden>
+          <button class="btn-ghost" type="button" id="importM3u">Импортировать M3U или PLS</button>
+          <button id="stopLocalImport" class="btn-ghost" hidden>Отменить импорт</button>
+          <input id="m3uFile" type="file" accept=".m3u,.m3u8,.pls" hidden>
+          <p class="muted" id="m3uStatus" role="status">Для M3U и PLS сначала добавьте аудиофайлы или папку.</p>
+        </div>
+      </div>
+
+      
+
+    </section>
+  </main>
+
+  <!-- ===== QUEUE DRAWER ===== -->
+  <div id="trackMenu" class="surface" popover role="menu" aria-label="Действия с треком"></div>
+  <aside id="queueDrawer" class="surface hidden">
+    <div class="queue-head"><h3>Очередь <span id="queueCount"></span></h3><button id="clearQueueBtn" class="btn-ghost small">Очистить</button><button id="queueClose" class="icon-btn" aria-label="Закрыть очередь"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+    <div id="queueList"></div>
+  </aside>
+
+  <!-- ===== PLAYER BAR ===== -->
+  <div id="deckPreview" hidden><button type="button" id="deckQueue">В очереди</button><div id="deckTracks"></div><button id="deckFocus" type="button">На весь экран</button></div>
+  <footer id="playerBar" class="surface">
+    <button type="button" id="deckToggle" aria-expanded="false" aria-controls="deckPreview" aria-label="Развернуть панель плеера" title="Развернуть панель плеера"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+    <img id="miniArtWash" src="app-icon.png" alt="" aria-hidden="true">
+    <div class="now-playing">
+      <img id="npCover" class="beat-surface" tabindex="0" role="button" aria-label="Открыть экран воспроизведения" data-cover src="app-icon.png" alt="" title="Открыть обложку на весь экран">
+      <div class="np-info">
+        <div id="npTitle" class="np-title">Нет трека</div>
+        <div id="npArtist" class="np-artist">Выберите трек</div>
+        <div id="npPreview" class="hidden" role="status"></div>
+      </div>
+      <button id="npLikeBtn" class="icon-btn" title="Нравится"><svg class="tabler" data-icon="heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></svg></button>
+    </div>
+
+    <div class="player-center">
+      <div class="controls">
+        <button id="shuffleBtn" class="icon-btn" title="Случайно (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h4l10-12h6"/><path d="m18 2 4 4-4 4"/><path d="M2 6h4l2.5 3.5"/><path d="m18 14 4 4-4 4"/><path d="m14.5 10.5 1.5 1.5-1.5 1.5"/></svg></button>
+        <button id="prevBtn" class="icon-btn" title="Предыдущий"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="19 20 9 12 19 4" fill="currentColor" stroke="none"/><path d="M5 5v14"/></svg></button>
+        <button id="playBtn" class="play-btn" title="Играть / пауза (Пробел)"></button>
+        <button id="nextBtn" class="icon-btn" title="Следующий"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="5 4 15 12 5 20" fill="currentColor" stroke="none"/><path d="M19 5v14"/></svg></button>
+        <button id="repeatBtn" class="icon-btn" title="Повтор: выкл → все → один"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
+      </div>
+      <div class="progress-row">
+        <span id="curTime" class="time">0:00</span>
+        <div id="waveBar" class="transport-seek" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-disabled="true" aria-label="Перемотка трека"><span class="transport-rail" aria-hidden="true"><i></i><b></b><canvas></canvas></span></div>
+        <span id="durTime" class="time">0:00</span>
+      </div>
+    </div>
+
+    <div class="player-right">
+      <canvas id="miniViz" width="38" height="18" title="Уровень звука" aria-hidden="true"></canvas>
+      <div class="player-tools">
+        <button id="lyricsBtn" class="icon-btn" title="Текст песни" aria-label="Текст песни"><svg class="tabler" data-icon="microphone-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12.9a5 5 0 1 0 -3.902 -3.9"/><path d="M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515z"/></svg></button>
+        <button id="eqBtn" class="icon-btn" title="Эквалайзер (EQ)" aria-label="Эквалайзер"><svg class="tabler" data-icon="adjustments-alt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h4v4h-4z"/><path d="M6 4l0 4"/><path d="M6 12l0 8"/><path d="M10 14h4v4h-4z"/><path d="M12 4l0 10"/><path d="M12 18l0 2"/><path d="M16 5h4v4h-4z"/><path d="M18 4l0 1"/><path d="M18 9l0 11"/></svg></button>
+        <button id="queueBtn" class="icon-btn" aria-label="Очередь" title="Очередь"><svg class="tabler" data-icon="list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l11 0"/><path d="M9 12l11 0"/><path d="M9 18l11 0"/><path d="M5 6l0 .01"/><path d="M5 12l0 .01"/><path d="M5 18l0 .01"/></svg></button>
+      </div>
+      <button id="muteBtn" class="icon-btn" title="Без звука (M)" aria-keyshortcuts="M">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true">
+          <path class="speaker" fill="currentColor" stroke="none" d="M11 5.8Q11 4.5 10 5.3L5.5 9H2.8Q2 9 2 10V14Q2 15 2.8 15H5.5L10 18.7Q11 19.5 11 18.2Z"/>
+          <path class="arc" d="M14.7 9Q17.1 12 14.7 15"/>
+          <path class="arc" d="M17.6 6.8Q22 12 17.6 17.2"/>
+          <path class="arc" d="M20.4 4.5Q26.5 12 20.4 19.5"/>
+          <path class="cross" d="M15.5 9.5L20.5 14.5M20.5 9.5L15.5 14.5"/>
+        </svg>
+      </button>
+      <div class="volume-track">
+        <svg height="24" aria-hidden="true">
+          <g fill="none" stroke-width="2.6" stroke-linecap="round">
+            <path class="base" stroke="#424550"/>
+            <path class="fill"/>
+          </g>
+          <circle class="halo" opacity=".14"/>
+          <circle class="knob"/>
+        </svg>
+        <input id="volumeBar" aria-label="Громкость" type="range" min="0" max="100" value="80" title="Громкость">
+      </div>
+    </div>
+  </footer>
+    <div id="eqPanel" class="surface hidden">
+      <div class="eq-head"><h3>Эквалайзер</h3><button id="eqCloseBtn" class="icon-btn small" title="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div id="eqPresets" class="eq-presets"></div>
+      <p id="eqDesc" class="eq-desc"></p>
+      <div id="eqSliders" class="eq-sliders"></div>
+      <div class="eq-setup">
+        <div class="eq-headroom">
+          <label for="eqPreamp">Предусиление <output id="eqPreampValue" for="eqPreamp">0 дБ</output></label>
+          <input id="eqPreamp" type="range" min="-18" max="6" step="1" value="0">
+          <label class="fx-row" for="eqProtect"><span>Запас от перегруза<span id="eqHeadroom"></span></span><input id="eqProtect" class="switch" type="checkbox" role="switch" checked></label>
+        </div>
+        <div class="eq-save">
+          <input id="eqPresetName" class="text-input" maxlength="44" placeholder="Название пресета" aria-label="Название пресета">
+          <button id="eqPresetSave" type="button" class="btn-ghost">Сохранить</button>
+          <button id="eqPresetRemove" type="button" class="btn-ghost danger" hidden>Удалить пресет</button>
+        </div>
+      </div>
+      <div class="eq-effects">
+        <div class="effect-block">
+          <label class="fx-row" for="fx8d">8D <input type="checkbox" class="switch" id="fx8d" role="switch"></label>
+          <div class="effect-level"><label for="depth8d">Глубина</label><output id="depth8dValue" for="depth8d"></output></div>
+          <input type="range" min="0" max="100" step="1" id="depth8d" aria-label="Глубина 8D">
+        </div>
+        <div class="effect-block">
+          <label class="fx-row" for="fxReverb">Реверб <input type="checkbox" class="switch" id="fxReverb" role="switch"></label>
+          <div class="effect-level"><label for="reverbMix">Сила</label><output id="reverbMixValue" for="reverbMix"></output></div>
+          <input type="range" min="0" max="100" step="1" id="reverbMix" aria-label="Сила реверберации">
+        </div>
+      </div>
+      <p id="eqNote" class="eq-note"></p>
+    </div>
+</div>
+
+<audio id="audio" crossorigin="anonymous" preload="metadata"></audio>
+<div id="fsView" class="hidden" role="dialog" aria-labelledby="fsTitle" aria-owns="fsActions">
+  <div class="fs-inner">
+    <div class="fs-art-stage"><canvas id="fsStars" aria-hidden="true"></canvas><div id="fsArt" class="beat-surface">
+    <img id="fsCover" data-cover src="app-icon.png" alt="">
+    </div></div>
+    <div class="fs-meta">
+      <span class="fs-eyebrow"><img alt="" src="app-icon.png" width="22" height="22">Сейчас играет</span>
+      <h2 id="fsTitle"></h2>
+      <p id="fsArtist"></p>
+      <span id="fsSource"></span>
+    </div>
+    <div id="fsBar" class="transport-seek" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-disabled="true" aria-label="Перемотка трека"><span class="transport-rail" aria-hidden="true"><i></i><b></b><canvas></canvas></span></div>
+    <div class="fs-times"><span id="fsCur">0:00</span><span id="fsDur">0:00</span></div>
+    <div class="fs-controls">
+      <button id="fsLikeBtn" class="icon-btn" title="Нравится"><svg class="tabler" data-icon="heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></svg></button>
+      <button id="fsPrevBtn" class="icon-btn" title="Предыдущий"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="19 20 9 12 19 4" fill="currentColor" stroke="none"/><path d="M5 5v14"/></svg></button>
+      <button id="fsPlayBtn" class="play-btn" title="Играть / пауза"></button>
+      <button id="fsNextBtn" class="icon-btn" title="Следующий"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="5 4 15 12 5 20" fill="currentColor" stroke="none"/><path d="M19 5v14"/></svg></button>
+        <button id="fsRepeatBtn" class="icon-btn" title="Повтор: выкл → все → один"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
+    </div>
+    <div id="fsQueueSlot" hidden></div>
+  </div>
+  <section id="lyricsPanel" hidden aria-label="Текст песни">
+    <div id="lyricScroll" tabindex="0" aria-label="Строки песни"></div>
+    <input type="file" id="lyricFile" accept=".lrc,.txt" hidden>
+    <button id="lyricFollow" hidden>К текущей строке</button>
+  </section>
+</div>
+<div id="dropOverlay">Отпустите, чтобы добавить музыку</div>
+<dialog id="modalRoot" aria-labelledby="modalHeading"></dialog>
+<div id="toasts" aria-live="polite"></div>
+<script src="hls.min.js"></script>
+<script src="wave.js"></script>
+<script src="local-playback.js"></script>
+<script src="local-media.js"></script>
+<script src="music-index.js"></script>
+<script src="provider-links.js"></script>
+<script src="integrations.js"></script>
+<script src="riff/exports.js"></script>
+<script src="library.js"></script>
+<script src="effects.js"></script>
+<script src="spotify_hub.js"></script>
+<script src="record_finder.js"></script>
+<script src="riff/english.js"></script>
+<script src="lyrics.js"></script>
+<script src="cinema.js"></script>
+<script src="atlas.js"></script>
+<script src="signal.js"></script>
+<script src="score.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

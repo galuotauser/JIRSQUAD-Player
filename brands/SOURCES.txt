@@ -1,0 +1,14 @@
+Provider icons label the origin of tracks; the original marks remain trademarks, no endorsement is implied.
+Simple Icons artwork is CC0 1.0; brand-specific restrictions can apply.
+Yandex Music, Deezer and Audius images are unmodified official assets.
+
+spotify.svg | SHA-256 b9ec9bec7769c35643981586d6ea0d675aaf3871b32f8a291bcac7a87fff0bc1 | https://raw.githubusercontent.com/simple-icons/simple-icons/14.15.0/icons/spotify.svg
+soundcloud.svg | SHA-256 02bac3d2cb8c1091aeae61219803dadbb4364dd636e50f60567d25dfcde7c12c | https://raw.githubusercontent.com/simple-icons/simple-icons/14.15.0/icons/soundcloud.svg
+youtubemusic.svg | SHA-256 f96c8a67f93717df8f9f57b0e96638b19e8fd80a165ddf83598592b5342612f5 | https://raw.githubusercontent.com/simple-icons/simple-icons/14.15.0/icons/youtubemusic.svg
+youtube.svg | SHA-256 5038808acbbc4e6edda16cbeb1cc6dec80e4e4ee4e227e039c41229fa222aa8c | https://raw.githubusercontent.com/simple-icons/simple-icons/14.15.0/icons/youtube.svg
+vk.svg | SHA-256 2d8fae863c9fdf5937f49326708dcf6cff0f5617ee67b502776b426bbe2cace8 | https://raw.githubusercontent.com/simple-icons/simple-icons/14.15.0/icons/vk.svg
+applemusic.svg | SHA-256 365264bcf032a1acb6f18554cf7d34b1b2a75f7e571848629173bbfd0e1cadbb | https://raw.githubusercontent.com/simple-icons/simple-icons/14.15.0/icons/applemusic.svg
+yandexmusic.svg | SHA-256 c35036a48db37ad94a2fa2ae3e6ddc1d214c46a925b733791a57667ebd64cd44 | https://yastatic.net/s3/doc-binary/src/mediaservices/yandex_music_icon_main.svg
+deezer.png | SHA-256 05c66f02d740545c75fccacb99f14b9720258aa9733e343833b6309b920d1e1c | https://cdn-files.dzcdn.net/cache/images/common/favicon/favicon-72x72.52f8186cd0543de61a12.png
+SIMPLE-ICONS-LICENSE.md | SHA-256 9046848b63a5c92bff14e4accca80bd987e0623b74adf9226ce5198d312b79d5 | https://raw.githubusercontent.com/simple-icons/simple-icons/14.15.0/LICENSE.md
+audius.svg | SHA-256 b470211d3b22a81a3cc512fb77ba3685093a4237afeeeb32421a86f9af3ac47e | https://brand.audius.co/logo | official SVG/LogoGlyph.svg download

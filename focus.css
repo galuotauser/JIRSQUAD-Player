@@ -1,0 +1,132 @@
+/* Shared brand assets and crop registration. Colors come from Focus.palette. */
+@font-face{font-family:"Libertinus Serif";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/LibertinusSerif-Regular.ttf") format("truetype")}
+@font-face{font-family:"Libertinus Serif";font-weight:700;font-style:normal;font-display:swap;src:url("fonts/LibertinusSerif-Bold.ttf") format("truetype")}
+body[data-font=onest]{
+  --type:Onest,"Segoe UI",sans-serif;
+  --accent:var(--control-accent)!important;
+  --accent2:var(--accent-label)!important;--accent-text:var(--accent-label);
+  font-family:var(--type);background:var(--bg);
+}
+body[data-font=onest] :is(button,input,textarea,select){font-family:inherit}
+body[data-font=onest] #app #main .mix-heading h1,
+body[data-font=onest] #app #playlistTitle,body[data-font=onest] #app #artistName{
+  font-family:"Libertinus Serif",Georgia,serif;font-weight:700;
+  letter-spacing:-.034em;line-height:1.04;font-variant-ligatures:common-ligatures;
+}
+body[data-font=onest] #app #main .mix-heading h1{font-size:clamp(34px,4.9vw,92px);color:#fffaf6;margin-block:9px 14px}
+body[data-font=onest] #app #main #view-home .mix-heading{
+  position:relative;isolation:isolate;overflow:hidden;background:#0a0909;
+  min-height:clamp(258px,22vw,422px);padding:clamp(26px,3vw,54px);border-radius:5px;
+}
+body[data-font=onest] #app #main .mix-heading::before{display:none}
+body[data-font=onest] #main .mix-heading .wave-copy{position:relative;z-index:1;width:min(56%,620px)}
+body[data-font=onest] #app #main .mix-meta{color:var(--accent-label)}
+body[data-font=onest] #app #main #waveSummary{max-width:38ch;color:#e3dee0;font-size:clamp(12px,.85vw,15px)}
+body[data-font=onest] #app #main #wavePlayBtn{background:#f8f8fb;color:#070708;border-radius:32px}
+body[data-font=onest] #app #main #waveRefresh{color:#fff;border:1px solid #827976;border-radius:50%;background:#272321}
+body[data-font=onest] #app #main :is(#wavePlayBtn,#waveRefresh):hover{background:var(--picked-accent);color:var(--accent-ink)}
+body[data-font=onest] #main .mix-heading .hero-deck{z-index:2}
+body[data-font=onest] #app :is(.source-badge.brand-badge),#fsView .brand-badge,#modalRoot .brand-badge{
+  display:inline-flex;justify-content:center;align-items:center;vertical-align:middle;
+  width:24px;height:20px;min-width:0;flex:none;margin:0;padding:0;
+  background:none;border:0;color:var(--muted);cursor:default;
+}
+body .brand-badge :is(.brand-mark,svg){display:inline-block;width:19px;height:17px}
+body .brand-badge .brand-mark{background:currentColor;mask:var(--symbol) center/contain no-repeat}
+body[data-font=onest] #appearanceCard,body[data-font=onest] #lookDock{
+  background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:18px;
+}
+body[data-font=onest] #lookDock{width:min(360px,calc(100vw - 32px));height:max-content;max-height:calc(100dvh - 26px);inset:calc(var(--cap,56px) + 10px) 16px auto auto;margin:0;overflow:auto}
+body[data-font=onest] #lookDock:not(:popover-open){display:none}
+body[data-font=onest] #lookDock:popover-open{display:block}
+body[data-font=onest] #appearanceCard h2,body[data-font=onest] #lookDock h2{margin:0 0 12px;font-size:18px}
+.accent-control{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:44px}
+.accent-control output{margin-inline-start:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.accent-control input[type=color]{appearance:none;display:block;width:48px;height:36px;border-radius:7px;cursor:pointer;padding:2px;background:var(--panel2);border:1px solid var(--border)}
+.accent-control input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.accent-control input[type=color]::-webkit-color-swatch{border:none;border-radius:4px}
+body[data-font=onest] :focus-visible{outline:2px solid var(--accent-label);outline-offset:3px}
+body[data-font=onest] #lookDock .accent-close{float:right;width:30px;height:30px;color:var(--text);background:none;border:none;font-size:22px}
+
+/* Fixed-edition windows share a tinted surface. Only the background samples the scene. */
+body[data-font=onest]{
+  --window-tint:color-mix(in srgb,var(--panel) 94%,var(--picked-accent));
+  --window-edge:color-mix(in srgb,var(--border) 86%,var(--accent-label));
+}
+body[data-font=onest] :is(#lookDock,#atlasFinder,#modalRoot .modal,#app .surface:is(#shelf,#queueDrawer,#eqPanel,#trackMenu)){
+  background:var(--window-tint);
+  border-color:var(--window-edge);
+  box-shadow:0 12px 32px rgb(0 0 0 /.34);
+}
+body[data-font=onest] #modalRoot .modal-bg{animation:none;padding:12px}
+body[data-font=onest] #modalRoot .modal{animation:none;max-height:calc(100dvh - 24px);overflow:auto;overflow-wrap:anywhere}
+body[data-font=onest] #lookDock{max-height:calc(100dvh - var(--cap) - 26px)}
+
+@supports (backdrop-filter:blur(1px)){
+  @media (prefers-reduced-transparency:no-preference) and (forced-colors:none){
+    body[data-font=onest]:not(.game-mode) :is(#lookDock,#atlasFinder,#modalRoot .modal,#app .surface:is(#shelf,#queueDrawer,#eqPanel,#trackMenu)){
+      background:color-mix(in srgb,var(--window-tint) 84%,transparent);
+      backdrop-filter:blur(16px);
+    }
+    body[data-font=onest]:not(.game-mode) :is(#modalRoot,#atlasFinder)::backdrop{background:rgb(0 0 0 /.43)}
+  }
+}
+body[data-font=onest].mini-mode #app #playerBar.surface{
+  background-image:linear-gradient(145deg,var(--window-tint),transparent 82%);
+}
+
+/* Anchor sun and mark to the same 2172x724 artwork in source coordinates.
+   Container-relative dimensions maintain the original crop at narrow aspect ratios. */
+.wave-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;container-type:size;isolation:isolate}
+.wave-sky .wave-frame{position:absolute;width:max(100cqw,300cqh);aspect-ratio:3;left:73%;top:55%;transform:translate(-73%,-54%);isolation:isolate}
+.wave-frame::before,.wave-frame::after,.wave-sky::after{content:"";position:absolute;inset:0;pointer-events:none}
+.wave-frame::before{background:url("horizon.jpg") center/100% 100% no-repeat;filter:var(--wave-grade,none)}
+.wave-frame::after{background:var(--wave-mist,transparent);mix-blend-mode:screen;z-index:1}
+.wave-sky::after{background:linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,.44) 29%,rgba(0,0,0,0) 61%)}
+.wave-frame .sun-mark{position:absolute;left:73%;top:54%;width:7.7%;aspect-ratio:1;object-fit:contain;transform:translate(-50%,-50%);z-index:2;opacity:.94;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 18px #fff9) drop-shadow(0 0 9px #2c0f1638)}
+/* Distinct families have separate light and atmosphere, not lighter and darker swatches. */
+[data-scene=crimson]{--wave-grade:hue-rotate(-29deg) saturate(1.38);--wave-mist:radial-gradient(ellipse at 79% 16%,#c91f3152,transparent 58%)}
+[data-scene=gold]{--wave-grade:hue-rotate(25deg) saturate(1.38);--wave-mist:linear-gradient(172deg,transparent 30%,#ffc44030 68%,transparent)}
+[data-scene=leaf]{--wave-grade:hue-rotate(88deg) saturate(.92);--wave-mist:radial-gradient(ellipse at 67% 26%,#B9FC442e,transparent 52%)}
+[data-scene=jade]{--wave-grade:hue-rotate(132deg) saturate(1.22);--wave-mist:linear-gradient(166deg,transparent 46%,#00cca832 69%,transparent)}
+[data-scene=cyan]{--wave-grade:hue-rotate(-29deg) saturate(1.26);--wave-mist:radial-gradient(ellipse at 72% 45%,#128bd83a,transparent 54%)}
+[data-scene=indigo]{--wave-grade:saturate(1.04);--wave-mist:linear-gradient(165deg,#01063742,transparent 60%,#2625c21c)}
+[data-scene=violet]{--wave-grade:hue-rotate(49deg) saturate(1.44);--wave-mist:radial-gradient(ellipse at 75% 38%,#762dfa4f,transparent 60%)}
+[data-scene=rose]{--wave-grade:hue-rotate(298deg) saturate(1.12);--wave-mist:linear-gradient(155deg,transparent 36%,#ce488835 75%,transparent)}
+[data-scene=silver]{--wave-grade:grayscale(1) contrast(1.06);--wave-mist:linear-gradient(175deg,transparent 40%,#aaa8 92%)}
+@media (max-width:900px){
+  body[data-font=onest] #app #main #view-home .mix-heading{min-height:225px;padding:20px}
+  body[data-font=onest] #app #main .mix-heading h1{font-size:clamp(30px,5.3vw,47px)}
+  body[data-font=onest] #app #main #waveSummary{font-size:12px;line-height:1.35}
+  body[data-font=onest] #app #main .mix-heading .wave-copy{width:53%}
+  .wave-sky .wave-frame{left:76%}
+}
+@media(prefers-reduced-motion:reduce){.wave-sky *{animation:none!important;transition:none!important}}
+
+body[data-font=onest] .brand-mark-art{width:17px;height:17px;object-fit:contain}
+body[data-font=onest] #buzzTracks .buzz-track{display:grid;grid-template-columns:48px minmax(0,1fr) 24px;align-items:center;gap:3px 12px;padding:8px 0}
+#buzzTracks .buzz-track>img{grid-area:1/1/3/2;border-radius:4px}
+#buzzTracks .buzz-track>.brand-badge{grid-area:1/3/3/4}
+#buzzTracks .buzz-track>b,#buzzTracks .buzz-track>span:not(.brand-badge){grid-column:2;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#buzzTracks .buzz-track>span:not(.brand-badge){color:var(--muted)}
+
+
+:is([data-scene=cyan],[data-scene=indigo],[data-scene=violet]) .wave-frame::before{background-image:url("waves/indigo.png")}
+:is([data-scene=cyan],[data-scene=indigo],[data-scene=violet]) .wave-frame .sun-mark{left:72.15%;top:53.3%}
+#retainedPlaybackBindings{display:none!important}
+
+/* One mark in the sun, with the live cover at bottom right only when a track is present. */
+body[data-font=onest] #app #main .mix-heading .hero:not(.mix-active) #visualizer{visibility:hidden}
+body[data-font=onest] #app #sidebar [aria-current=page]{
+  color:var(--accent);box-shadow:none;border-radius:6px;outline:2px solid currentColor;outline-offset:2px;
+}
+body[data-font=onest] #app #sidebar [aria-current=page]:focus-visible{outline-offset:4px}
+body[data-font=onest] #app #main .wave-frame .sun-mark{
+  filter:brightness(1.13) drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px #ffffffe8) drop-shadow(0 0 25px #fff9);
+}
+#spotifyAccess{margin:0 0 12px}
+#spotifyAccess[hidden]{display:none}
+#view-services #outputSetup{scroll-margin-top:68px}
+@media (max-height:620px){
+  body[data-font=onest] #app #sidebar [aria-current=page]{outline-offset:0}
+}

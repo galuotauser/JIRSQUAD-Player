@@ -1,0 +1,97 @@
+#launch span::before,#launch span::after{display:none}
+@media(prefers-reduced-motion:no-preference){
+  #launch.loaded img{animation:mark-arrive .43s both}
+  #launch.ready span{animation:mark-release .68s both}
+  #launch.ready{animation:launch-out .7s ease-in-out forwards}
+  @keyframes mark-arrive{
+    0%{opacity:0;transform:translateY(17px) rotate(-12deg) scale(.6)}
+    53%{opacity:1;transform:translateY(-3px) rotate(2deg) scale(1.065)}
+    78%{transform:translateY(1px) rotate(-.6deg) scale(.985)}
+    100%{opacity:1;transform:none}
+  }
+  @keyframes mark-release{
+    0%,62%{opacity:1;transform:none}
+    73%{opacity:1;transform:scale(1.035)}
+    100%{opacity:0;transform:translateY(-10px) scale(.84)}
+  }
+  body[data-motion=quiet] #launch.loaded img{animation:mark-fade .2s both}
+  body[data-motion=quiet] #launch.ready{animation-duration:.42s}
+  body[data-motion=quiet] #launch.ready span{animation:none}
+  @keyframes mark-fade{from{opacity:0}to{opacity:1}}
+}
+
+#fsView{background:var(--bg)}
+#fsView::before{
+  inset:0;
+  background:radial-gradient(ellipse 75% 110% at 15% 50%,color-mix(in srgb,var(--album-tone) 52%,transparent),transparent 90%);
+  opacity:.86
+}
+body[data-atmosphere=off] #fsView::before,body.game-mode #fsView::before{display:none}
+#fsView #fsArt{border-radius:clamp(7px,.8vw,16px);box-shadow:0 12px 52px #0003}
+#windowBar .fs-actions button{background:transparent;border-color:transparent;border-radius:20px}
+#windowBar .fs-actions button:is([aria-pressed=true],:hover){background:var(--panel2);color:var(--accent)}
+#windowBar #fsSpectrumBtn{width:var(--action-size);padding:0}
+#fsView .fs-eyebrow{font-size:11px;letter-spacing:.14em;color:var(--accent)}
+#fsView #fsSource{background:none;color:var(--muted);padding:0}
+#fsView .fs-controls .play-btn{border-radius:50%}
+#fsSpectrum{position:absolute;width:min(144px,48%);height:auto;left:50%;transform:translateX(-50%);top:calc(100% + 15px);pointer-events:none}
+#fsView.with-lyrics #fsSpectrum,body:has(#fsView.with-lyrics) #windowBar #fsSpectrumBtn{display:none}
+#fsView.with-lyrics{--deck:min(39vw,510px);--cover:min(35vw,46vh,510px)}
+#fsView.with-lyrics .fs-meta{width:var(--deck);text-align:center}
+#fsView.with-lyrics .fs-inner{padding:24px 0 0}
+#fsView.with-lyrics .fs-art-stage{margin-bottom:clamp(10px,2vh,26px)}
+#fsView.with-lyrics #fsTitle{font-size:clamp(20px,3.2vh,34px)}
+#fsView.with-lyrics .fs-controls{gap:clamp(3px,1vw,18px)}
+#fsView.with-lyrics #fsSource{display:none}
+#fsView .lyricLine{border:0;background-color:transparent}
+#fsView .lyricLine:not([aria-current]){color:var(--text)}
+.lyricTools,#lyricTiming:not([hidden]){display:flex;align-items:center;gap:4px}
+.lyricTools{justify-content:space-between;flex-wrap:wrap}
+.lyricTools button{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);padding:7px 10px;border-radius:6px;min-width:32px}
+.lyricTools button:hover{background:var(--panel2);color:var(--accent)}
+#lyricOpen{padding-inline:3px}
+#lyricReset{padding-inline:1px;min-width:62px}
+#lyricEarlier,#lyricLater{font-size:17px}
+
+@media(max-width:949px),(max-height:534px){
+  #fsView:not(.with-lyrics){--cover:min(44vw,42vh);--deck:min(80vw,480px)}
+  #fsView:not(.with-lyrics) .fs-eyebrow,#fsView:not(.with-lyrics) #fsSource{display:none}
+  #fsView:not(.with-lyrics) .fs-art-stage{margin-bottom:12px}
+  #fsView:not(.with-lyrics) #fsTitle{font-size:clamp(18px,3.6vh,28px)}
+  #fsView:not(.with-lyrics) .fs-inner{padding:36px 0 0}
+  #fsView #fsSpectrum{top:50%;left:calc(100% + 16px);width:80px;transform:rotate(-90deg) translateX(-50%);transform-origin:top left}
+}
+@media(max-height:630px){
+  #fsView.with-lyrics{--cover:min(31vw,36vh)}
+  #fsView:not(.with-lyrics) .fs-eyebrow{display:none}
+  #fsView .fs-controls .play-btn{width:48px;height:48px}
+  #fsView .fs-controls{margin-top:5px}
+  #lyricsPanel:not([hidden]){top:calc(var(--cap) + 52px)}
+}
+@media(max-width:760px){
+  #fsView.with-lyrics .fs-controls .icon-btn{width:33px;height:33px}
+}
+@media(max-width:949px){
+  #windowBar .fs-actions button{width:var(--action-size);padding:0}
+  /* Retain the text in the accessibility tree when the caption needs icons. */
+  #windowBar .fs-actions button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+
+#fsView.cover-only:not(.with-lyrics){--cover:min(74vh,82vw,960px,calc(100vh - var(--cap) - 116px))}
+#fsView.cover-only:not(.with-lyrics) .fs-inner{display:grid;grid-template:var(--cover) / var(--cover);place-content:center;padding:0}
+#fsView.cover-only:not(.with-lyrics) .fs-art-stage{grid-area:1/1;margin:0}
+#fsView.cover-only .fs-inner>:not(.fs-art-stage){display:none}
+#fsView.cover-only #fsSpectrum{left:50%;top:calc(100% + 12px);transform:translateX(-50%)}
+@media(prefers-reduced-motion:no-preference){
+  #fsView .fs-controls{animation:transport-in calc(.34s * var(--movement)) var(--ease) both}
+  #windowBar .fs-actions{animation:actions-in calc(.2s * var(--movement)) ease-out both}
+  @keyframes actions-in{from{opacity:0}to{opacity:1}}
+  @keyframes transport-in{from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
+}
+@media(prefers-reduced-motion:reduce){
+  #windowBar #fsSpectrumBtn,#fsView #fsSpectrum{display:none}
+}
+body:is(.game-mode,[data-motion=off]) :is(#fsSpectrumBtn,#fsSpectrum){display:none}
+
+.lyricChoices{flex-wrap:wrap;gap:8px}
+#fsView .lyricTranslation{display:block;color:var(--muted);-webkit-text-fill-color:currentColor;font-weight:500;margin-top:5px;font-size:.68em;line-height:1.35}
