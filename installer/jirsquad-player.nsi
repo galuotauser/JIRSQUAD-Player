@@ -6,14 +6,14 @@ Unicode true
 
 Name "JIRSQUAD PLAYER"
 !ifndef STAGE_PACKAGE
-  OutFile "..\JIRSQUAD-PLAYER-Setup.exe"
+  OutFile "..\JIRSQUADPlayer-4.2.2-Setup.exe"
 !else
-  OutFile "..\build\release422-dist\JIRSQUAD-PLAYER-Setup.exe"
+  OutFile "..\build\release422-dist\JIRSQUADPlayer-4.2.2-Setup.exe"
 !endif
 InstallDir "$LOCALAPPDATA\Programs\JIRSQUADPlayer"
 InstallDirRegKey HKCU "Software\JIRSQUADPlayer" "InstallDir"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+SetCompressor zlib
 BrandingText "JIRSQUAD PLAYER"
 VIProductVersion "4.2.2.0"
 VIAddVersionKey "ProductName" "JIRSQUAD PLAYER"
@@ -40,7 +40,7 @@ Section "JIRSQUAD PLAYER" SecMain
 !ifdef STAGE_PACKAGE
   File "..\build\release422-dist\JIRSQUADPlayer.exe"
 !else
-  File /oname=JIRSQUADPlayer.exe "..\dist\JIRSQUADPlayer-4.2.2-smooth.exe"
+  File /oname=JIRSQUADPlayer.exe "..\dist\JIRSQUADPlayer-4.2.2-Portable.exe"
 !endif
   SetOutPath "$INSTDIR\riff-source"
   File "..\riff\*.*"
