@@ -1,0 +1,46 @@
+plugins { id 'com.android.application' version '8.7.3' }
+
+if (System.getenv('JIRSQUAD_ANDROID_BUILD')) {
+    layout.buildDirectory.set(file(System.getenv('JIRSQUAD_ANDROID_BUILD')))
+}
+android {
+    namespace 'io.jirsquad.player'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'io.jirsquad.player'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '4.2.2-beta1'
+    }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('shared-ui')
+}
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.5.1'
+    implementation 'androidx.media3:media3-session:1.5.1'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+tasks.register('copyUi', Sync) {
+    into layout.buildDirectory.dir('shared-ui')
+    from('..') {
+        include '*.css', '*.js', 'index.html', 'app-icon.png', 'horizon.jpg', 'print-*.jpg', 'signal.webp', 'waves/**', 'brands/**', 'fonts/**', 'riff/english.js', 'riff/exports.js', 'tabler.LICENSE.txt', 'riff/*LICENSE*', 'riff/NOTICE.md'
+        exclude 'smoke.js'
+        filteringCharset = 'UTF-8'
+        filesMatching('lyrics.js') {
+            filter { line -> line.replace('Нажмите Ctrl+O', 'Нажмите «Файл»') }
+        }
+        filesMatching('index.html') {
+            filter { line -> line.replace('<script src="hls.min.js"></script>', '').replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="default-src &apos;self&apos;; img-src https: blob: data:; style-src &apos;self&apos; &apos;unsafe-inline&apos;; frame-src &apos;none&apos;; object-src &apos;none&apos;; base-uri &apos;none&apos;"><script src="mobile.js"></script>').replace('</head>', '<link rel="stylesheet" href="mobile.css"></head>') }
+        }
+    }
+    from 'ui'
+}
+preBuild.dependsOn copyUi
+tasks.register('copyIcon', Copy) {
+    from '../app-icon.png'
+    into layout.buildDirectory.dir('icon/drawable-nodpi')
+    rename { 'player_icon.png' }
+}
+android.sourceSets.main.res.srcDir layout.buildDirectory.dir('icon')
+preBuild.dependsOn copyIcon

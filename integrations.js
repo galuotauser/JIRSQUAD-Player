@@ -1,6 +1,7 @@
 "use strict";
 // This bridge is provided only by the bundled WebView2 window.
 const desktop = (() => {
+  if(window.MobileAudio)return MobileAudio.request;
   const calls = new Map(), web = window.chrome?.webview;
   web?.addEventListener("message", event => {
     const {id, result, error} = event.data || {}, pending = calls.get(id);

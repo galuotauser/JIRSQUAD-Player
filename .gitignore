@@ -20,3 +20,9 @@ node_modules/
 *.sqlite*
 /JIRSQUAD_*.md
 /screenshot.png
+/android/build/
+/android/.gradle/
+/android/local.properties
+*.jks
+*.keystore
+*.apk

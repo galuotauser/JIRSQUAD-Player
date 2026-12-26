@@ -1,0 +1,103 @@
+/* Same Folio surfaces, palette and typography. Only the layout changes. */
+html.phone,html.phone body{min-width:0!important;width:100%;height:100%;overflow:hidden;--cap:60px;--mobile-bottom:148px}
+.phone body #windowBar{position:fixed!important;inset:0 0 auto!important;width:100%!important;height:60px!important;display:flex!important;align-items:center;padding:8px 12px!important;gap:6px;min-width:0!important}
+.phone #windowBar :is(.brand-cap,.window-separator,#windowLabel,.window-actions,#finderShortcut,#miniBtn,kbd,#gamePill),.phone #app :is(#quickLists,#sideImport,.side-foot,.navigation-label,.badge,#chooseFolder,#gaplessSettings,#outputSettings,#sourceSettings,.rail-arrows){display:none!important}
+.phone body #windowBar #topbar{position:static!important;display:flex!important;align-items:center;width:100%!important;max-width:none!important;min-width:0;gap:6px;transform:none!important;padding:0!important}
+.phone #windowBar #topbar .search-box{flex:1;display:flex!important;min-width:0!important;width:auto!important;max-width:none!important;height:42px}
+.phone #searchInput{min-width:0!important;width:100%;font-size:15px}
+.phone #windowBar .top-actions{display:flex;gap:3px;margin:0}
+.phone body #app{position:fixed!important;inset:60px 0 0!important;display:block!important;height:auto!important;width:100%!important;min-width:0!important;padding:0!important}
+.phone body #app #main{box-sizing:border-box;position:absolute!important;inset:0 0 var(--mobile-bottom)!important;overflow:auto!important;padding:8px 14px 20px!important;width:100%!important;height:auto!important;min-width:0!important;margin:0!important;overscroll-behavior:contain}
+.phone body #main .view.active{width:100%!important;max-width:100%!important;min-width:0;margin:0!important;padding:0!important}
+.phone body[data-navigation] #app #sidebar{display:block!important;position:fixed!important;inset:auto 10px 8px!important;width:calc(100% - 20px)!important;max-width:none!important;height:58px!important;padding:5px!important;transform:none!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;z-index:25}
+.phone #app #sidebar .nav{display:flex!important;flex-flow:row nowrap!important;justify-content:space-between;align-items:center;gap:0!important;width:100%;height:100%;padding:0!important;overflow:visible}
+.phone #app #sidebar .nav>*{flex:1 0 42px!important;min-width:42px!important;width:auto!important;height:44px!important;padding:0!important;display:grid!important;place-items:center}
+.phone #app #sidebar .nav .nav-ico{margin:auto}
+.phone #app #sidebar .nav :is(hr,.nav-divider){display:none!important}
+.phone body #app #playerBar{position:fixed!important;inset:auto 10px 73px!important;display:flex!important;width:auto!important;height:70px!important;min-height:0!important;padding:8px 10px!important;margin:0!important;gap:4px!important;transform:none!important}
+.phone #playerBar :is(.player-right,#deckToggle,#shuffleBtn,#repeatBtn,#prevBtn,#npPreview,.time){display:none!important}
+.phone #app #playerBar .now-playing{flex:1;min-width:0;gap:9px;display:flex!important;align-items:center}
+.phone #app #playerBar #npCover{width:45px!important;height:45px!important;flex:none}
+.phone #playerBar .np-info{min-width:0;flex:1}
+.phone #playerBar .np-info>*{font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone #playerBar .player-center{display:block!important;position:static!important;width:auto!important;flex:none}
+.phone #playerBar .controls{display:flex!important;gap:0!important}
+.phone #playerBar #playBtn{width:42px!important;height:42px!important}
+.phone #playerBar .progress-row{position:absolute!important;inset:auto 12px -4px!important;display:block!important;width:auto!important;height:20px!important}
+.phone #playerBar #waveBar{height:20px!important;width:100%!important}
+.phone #app #main .mix-heading{height:270px!important;min-height:0!important;display:flex;align-items:flex-end;padding:18px!important;overflow:hidden}
+.phone #main .mix-heading .wave-copy{width:100%!important;min-width:0;max-width:none!important;padding:0!important;gap:10px}
+.phone #main .mix-heading h1{font-size:clamp(38px,11vw,62px)!important;white-space:nowrap}
+.phone #main .mix-meta{font-size:10px}
+.phone #main #waveSummary{font-size:13px;max-width:72%;line-height:1.35}
+.phone #main #waveArtwork{width:62px!important;height:62px!important;right:13px!important;bottom:19px!important}
+.phone #main .hero-btns{gap:7px}.phone #main .hero-btns button{height:44px;padding-inline:14px}
+.phone #main .section-title{font-size:21px!important;overflow-wrap:anywhere}
+.phone #app #main :is(.hub-heading,.playlist-header,.upload-btns,.settings-nav,.hero-btns){flex-wrap:wrap;gap:8px;min-width:0}
+.phone #main :is(.modes,.services-grid,.feat-grid,.settings-grid,.library-grid){grid-template-columns:minmax(0,1fr)!important}
+.phone #main :is(.track-grid,.settings-nav,.search-filters){overflow-x:auto!important;scrollbar-width:none;max-width:100%}
+.phone #main .track-grid{grid-auto-columns: min(41vw,190px)!important}
+.phone #main :is(.track-row,.track-info,.track-meta,.mode-card,article){min-width:0!important;max-width:100%;box-sizing:border-box}
+.phone #main .track-row{grid-template-columns:24px 40px minmax(0,1fr) auto auto!important;gap:6px!important;padding-inline:3px!important}
+.phone #main .track-row :is(.track-album,.track-duration,.track-source){display:none!important}
+.phone #shelf:popover-open,.phone #lookDock:popover-open{position:fixed!important;inset:auto 10px 74px!important;width:auto!important;max-height:70vh;overflow:auto;margin:0!important}
+.phone #lookDock:popover-open{inset:60px 10px auto!important}
+.phone body:has(#fsView:not(.hidden)) #windowBar #topbar{display:none!important}
+.phone body #windowBar #fsActions{max-width:100%!important;gap:4px!important}
+.phone #windowBar #fsActions button{height:40px!important;padding:0 9px!important;font-size:12px!important;min-width:0}
+.phone body #fsView:not(.hidden){padding:62px 12px 12px!important;display:flex!important;align-items:center;justify-content:center;overflow:auto}
+.phone body #fsView:not(.hidden) .fs-inner{width:min(100%,520px)!important;height:auto!important;max-height:100%!important;display:flex!important;flex-direction:column;align-items:stretch;gap:10px!important;padding:16px!important;overflow:auto}
+.phone #fsView .fs-inner .fs-art-stage{width:min(100%,42vh)!important;height:auto!important;aspect-ratio:1;align-self:center;flex:none}
+.phone #fsView .fs-inner #fsArt,.phone #fsView .fs-inner #fsCover{width:100%!important;height:100%!important;object-fit:cover}
+.phone #fsView .fs-inner .fs-meta{padding:0!important;gap:5px!important;min-height:0;flex:none}
+.phone #fsView .fs-inner #fsTitle{font-size:clamp(24px,7vw,34px)!important;line-height:1.08;overflow-wrap:anywhere}
+.phone #fsView .fs-inner #fsArtist{font-size:17px!important}
+.phone #fsView .fs-inner :is(.fs-eyebrow,#fsSource){display:none!important}
+.phone #fsView .fs-inner :is(.fs-controls,.fs-times,#fsBar){width:100%!important;gap:4px!important;margin:0!important;flex:none}
+.phone #fsView .fs-inner .fs-controls{justify-content:space-between!important}
+.phone #fsView.with-queue .fs-inner .fs-art-stage,.phone #fsView.with-lyrics .fs-inner .fs-art-stage{display:none!important}
+.phone body #fsView:is(.with-queue,.with-lyrics) .fs-inner{height:100%!important}
+.phone #fsView :is(#fsQueueSlot,#lyricsPanel):not([hidden]){flex:1;min-height:150px;overflow:hidden;width:100%}
+.phone #fsView #queueDrawer{width:100%!important;max-width:none!important}
+.phone #fsView #lyricsPanel #lyricScroll{padding-inline:0!important}
+.phone #fsView.cover-only .fs-inner .fs-art-stage{width:min(100%,72vh)!important}
+.phone :is(dialog,.modal,.dialog,.popover,#trackMenu){max-width:calc(100vw - 24px)!important;max-height:85vh;overflow:auto}
+@media(max-height:520px){.phone body{--mobile-bottom:70px}.phone #app #playerBar.surface{visibility:hidden}.phone #fsView .fs-inner .fs-art-stage{width:25vh!important}}
+html.phone{--ui-scale:1!important;zoom:1!important}
+.phone #app #sidebar .nav .navigation-index,.phone #app #sidebar .nav:before,.phone #app #sidebar .nav:after{display:none!important}
+.phone #windowBar #topbar #settingsShortcut{display:inline-flex!important}
+.phone #app #sidebar .nav>*{flex-basis:39px!important;min-width:39px!important}
+.phone #app #sidebar .nav .nav-item{padding-inline:0!important}
+.phone #app #main .track-row:not([data-list=queue]){display:grid!important;grid-template-columns:42px minmax(0,1fr) auto!important;align-items:center}
+.phone #main .track-row:not([data-list=queue])>:not(.tr-main,.tr-cover,.tr-btns){display:none!important}
+.phone #main .track-row :is(.tr-main,.tr-cover,.tr-btns){grid-area:auto!important;position:static!important}
+.phone #main .track-row .tr-btns{display:flex!important;width:auto!important;opacity:1!important;gap:0;visibility:visible!important}
+.phone #main .track-row .tr-btns button{width:34px!important;height:42px!important;opacity:1!important}
+.phone #main .track-row .tr-main{width:auto!important;min-width:0!important}
+.phone #main .track-row .tr-cover{width:40px!important;height:40px!important}
+.phone body #fsView:not(.hidden){position:fixed!important;inset:0!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;gap:6px!important}
+.phone body #fsView:not(.hidden) .fs-inner{position:relative!important;inset:auto!important;margin:0!important;transform:none!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important}
+.phone body #fsView.with-lyrics:not(.hidden){flex-direction:column!important}
+.phone body #fsView.with-lyrics:not(.hidden) .fs-inner{flex:none!important;height:auto!important;order:2;gap:2px!important;padding:8px 14px!important}
+.phone body #fsView.with-lyrics:not(.hidden) .fs-meta{display:none!important}
+.phone body #fsView.with-lyrics #lyricsPanel:not([hidden]){position:relative!important;inset:auto!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;flex:1!important;transform:none!important;padding:8px!important;box-sizing:border-box}
+.phone body #fsView.with-lyrics #lyricScroll{width:100%!important;font-size:21px!important}
+.phone #view-services article:has(#trayEnabled),.phone #view-services article:has(#discordEnabled),.phone #view-services .settings-nav a:is([href="#outputSetup"],[href*="discord" i]){display:none!important}
+.phone #main .mix-heading h1{font-size:clamp(34px,10.4vw,55px)!important}
+.phone #main :is(#buzz,#demoGrid,.section-heading:has(+ #demoGrid)){display:none!important}
+.phone #app #main .mix-heading #waveSummary{max-width:65%!important;line-height:1.35!important}
+.phone #app #sidebar{left:10px!important;right:10px!important;margin:0!important;max-width:calc(100vw - 20px)!important}
+.phone #app #sidebar .nav{justify-content:space-evenly!important}
+.phone #app #main .section-heading{min-width:0;gap:8px;flex-wrap:wrap}
+.phone #app #playerBar .progress-row{bottom:0!important}
+.phone #windowBar #topbar .search-box input{font-size:14px!important}
+.phone body #windowBar #topbar .top-actions button{width:37px!important;height:42px!important;justify-content:center;align-items:center}
+
+.phone body[data-navigation] #app #sidebar{box-sizing:border-box!important;justify-self:stretch!important;align-self:stretch!important}
+.phone #app #sidebar .nav{scroll-snap-type:x proximity}
+.phone #app #sidebar .nav>*{scroll-snap-align:center}
+.phone #app #sidebar .nav .nav-item.active{color:var(--accent)}
+.phone #main .mix-heading .wave-copy #waveSummary{font-size:13px!important}
+.phone #main #libraryList .library-state{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone #main .upload-zone{padding:18px!important}
+@media (max-width:355px){.phone #app #sidebar .nav>*{min-width:36px!important;flex-basis:36px!important}}

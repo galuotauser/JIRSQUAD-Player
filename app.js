@@ -2,7 +2,7 @@
 /* ================= JIRSQUAD PLAYER ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const audio = $("#audio");
+const audio = window.MobileAudio || $("#audio");
 // Mouse and DOMRect coordinates are viewport pixels, style offsets are local.
 const uiZoom = () => Number(getComputedStyle(document.documentElement).zoom)||1;
 
@@ -609,7 +609,7 @@ async function doSearch(q, platform="all"){
       renderSearchFiltered();
     }
     if(merged.length)showMatches();
-    const jobs=[searchSoundCloud(q),catalogue("audio.search",{query:q},11000),
+    const jobs=window.MobileAudio?[catalogue("audio.search",{query:q},11000).catch(e=>{note=e.message;return []})]:[searchSoundCloud(q),catalogue("audio.search",{query:q},11000),
       searchDeezer(q,null),searchApple(q,null)];
     await Promise.all(jobs.map(async job=>{
       const rows=await job.catch(()=>null);
@@ -658,13 +658,18 @@ $("#searchInput").addEventListener("keydown", e=>{ if(e.key==="Enter"){ clearTim
 /* ---------- Чарт и демо ---------- */
 async function loadChart(){
   try{
-    const j = await desktop("catalog",{kind:"chart"});
-    state.lists.chart = (j.data||j.tracks?.data||[]).filter(d=>d?.title).map(d=>({
-      id:"dz"+d.id, source:"deezer", title:d.title, artist:d.artist?.name||"", album:d.album?.title||"",
-      thumbnail:d.album?.cover_medium||"",
-      cover:d.album?.cover_big||d.album?.cover_medium||"", duration:d.duration||0, preview:"",
-      external:{...serviceLinks(d.title,d.artist?.name||""), deezer:d.link}
-    }));
+    if(window.MobileAudio){
+      const trending=await desktop("audio.trending");
+      state.lists.chart=Array.isArray(trending)?trending:[];
+    }else{
+      const j = await desktop("catalog",{kind:"chart"});
+      state.lists.chart = (j.data||j.tracks?.data||[]).filter(d=>d?.title).map(d=>({
+        id:"dz"+d.id, source:"deezer", title:d.title, artist:d.artist?.name||"", album:d.album?.title||"",
+        thumbnail:d.album?.cover_medium||"",
+        cover:d.album?.cover_big||d.album?.cover_medium||"", duration:d.duration||0, preview:"",
+        external:{...serviceLinks(d.title,d.artist?.name||""), deezer:d.link}
+      }));
+    }
   }catch{ state.lists.chart = []; }
   $("#chartGrid").innerHTML = state.lists.chart.length
     ? state.lists.chart.map((t,i)=>trackCard(t,"chart",i)).join("")
@@ -718,7 +723,7 @@ function renderUserLists(){
 let libraryLimit=80,libraryPageKey="",libraryMode="tracks";
 function libraryState(t){
   const name=SRC_LABEL[t.source]||t.source;
-  if(t.source==="local")return "Локально · "+(filesByUrl.has(t.preview)?"файл открыт":"нужно выбрать файл заново");
+  if(t.source==="local")return "Локально · "+((window.MobileAudio?.hasFile(t.id)||filesByUrl.has(t.preview))?"файл открыт":"нужно выбрать файл заново");
   if(t.source==="spotify")return "Spotify · "+(spotifyToken()?"доступ зависит от аккаунта и устройства":"ссылка или вход");
   if(t.source==="soundcloud" || t.source==="audius")return name+" · доступ проверяется при запуске";
   if(catalogOnly(t))return name+(autoMatch(t)?" · поиск полной записи при запуске":" · сведения о записи");
@@ -1097,8 +1102,9 @@ function resetAudio(){
 // Only these sources can supply a recording. Old library entries can still
 // contain sample URLs, so never trust the mere presence of a URL.
 function fullSource(t){
+  if(window.MobileAudio && t?.source==="local")return MobileAudio.hasFile(t.id);
   if(t?.source==="local")return typeof t.preview==="string" && t.preview.startsWith("blob:") && filesByUrl.has(t.preview);
-  if(t?.source==="demo")return DEMO.some(f=>f.preview===t.preview);
+  if(t?.source==="demo")return !window.MobileAudio && DEMO.some(f=>f.preview===t.preview);
   if(/(?:^|[\s(\[])(?:preview|snippet|превью|отрывок)(?:$|[\s)\]])/i.test(t?.title))return false;
   if(t?.source==="soundcloud")return /^sc\d+$/.test(t.id);
   if(["youtube","riff"].includes(t?.source))return /^\/api\/full\/[a-f0-9]{48}$/.test(t.preview);
@@ -1106,6 +1112,7 @@ function fullSource(t){
 }
 async function startRecording(t,sequence,resume=null){
   if(!fullSource(t) || sequence!==playSequence)return false;
+  if(window.MobileAudio)return playResolved(t,sequence,t.source==="local"?MobileAudio.file(t.id):t.preview,null,resume);
   if(t.local)loadFileArt(t);
   ensureEqGraph();
   await LocalPlayback.attach(eqCtx);
@@ -2207,11 +2214,11 @@ function requestDiscovery(signals){
 }
 function rebuildWave(previous=null,fromNetwork=false){
   const local=new Set(state.localTracks.map(t=>t.preview));
-  const usable=t=>t.local ? local.has(t.preview) :
+  const usable=t=>window.MobileAudio ? fullSource(t) : t.local ? local.has(t.preview) :
     t.source==="spotify" ? !!(t.publicLink && autoMatch(t)) : fullSource(t) || autoMatch(t);
   const personal=uiSettings.personalization!==false;
   const signals=personal?Wave.signals(state,waveSession):{history:[],liked:[],likedArtists:[],listens:{},playlists:[]};
-  if(personal && !fromNetwork)requestDiscovery(signals);
+  if(personal && !fromNetwork && !window.MobileAudio)requestDiscovery(signals);
   waveInputs=waveSources();
   const skips=personal?waveSkips:emptySkips;
   const fresh=personal?Wave.discover(waveGroups,signals,state.localTracks,state.current,skips,previousWave,state.waveSalt):[];
@@ -2221,7 +2228,7 @@ function rebuildWave(previous=null,fromNetwork=false){
     ...signals.playlists.map(p=>p.tracks)];
   const real=pools.some(pool=>pool.some(t=>usable(t) && t.source!=="demo")) ||
     [...signals.history,...signals.liked].some(t=>usable(t) && t.source!=="demo");
-  if(!real) pools.push(DEMO);
+  if(!real && !window.MobileAudio) pools.push(DEMO);
   const newIds=new Set(fresh.map(Wave.identity));
   const fallback=fresh.length>=18?[]:Wave.choose({...signals,pools,salt:state.waveSalt,current:state.current,size:18-fresh.length,
     playable:t=>usable(t) && !newIds.has(Wave.identity(t)) && !skips.has(Wave.identity(t)) && (!real || t.source!=="demo")});
@@ -2236,7 +2243,7 @@ function rebuildWave(previous=null,fromNetwork=false){
   const chartMix=items.length>0 && items.every(t=>chartIds.has(key(t)));
   row.classList.toggle("chart-mix",chartMix);
   $("#chartGrid").hidden=$("#chartGrid").previousElementSibling.hidden=chartMix;
-  $("#mixKind").textContent=demoMix?"Демо SoundHelix":chartMix?"Из чарта Deezer":personal?"Персональный микс":"Подборка дня";
+  $("#mixKind").textContent=demoMix?"Демо SoundHelix":chartMix?(window.MobileAudio?"Из чарта Audius":"Из чарта Deezer"):personal?"Персональный микс":"Подборка дня";
   $("#demoGrid").hidden=$("#demoGrid").previousElementSibling.hidden=demoMix;
   $("#mixTools h2").textContent=fresh.length?"Открытия для вас":demoMix?"Знакомство с плеером":"В этой волне";
   row.innerHTML=items.map((t,i)=>trackCard(t,"wave",i)).join("");
@@ -2709,6 +2716,7 @@ function initUi(){
 
 }
 function ensureEqGraph(){
+  if(window.MobileAudio)return;
   if(eqCtx){ if(eqCtx.resume) eqCtx.resume().catch(()=>{}); return; }
   let srcNode=null;
   try{

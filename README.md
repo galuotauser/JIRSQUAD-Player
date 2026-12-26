@@ -2,9 +2,13 @@
 
 Музыкальный плеер для Windows x64 с локальной медиатекой, импортом плейлистов, синхронными текстами и персональной волной. В конце плейлиста при отключённом повторе волна продолжает воспроизведение. Её очередь отображается отдельно под треками плейлиста. Плеер написала Astra 6.3 на effort high и medium. Первый мой проект, дошедший до сюда.
 
-## Запуск
+## Android
 
-Для готовой версии запустите `JIRSQUADPlayer-4.2.2-perf.exe` из GitHub Releases. Нужен [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Если старая версия запущена, выберите «Выйти» в трее.
+В [android](android/) находится тестовый порт с общим интерфейсом Folio. На смартфоне навигация расположена внизу, плеер раскрывается по нажатию на обложку. Смахивание обложки вбок переключает трек, вниз — закрывает плеер. [Инструкции по сборке и ограничения](android/README.md).
+
+## Запуск Windows
+
+Скачайте [Setup для установки](https://github.com/galuotauser/JIRSQUAD-Player/releases/download/v4.2.2/JIRSQUADPlayer-4.2.2-Setup.exe) или [Portable для запуска без установки](https://github.com/galuotauser/JIRSQUAD-Player/releases/download/v4.2.2/JIRSQUADPlayer-4.2.2-Portable.exe). Обе версии сохраняют профиль в `%LOCALAPPDATA%\JIRSQUADPlayer`. Нужен [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Если старая версия запущена, выберите «Выйти» в трее.
 
 В репозитории `start.bat` ищет готовую сборку в `dist`, а при её отсутствии запускает исходники через Python. Для сборки нужны Python x64, зависимости из `requirements.txt`, PyInstaller, компилятор .NET Framework и инструменты Riff, перечисленные ниже. Выполните `python -m PyInstaller JIRSQUADPlayer.spec` в корне проекта. При первой сборке скрипт загрузит WebView2 SDK и hls.js с проверкой SHA-256. Результат появится в `dist/JIRSQUADPlayer.exe`.
 
@@ -41,6 +45,10 @@
 - В настройках доступны выбор аудиоустройства, персонализация и переключатель «Искать полные записи». Сохранённые значения бесшовного воспроизведения, сведения WAV и сетевого подбора Волны учитываются.
 
 Очередь, эквалайзер, выпадающие меню и диалоги слегка пропускают фон плеера и размывают его. В игровом режиме и при предпочтении пониженной прозрачности используется плотная подложка.
+
+## Диагностика сети
+
+Если поиск не работает, выполните `python check_sources.py` из папки исходников на компьютере, где возникает ошибка. Для проверки нужны Python 3 и доступ в интернет. Скрипт отправляет фиксированный запрос Bach в каталоги и проверяет доступность сайтов SoundCloud, YouTube Music и LRCLIB. Он не читает профиль, не отправляет историю и не скачивает аудио. Успешный ответ сайта не гарантирует воспроизведение. Чтобы сообщить о проблеме, приложите вывод, версию плеера, название источника и этап сбоя. Не прикладывайте токены, cookies и временные ссылки на аудио.
 
 ## Поиск и навигация
 
@@ -168,8 +176,9 @@ python -m unittest discover -s tests -v
 node --test tests/*.test.js
 python server.py --smoke
 python -m PyInstaller --noconfirm --distpath build/release422-dist --workpath build/edition422/pack JIRSQUADPlayer.spec
-Copy-Item -LiteralPath build/release422-dist/JIRSQUADPlayer.exe -Destination dist/JIRSQUADPlayer-4.2.2-glass.exe
-makensis /DSTAGE_PACKAGE installer\jirsquad-player.nsi
+New-Item -ItemType Directory -Force dist | Out-Null
+Copy-Item -LiteralPath build/release422-dist/JIRSQUADPlayer.exe -Destination dist/JIRSQUADPlayer-4.2.2-Portable.exe
+makensis /INPUTCHARSET UTF8 /DSTAGE_PACKAGE installer\jirsquad-player.nsi
 ```
 
 Для автономной проверки вёрстки с локальным Playwright запустите «node tests/focus-component.cjs», «node tests/focus-ui.cjs» и «node tests/score.cjs», «node tests/transport421.cjs» и «node tests/rail.cjs», «node tests/motion-shell.cjs» и «node tests/motion-lab.cjs». При необходимости задайте NODE_PATH и JIRSQUAD_BROWSER (полный путь к локальному Chromium или Chrome). Скриншоты находятся в build/edition42/focus-ui, build/edition42/score-check, build/edition421 и build/edition422.
