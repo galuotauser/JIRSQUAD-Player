@@ -25,7 +25,6 @@ public final class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Map<String,Uri> files = new ConcurrentHashMap<>();
     private WebView web;
-    private EmbeddedPlayer embedded;
     private ListenableFuture<MediaController> future;
     private MediaController player;
     private int generation;
@@ -185,17 +184,6 @@ public final class MainActivity extends Activity {
     private void command(JSONObject o){
         if(isDestroyed())return;
         String op=o.optString("op");
-        if(op.equals("embed")){
-            if(isFinishing()||!hasWindowFocus()||embedded!=null&&embedded.isShowing())return;
-            if(player!=null)player.pause();
-            int request=o.optInt("id");
-            Runnable fallback=()->js("MobileAudio.embedFailed("+request+")");
-            try{
-                embedded=new EmbeddedPlayer(this,o.optString("track"),fallback);
-                embedded.show();
-            }catch(java.io.IOException e){fallback.run();}
-            return;
-        }
         if(op.equals("library")){io.execute(()->library(false));return;}
         if(op.equals("pick")){
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -281,10 +269,6 @@ public final class MainActivity extends Activity {
     }
     @Override public void onBackPressed(){
         web.evaluateJavascript("window.MobileAudio && MobileAudio.back()",v->{if(!"true".equals(v))moveTaskToBack(true);});
-    }
-    @Override protected void onStop(){
-        if(embedded!=null&&embedded.isShowing())embedded.dismiss();
-        super.onStop();
     }
     @Override protected void onDestroy(){
         ui.removeCallbacksAndMessages(null);io.shutdownNow();

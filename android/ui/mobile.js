@@ -6,7 +6,6 @@ window.MobileAudio = (() => {
   const emit=type=>events.dispatchEvent(new Event(type));
   const send=(op,args={})=>window.Jirsquad?.post(JSON.stringify({op,generation,...args}));
   let queueKey='',nativeRows=[];
-  let embedRequest=null;
   function queueData(){
     const playable=t=>t && (files.has(t.id)||t.source==='audius'&&fullSource(t));
     let first=state.currentIdx,last=first;
@@ -24,14 +23,6 @@ window.MobileAudio = (() => {
   const api=Object.assign(events,{
     duration:NaN,paused:true,ended:false,readyState:0,error:null,
     hasFile:id=>files.has(id),file:id=>files.get(id),
-    embedFailed(id){
-      if(embedRequest?.id!==id)return;
-      const {play,revision}=embedRequest;
-      embedRequest=null;
-      if(!play.isConnected||revision!==generation)return;
-      toast('Ищем совпадение на телефоне и в Audius');
-      play.click();
-    },
     syncQueue(){
       if(!api.url||!queueKey)return;
       const data=queueData();
@@ -52,91 +43,11 @@ window.MobileAudio = (() => {
       updateNowPlaying(direction);refreshPlayingMarks();
       if(!document.querySelector('#queueDrawer').classList.contains('hidden')){renderQueue();revealQueueTrack()}
       if('mediaSession' in navigator)updateMediaSession();
+      emit('trackchange');
       emit('timeupdate');
     },
-    clearCatalog(){
-      embedRequest=null;
-      document.querySelector('#mobileSources')?.remove();
-      document.querySelector('#mobileCatalog')?.remove();
-      document.querySelector('#view-search').classList.remove('external-catalog');
-    },
-    showCatalog(query,current){
-      const nav=document.createElement('nav'), panel=document.createElement('div');
-      nav.id='mobileSources';panel.id='mobileCatalog';
-      nav.setAttribute('aria-label','Источники поиска');
-      document.querySelector('#searchMeta').before(nav,panel);
-      const results=new Map();
-      let active='player',selection=0;
-      const valid=()=>current() && nav.isConnected;
-      function select(kind){
-        active=kind;
-        ++selection;
-        document.querySelector('#view-search').classList.toggle('external-catalog',kind!=='player');
-        for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
-        panel.replaceChildren();
-        if(kind==='player')return;
-        const rows=results.get(kind);
-        if(!rows?.length){
-          panel.textContent=rows===undefined?'Ищем…':rows===null?'Сервис недоступен. Выберите другой источник.':'Нет результатов';
-          return;
-        }
-        const embedded=['ytmusic','youtube','soundcloud'].includes(kind);
-        panel.textContent=embedded?'Слушать в приложении':'Ищем запись на телефоне, в Audius и YouTube Music';
-        for(const t of rows){
-          const video=kind==='ytmusic'||kind==='youtube';
-          const a=document.createElement('button'),img=document.createElement('img'),label=document.createElement('span'),artist=document.createElement('small');
-          a.className='mobile-track';img.alt='';img.loading='lazy';img.dataset.cover='';
-          img.src=video?'https://i.ytimg.com/vi/'+t.id+'/default.jpg':t.cover||'app-icon.png';
-          label.textContent=t.title;artist.textContent=t.artist;label.append(artist);
-          a.append(img,label);panel.append(a);
-          const play=document.createElement('button');
-          play.className='btn-ghost';
-          play.textContent='Найти запись в плеере';
-          play.hidden=!embedded;
-          panel.append(play);
-          function openWidget(track){
-            ++selection;
-            const id=++serial;
-            embedRequest={id,play,revision:generation};
-            send('embed',{id,track});
-          }
-          let triedVideo=false;
-          a.onclick=()=>embedded?openWidget(video?t.id:t.external.soundcloud):play.click();
-          play.onclick=async()=>{
-            const revision=generation, ticket=++selection;
-            const current=()=>valid()&&play.isConnected&&revision===generation&&ticket===selection;
-            play.hidden=false;play.disabled=true;play.textContent='Ищем запись…';
-            const match=rows=>rows.find(r=>matchesRecording(t,r)&&fullSource(r));
-            const query=t.artist+' '+t.title;
-            const found=match(state.localTracks)||match(state.lists.search)||match(await catalogue('audio.search',{query},11000).catch(()=>[]));
-            let clip;
-            if(!found&&!embedded&&!triedVideo&&current()){
-              const clips=await catalogue('catalog',{kind:'ytmusic',query}).catch(()=>[]);
-              clip=clips.find(r=>matchesRecording(t,r));
-            }
-            play.disabled=false;play.textContent='Найти запись в плеере';
-            if(!current()){play.hidden=!embedded;return}
-            if(found){play.hidden=!embedded;playFromList([found],0)}
-            else if(clip){triedVideo=true;play.hidden=true;openWidget(clip.id)}
-            else {triedVideo=false;play.textContent='Запись не найдена · повторить'}
-          };
-        }
-      }
-      for(const kind of ['player','ytmusic','soundcloud','youtube','deezer','apple']){
-        const b=document.createElement('button');
-        b.dataset.kind=kind;b.textContent=kind==='player'?'Телефон и Audius':SRC_LABEL[kind];
-        b.onclick=()=>select(kind);nav.append(b);
-        if(kind==='player')continue;
-        const job=kind==='deezer'?searchDeezer(query,null):kind==='apple'?searchApple(query,null):catalogue('catalog',{kind,query});
-        job.catch(()=>null).then(rows=>{
-          if(!valid())return;
-          results.set(kind,rows);
-          b.textContent+=' · '+(rows?.length??'—');
-          if(active===kind)select(kind);
-        });
-      }
-      select(active);
-    },
+    clearCatalog:PhoneSearch.clear,
+    showCatalog:PhoneSearch.show,
     getAttribute:name=>name==='src'?api.src:null,
     removeAttribute(name){
       if(name!=='src')return;
@@ -205,12 +116,12 @@ window.MobileAudio = (() => {
   });
   document.addEventListener('DOMContentLoaded',()=>{
     const el=s=>document.querySelector(s);
+    setupPhone();
     el('#chartGrid').previousElementSibling.querySelector('h2').textContent='Чарт Audius';
     el('#searchInput').placeholder='Поиск музыки';
     el('#uploadZone b').textContent='Добавьте музыку с телефона';
     el('#fileInput').addEventListener('click',e=>{e.preventDefault();send('pick')});
     el('.np-info').addEventListener('click',()=>openFs());
-    el('#sidebar [data-view="search"]').addEventListener('click',()=>el('#searchInput').focus());
     const stage=el('#fsView .fs-art-stage');
     let start;
     function reset(){start=null;stage.style.translate=''}

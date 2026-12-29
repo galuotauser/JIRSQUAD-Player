@@ -561,6 +561,14 @@ async function doSearch(q, platform="all"){
   q = q.trim(); lastSearchQuery = q;
   const revision=++searchRevision;
   window.MobileAudio?.clearCatalog();
+  if(window.MobileAudio && q){
+    switchView("search");
+    if(ProviderLinks.looksLikeLink(q)){
+      $("#searchMeta").textContent="Введите название трека или исполнителя";
+      return;
+    }
+    return MobileAudio.showCatalog(q,()=>revision===searchRevision);
+  }
   if(SpotifyHub.isLink(q)){
     lastSearchQuery="";$("#searchInput").value="";state.lists.search=state.lists.searchView=[];
     $("#searchMeta").textContent="";$("#searchResults").replaceChildren();
@@ -611,8 +619,7 @@ async function doSearch(q, platform="all"){
       renderSearchFiltered();
     }
     if(merged.length)showMatches();
-    if(window.MobileAudio)MobileAudio.showCatalog(q,current);
-    const jobs=window.MobileAudio?[catalogue("audio.search",{query:q},11000).catch(e=>{note=e.message;return []})]:[searchSoundCloud(q),catalogue("audio.search",{query:q},11000),
+    const jobs=[searchSoundCloud(q),catalogue("audio.search",{query:q},11000),
       searchDeezer(q,null),searchApple(q,null)];
     await Promise.all(jobs.map(async job=>{
       const rows=await job.catch(()=>null);
@@ -629,6 +636,7 @@ async function doSearch(q, platform="all"){
   renderSearchFiltered();
 }
 function renderSearchFiltered(){
+  if(window.MobileAudio && $("#mobileCatalog"))return;
   const f = state.searchSourceFilter;
   let tracks = state.lists.search;
   if(f==="local") tracks = MusicIndex.select(state.localTracks,"local",lastSearchQuery);
@@ -797,7 +805,7 @@ function renderRecent(){
   state.lists.historyRecent = tracks;
   $("#recentHeading").hidden=el.hidden=!tracks.length;
   Cinema.continueFrom();
-  el.innerHTML = tracks.length ? tracks.map((tr,i)=>trackRow(tr,"historyRecent",i,false)).join("") : `<div class="empty" style="grid-column:1/-1;text-align:left;padding:10px 2px">Пока пусто — включите что-нибудь из рекомендаций выше.</div>`;
+  el.innerHTML = tracks.length ? tracks.map((tr,i)=>window.MobileAudio?trackCard(tr,"historyRecent",i):trackRow(tr,"historyRecent",i,false)).join("") : `<div class="empty" style="grid-column:1/-1;text-align:left;padding:10px 2px">Пока пусто — включите что-нибудь из рекомендаций выше.</div>`;
 }
 function toggleLike(t,origin){
   const i = state.liked.findIndex(x=>key(x)===key(t));
@@ -1106,6 +1114,7 @@ function resetAudio(){
 // contain sample URLs, so never trust the mere presence of a URL.
 function fullSource(t){
   if(window.MobileAudio && t?.source==="local")return MobileAudio.hasFile(t.id);
+  if(window.MobileAudio && t?.source!=="audius")return false;
   if(t?.source==="local")return typeof t.preview==="string" && t.preview.startsWith("blob:") && filesByUrl.has(t.preview);
   if(t?.source==="demo")return !window.MobileAudio && DEMO.some(f=>f.preview===t.preview);
   if(/(?:^|[\s(\[])(?:preview|snippet|превью|отрывок)(?:$|[\s)\]])/i.test(t?.title))return false;
@@ -1219,6 +1228,7 @@ async function soundCloudMatches(t){
   return [...scores.keys()].sort((a,b)=>scores.get(b)-scores.get(a)).slice(0,2);
 }
 function canResolve(t){
+  if(window.MobileAudio)return false;
   return t && !t.local && t.source!=="demo" && (t.source!=="spotify" || t.publicLink) && t.artist && t.title;
 }
 function riffRecording(t,options={}){
@@ -1968,6 +1978,10 @@ function closeFs(){
   const view=$("#fsView"), wasOpen=!view.classList.contains("hidden");
   const flight=wasOpen && Score.stageStart(false);
   showStageQueue(false,{motion:false,focus:false,paint:false});
+  if(window.MobileAudio && view.contains($("#trackMenu"))){
+    $("#trackMenu").hidePopover();
+    dockMenuHome.parent.insertBefore($("#trackMenu"),dockMenuHome.anchor);
+  }
   Lyrics.hide();
   view.classList.add("hidden");$("#app").inert=false;
   if(wasOpen && fsReturn?.isConnected && !document.body.classList.contains("mini-mode"))fsReturn.focus({preventScroll:true});

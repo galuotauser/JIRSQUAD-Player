@@ -11,8 +11,8 @@ android {
         applicationId 'io.jirsquad.player'
         minSdk 26
         targetSdk 35
-        versionCode 5
-        versionName '4.2.2-beta5'
+        versionCode 6
+        versionName '4.2.2-beta6'
     }
     sourceSets.main.assets.srcDir layout.buildDirectory.dir('shared-ui')
 }
@@ -31,7 +31,7 @@ tasks.register('copyUi', Sync) {
             filter { line -> line.replace('Нажмите Ctrl+O', 'Нажмите «Файл»') }
         }
         filesMatching('index.html') {
-            filter { line -> line.replace('<script src="hls.min.js"></script>', '').replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="default-src &apos;self&apos;; img-src https: blob: data:; style-src &apos;self&apos; &apos;unsafe-inline&apos;; frame-src &apos;none&apos;; object-src &apos;none&apos;; base-uri &apos;none&apos;"><script src="mobile.js"></script>').replace('</head>', '<link rel="stylesheet" href="mobile.css"></head>') }
+            filter { line -> line.replace('<script src="hls.min.js"></script>', '').replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="default-src &apos;self&apos;; img-src https: blob: data:; style-src &apos;self&apos; &apos;unsafe-inline&apos;; frame-src &apos;none&apos;; object-src &apos;none&apos;; base-uri &apos;none&apos;"><script src="phone-search.js"></script><script src="phone-shell.js"></script><script src="mobile.js"></script>').replace('</head>', '<link rel="stylesheet" href="mobile.css"></head>') }
         }
     }
     from 'ui'
