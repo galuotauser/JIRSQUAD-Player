@@ -16,9 +16,13 @@ await p.route('**/*',r=>{
  const file=path.resolve(process.env.JIRSQUAD_ANDROID_BUILD||'android/build','shared-ui',u.pathname.slice(8));
  return fs.existsSync(file)&&fs.statSync(file).isFile()?r.fulfill({path:file}):r.abort();
 });
-await p.addInitScript(()=>window.Jirsquad={post(raw){
+await p.addInitScript(()=>window.Jirsquad={topInset:()=>37,post(raw){
  (window.commands??=[]).push(JSON.parse(raw));
  const {op,id,opName,generation,args}=JSON.parse(raw);
+ if(opName==='audio.search'&&args.query==='retry'&&!window.retried){
+   window.retried=true;
+   return setTimeout(()=>MobileAudio.reply(id,null,'Сервис отклонил запрос (HTTP 403)'),10);
+ }
  if(op==='request')setTimeout(()=>MobileAudio.reply(id,opName==='audio.search'&&args.query==='Высота'?
    [{id:'au123',source:'audius',title:'Орбита',artist:'Север',duration:120,cover:'print-4.jpg',preview:'https://api.audius.co/v1/tracks/123/stream?app_name=JIRSQUADPlayer'}]:opName==='catalog'?
    (['ytmusic','youtube'].includes(args.kind)?[{id:'123456789ab',title:args.query,artist:'Север'}]:
@@ -30,6 +34,7 @@ await p.addInitScript(()=>window.Jirsquad={post(raw){
  if(op==='pause')setTimeout(()=>MobileAudio.update(generation,'pause',1000,120000),5);
  if(op==='play')setTimeout(()=>MobileAudio.update(generation,'playing',1000,120000),10);
 }});
+await p.addInitScript(()=>localStorage.setItem('nw_ui',JSON.stringify({game:true})));
 await p.goto('https://appassets.androidplatform.net/assets/index.html');
 fs.mkdirSync('build',{recursive:true});await p.waitForTimeout(1800);
 async function shot(name){
@@ -40,7 +45,10 @@ async function shot(name){
    const box=el.getBoundingClientRect(),css=getComputedStyle(el);
    return box.x===0&&box.width===innerWidth&&box.bottom===innerHeight&&parseFloat(css.borderTopLeftRadius)>0&&parseFloat(css.borderBottomLeftRadius)===0;
  }),true,name+' dock');
- assert.equal(await p.locator('#sidebar .nav .nav-item:visible').count(),4);
+ const full=await p.locator('#fsView').isVisible();
+ assert.equal(await p.locator('#sidebar .nav .nav-item:visible').count(),full?0:4);
+ const header=full?'#fsCloseBtn':await p.locator('#windowBar').isVisible()?'#settingsShortcut':'#main';
+ assert.ok((await p.locator(header).boundingBox()).y>=36,name+' cutout');
  const gap=await p.evaluate(()=>{
    if(!state.current)return document.querySelector('#playerBar').offsetHeight===0?Infinity:0;
    const bottom=id=>document.querySelector(id).getBoundingClientRect().bottom;
@@ -50,8 +58,32 @@ async function shot(name){
  await p.screenshot({path:'build/'+name+'.png'});
 }
 await shot('phone');
+assert.equal(await p.evaluate(()=>uiSettings.game||document.body.classList.contains('game-mode')),false);
+assert.equal(await p.locator('#view-home').evaluate(el=>getComputedStyle(el).animationName),'phoneEnter');
+await p.locator('#phoneQuick button').first().tap();
+assert.equal(await p.locator('#view-local').isVisible(),true);
+await p.locator('#view-local .phone-back').tap();
+assert.equal(await p.locator('#view-home').isVisible(),true);
 await p.locator('#settingsShortcut').tap();
 assert.equal(await p.locator('#view-services').isVisible(),true);
+assert.equal(await p.locator('#gameMode,#gamePill').count(),0);
+const picker=p.locator('#appearanceCard [data-accent-picker]');
+const original=await picker.inputValue();
+await picker.tap();
+await p.locator('#colorPlane').tap({position:{x:105,y:55}});
+await p.locator('#colorHex').fill('7799ff');
+await p.waitForTimeout(300);
+await p.screenshot({path:'build/picker8.png'});
+await p.locator('#phoneColor .btn-primary').tap();
+assert.equal(await picker.inputValue(),'#7799ff');
+await picker.tap();
+await p.locator('#colorHex').fill('bad');
+assert.equal(await p.locator('#phoneColor .btn-primary').isDisabled(),true);
+await p.evaluate(()=>MobileAudio.back());
+assert.equal(await picker.inputValue(),'#7799ff');
+await picker.tap();
+await p.locator('#colorHex').fill(original);
+await p.locator('#phoneColor .btn-primary').tap();
 await p.locator('#sidebar [data-view=library]').tap();
 await p.locator('#phoneLibrary [data-view=local]').tap();
 await p.locator('#localList .track-row').first().tap();
@@ -59,6 +91,16 @@ await p.waitForFunction(()=>state.playing,{},{timeout:4000});
 const prepared=await p.evaluate(()=>commands.findLast(c=>c.op==='prepare'));
 assert.equal(prepared.items.length,6);
 assert.equal(prepared.index,0);
+await p.waitForTimeout(350);
+const rail=await p.locator('#waveBar .transport-rail').boundingBox();
+await p.mouse.move(rail.x+rail.width*.4,rail.y+2);
+await p.mouse.down();
+await p.mouse.move(rail.x+rail.width*.625,rail.y+2);
+await p.waitForTimeout(240);
+assert.equal(await p.locator('#waveBar #curTime').textContent(),'1:15');
+await p.screenshot({path:'build/seek8.png'});
+await p.mouse.up();
+assert.ok(Math.abs(await p.evaluate(()=>commands.findLast(c=>c.op==='seek').ms)-75000)<500);
 await p.evaluate(g=>{
  MobileAudio.transition(g,1,1,0,120000);
  MobileAudio.transition(g,2,2,1300,120000);
@@ -120,6 +162,12 @@ await p.locator('#mobileSources [data-kind=all]').tap();
 await p.locator('#mobileCatalog .phone-more').first().tap();
 await p.locator('#trackMenu [data-action=queue-add]').tap();
 assert.equal(await p.evaluate(()=>state.queue.at(-1).title),'Высота');
+await p.evaluate(()=>doSearch('retry'));
+await p.locator('#mobileSources [data-kind=audius]').tap();
+await p.getByText('Сервис отклонил запрос (HTTP 403)').waitFor();
+await p.locator('.retry-catalog').tap();
+await p.getByText('Нет результатов',{exact:true}).waitFor();
+assert.equal(await p.evaluate(()=>state.current.title),'Маяк');
 
 for(const page of ['local','services','search','library','liked','history']){await p.evaluate(x=>switchView(x),page);await shot(page)}
 await p.evaluate(()=>{switchView('local');playFromList(state.localTracks,0)});
@@ -132,10 +180,14 @@ await p.locator('#phoneStageMore').tap();
 await p.locator('#trackMenu [data-action=like]').tap();
 await p.waitForFunction(()=>isLiked(state.current));
 await p.locator('#fsQueueBtn').tap();await shot('queue');
-await p.locator('#fsQueueBtn').tap();await p.locator('#fsLyricsBtn').tap();await shot('lyrics');
-await p.evaluate(()=>{closeFs();switchView('home')});
+await p.evaluate(()=>MobileAudio.back());
+assert.equal(await p.locator('#fsCover').isVisible(),true);
+await p.locator('#fsLyricsBtn').tap();await shot('lyrics');
+await p.evaluate(()=>MobileAudio.back());
+assert.equal(await p.locator('#fsCover').isVisible(),true);
+await p.evaluate(()=>{MobileAudio.back();switchView('home')});
 await p.locator('#toasts .toast').first().waitFor({state:'detached'});
-await shot('beta6-home');
+await shot('beta8-home');
 for(const width of [320,360,430,768]){await p.setViewportSize({width,height:width===320?640:850});await shot('phone'+width)}
 await p.setViewportSize({width:390,height:770});
 await p.waitForFunction(()=>document.body.dataset.coverTone==='sampled'&&document.querySelector('#trackBackdrop img')?.naturalWidth>0,null,{timeout:3000});
@@ -160,6 +212,14 @@ assert.equal(await p.locator('#phoneDock').evaluate(el=>getComputedStyle(el).bac
 await transparency('no-preference');
 await p.evaluate(()=>document.querySelector('#coverBackground').click());
 assert.equal(await p.locator('#trackBackdrop').isVisible(),false);
+await p.evaluate(()=>{
+ state.lists.wave=[state.localTracks[0]];
+ state.history=[state.localTracks[0]];
+ renderRecent();
+});
+assert.equal(await p.locator('#recentGrid').isVisible(),false);
+await p.evaluate(()=>{state.history.push(state.localTracks[1]);renderRecent()});
+assert.equal(await p.locator('#recentGrid').isVisible(),true);
 assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

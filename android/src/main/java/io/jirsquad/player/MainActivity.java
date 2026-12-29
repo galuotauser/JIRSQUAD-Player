@@ -25,6 +25,10 @@ public final class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Map<String,Uri> files = new ConcurrentHashMap<>();
     private WebView web;
+    private volatile int safeTop;
+    private final android.util.LruCache<String,byte[]> artworkCache=new android.util.LruCache<String,byte[]>(4096){
+        @Override protected int sizeOf(String key,byte[] value){return 1+value.length/1024;}
+    };
     private ListenableFuture<MediaController> future;
     private MediaController player;
     private int generation;
@@ -49,6 +53,13 @@ public final class MainActivity extends Activity {
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if(Build.VERSION.SDK_INT>=28){
+            WindowManager.LayoutParams params=getWindow().getAttributes();
+            params.layoutInDisplayCutoutMode=Build.VERSION.SDK_INT>=30
+                ?WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                :WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(params);
+        }
         web=new WebView(this);
         web.setBackgroundColor(0xff111315);
         android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
@@ -57,7 +68,12 @@ public final class MainActivity extends Activity {
         ViewCompat.setOnApplyWindowInsetsListener(frame,(v,insets)->{
             androidx.core.graphics.Insets edges=insets.getInsets(
                 WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-            v.setPadding(edges.left,edges.top,edges.right,edges.bottom);
+            v.setPadding(edges.left,0,edges.right,edges.bottom);
+            int top=(int)Math.ceil(edges.top/getResources().getDisplayMetrics().density);
+            if(top!=safeTop){
+                safeTop=top;
+                js("document.documentElement.style.setProperty('--safe-top','"+top+"px')");
+            }
             return WindowInsetsCompat.CONSUMED;
         });
         setContentView(frame);
@@ -118,7 +134,14 @@ public final class MainActivity extends Activity {
                 tick.run();
             }catch(Exception e){if(!isDestroyed())js("toast('Ошибка запуска аудиоплеера')");}
         },ui::post);
-        web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+        // History can request artwork before the metadata scan returns.
+        io.execute(()->{
+            for(UriPermission permission:getContentResolver().getPersistedUriPermissions()){
+                Uri uri=permission.getUri();
+                if(permission.isReadPermission())files.put(localId(uri),uri);
+            }
+            ui.post(()->{if(!isDestroyed())web.loadUrl("https://appassets.androidplatform.net/assets/index.html");});
+        });
     }
     private void js(String script){
         ui.post(()->{if(!isDestroyed())web.evaluateJavascript(script,null);});
@@ -135,6 +158,7 @@ public final class MainActivity extends Activity {
         }
     };
     public final class Bridge {
+        @JavascriptInterface public int topInset(){return safeTop;}
         @JavascriptInterface public void post(String message){
             try{
                 JSONObject o=new JSONObject(message);
@@ -142,7 +166,16 @@ public final class MainActivity extends Activity {
                     io.execute(()->{
                         int id=o.optInt("id");
                         try{ js("MobileAudio.reply("+id+","+Catalog.get(o)+",null)"); }
-                        catch(Exception e){js("MobileAudio.reply("+id+",null,'Источник недоступен. Проверьте подключение.')");}
+                        catch(Exception e){
+                            JSONObject args=o.optJSONObject("args");
+                            String kind=args==null?"":args.optString("kind");
+                            String reason=e instanceof Catalog.HttpFailure?"HTTP "+((Catalog.HttpFailure)e).status:e.getClass().getSimpleName();
+                            android.util.Log.w("JirsquadCatalog",o.optString("opName")+" "+kind+" "+reason);
+                            String errorText=e instanceof java.net.SocketTimeoutException?"Источник не ответил вовремя":
+                                e instanceof Catalog.HttpFailure?"Сервис отклонил запрос ("+reason+")":
+                                e instanceof org.json.JSONException?"Формат ответа сервиса изменился":"Не удалось подключиться к сервису";
+                            js("MobileAudio.reply("+id+",null,"+JSONObject.quote(errorText)+")");
+                        }
                     });
                 }else ui.post(()->command(o));
             }catch(JSONException ignored){}
@@ -218,10 +251,15 @@ public final class MainActivity extends Activity {
         }
         io.execute(()->library(true));
     }
+    private static String localId(Uri uri){
+        return "local-"+UUID.nameUUIDFromBytes(uri.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
     // Called off the UI thread, only for artwork requested by the WebView.
     private WebResourceResponse artwork(String id){
         Uri uri=files.get(id);
         if(uri==null)return null;
+        byte[] cached=artworkCache.get(id);
+        if(cached!=null)return new WebResourceResponse("image/jpeg",null,new ByteArrayInputStream(cached));
         MediaMetadataRetriever metadata=new MediaMetadataRetriever();
         try{
             metadata.setDataSource(this,uri);
@@ -241,7 +279,9 @@ public final class MainActivity extends Activity {
             try{
                 if(!cover.compress(Bitmap.CompressFormat.JPEG,88,out))return null;
             }finally{cover.recycle();}
-            return new WebResourceResponse("image/jpeg",null,new ByteArrayInputStream(out.toByteArray()));
+            byte[] jpeg=out.toByteArray();
+            artworkCache.put(id,jpeg);
+            return new WebResourceResponse("image/jpeg",null,new ByteArrayInputStream(jpeg));
         }catch(Exception ignored){return null;}
         finally{try{metadata.release();}catch(Exception ignored){}}
     }
@@ -254,7 +294,7 @@ public final class MainActivity extends Activity {
                 m.setDataSource(this,uri);
                 String title=m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE);
                 String artist=m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST);
-                String id="local-"+UUID.nameUUIDFromBytes(uri.toString().getBytes("UTF-8"));
+                String id=localId(uri);
                 if(title==null)title="Аудиофайл";
                 try(android.database.Cursor c=getContentResolver().query(uri,new String[]{"_display_name"},null,null,null)){
                     if(m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)==null&&c!=null&&c.moveToFirst())title=c.getString(0);

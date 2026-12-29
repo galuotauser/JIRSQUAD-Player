@@ -799,11 +799,16 @@ function initUnified(){
     else toast("Нет доступных записей. Откройте файлы или подключите источник.");
   };
 }
+function updateRecentVisibility(){
+  const recent=state.lists.historyRecent||[],wave=state.lists.wave||[];
+  const duplicate=window.MobileAudio && recent.length===1 && wave.length===1 && key(recent[0])===key(wave[0]);
+  $("#recentHeading").hidden=$("#recentGrid").hidden=!recent.length||!!duplicate;
+}
 function renderRecent(){
   const el = $("#recentGrid"); if(!el) return;
   const tracks = state.history.slice(0,12);
   state.lists.historyRecent = tracks;
-  $("#recentHeading").hidden=el.hidden=!tracks.length;
+  updateRecentVisibility();
   Cinema.continueFrom();
   el.innerHTML = tracks.length ? tracks.map((tr,i)=>window.MobileAudio?trackCard(tr,"historyRecent",i):trackRow(tr,"historyRecent",i,false)).join("") : `<div class="empty" style="grid-column:1/-1;text-align:left;padding:10px 2px">Пока пусто — включите что-нибудь из рекомендаций выше.</div>`;
 }
@@ -2256,6 +2261,7 @@ function rebuildWave(previous=null,fromNetwork=false){
   const items=[...fresh,...fallback];
   if(previous && items.length>1 && Wave.identity(items[0])===Wave.identity(previous))items.push(items.shift());
   state.lists.wave=items;
+  if(window.MobileAudio)updateRecentVisibility();
   $("#mixCount").textContent=items.length?items.length+" "+(items.length===1?"трек":items.length<5?"трека":"треков"):"";
   const row=$("#waveGrid");
   const demoMix=items.length>0 && items.every(t=>t.source==="demo");
@@ -2421,7 +2427,8 @@ function restartVisuals(){
   Score.reset();
   Lyrics.spectrum(null);
   const staticFrame=Score.sleeping() || motionLimited();
-  const reactive=state.playing && !staticFrame && !state.sdkActive;
+  // Media3 supplies progress events, but no PCM for the desktop visualizer.
+  const reactive=state.playing && !staticFrame && !state.sdkActive && !window.MobileAudio;
   if(!reactive){
     Studio.clearBeat(!staticFrame);
     mctx.clearRect(0,0,mini.width,mini.height);

@@ -1,5 +1,6 @@
 'use strict';
 document.documentElement.classList.add('phone');
+document.documentElement.style.setProperty('--safe-top',(window.Jirsquad?.topInset?.()||0)+'px');
 window.MobileAudio = (() => {
   const events=new EventTarget(), files=new Map(), pending=new Map();
   let generation=0, serial=0, position=0, volume=1, muted=false;
@@ -89,15 +90,27 @@ window.MobileAudio = (() => {
       if(error)entry.reject(Error(error));else entry.resolve(value);
     },
     tracks(rows,added){
-      for(const row of rows)files.set(row.id,row.preview);
+      for(const row of rows){
+        files.set(row.id,row.preview);
+        unavailableCovers.delete(row.cover);
+      }
       state.localTracks=rows;
       renderUserLists();rebuildWave();
       if(added){switchView('local');toast('Файлов в медиатеке: '+rows.length)}
     },
     back(){
+      const picker=document.querySelector('#phoneColor[open]');
+      if(picker){picker.close();return true}
       const pop=document.querySelector(':popover-open');
       if(pop){pop.hidePopover();return true}
+      if(document.querySelector('#modalRoot')?.open){closeModal();return true}
+      const stage=document.querySelector('#fsView');
+      if(stage.classList.contains('with-lyrics')){Lyrics.hide();return true}
+      if(stage.classList.contains('with-queue')){showStageQueue(false);return true}
       if(!document.querySelector('#fsView').classList.contains('hidden')){closeFs();return true}
+      const back=document.querySelector('.view.active > .phone-back');
+      if(back){back.click();return true}
+      if(document.querySelector('#view-playlist.active')){switchView('library');return true}
       if(!document.querySelector('#view-home').classList.contains('active')){switchView('home');return true}
       return false;
     }

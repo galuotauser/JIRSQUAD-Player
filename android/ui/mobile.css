@@ -1,9 +1,9 @@
 /* Mobile layout for the shared Folio controls. */
 .phone body #app #sidebar{display:block!important;transform:none!important;padding:0!important;margin:0!important}
-.phone body #app #playerBar{display:flex!important;height:84px!important;min-height:0!important;align-items:center!important;padding:10px 12px 26px!important;margin:0!important;box-sizing:border-box;transform:none!important}
+.phone body #app #playerBar{display:flex!important;height:96px!important;min-height:0!important;align-items:center!important;padding:12px 12px 36px!important;margin:0!important;box-sizing:border-box;transform:none!important}
 .phone #app #main #view-home.show-sleeves #waveGrid:not([hidden]):has(.track-card),.phone #app #main #view-home #chartGrid:not([hidden]):has(.track-card){display:grid!important;grid-template-columns:none!important;grid-auto-flow:column!important;column-gap:12px!important;grid-auto-columns:min(calc(50% - 6px),220px)!important}
 html.phone,html.phone body{min-width:0!important;width:100%;height:100%;overflow:hidden;--cap:60px;--mobile-bottom:169px}
-.phone body #windowBar{position:fixed!important;inset:0 0 auto!important;width:100%!important;height:60px!important;display:flex!important;align-items:center;padding:8px 12px!important;gap:6px;min-width:0!important}
+.phone body #windowBar{position:fixed!important;inset:0 0 auto!important;width:100%!important;height:calc(60px + var(--safe-top))!important;display:flex!important;align-items:center;padding:calc(8px + var(--safe-top)) 12px 8px!important;gap:6px;min-width:0!important}
 .phone #windowBar :is(.window-separator,#windowLabel,.window-actions,#finderShortcut,#miniBtn,kbd,#gamePill),.phone #app :is(#quickLists,#sideImport,.side-foot,.navigation-label,.badge,#chooseFolder,#gaplessSettings,#outputSettings,#sourceSettings,.rail-arrows){display:none!important}
 .phone body #windowBar #topbar{position:static!important;display:flex!important;align-items:center;width:100%!important;max-width:none!important;min-width:0;gap:6px;transform:none!important;padding:0!important}
 .phone #searchInput{min-width:0!important;width:100%;font-size:15px}
@@ -23,8 +23,8 @@ html.phone,html.phone body{min-width:0!important;width:100%;height:100%;overflow
 .phone #playerBar .player-center{display:block!important;position:static!important;width:auto!important;flex:none}
 .phone #playerBar .controls{display:flex!important;gap:0!important}
 .phone #playerBar #playBtn{width:42px!important;height:42px!important}
-.phone #playerBar .progress-row{position:absolute!important;inset:auto 6px 0!important;display:block!important;width:auto!important;height:26px!important}
-.phone #playerBar #waveBar{height:26px!important;width:100%!important}
+.phone #playerBar .progress-row{position:absolute!important;inset:auto 6px 0!important;display:block!important;width:auto!important;height:36px!important;overflow:visible;z-index:3}
+.phone body #app #phoneDock #playerBar #waveBar{height:36px!important;width:100%!important;overflow:visible;--seek-ink:color-mix(in srgb,var(--picked-accent) 70%,var(--text))}
 .phone #app #main .mix-heading{height:270px!important;min-height:0!important;display:flex;align-items:flex-end;padding:18px!important;overflow:hidden}
 .phone #main .mix-heading .wave-copy{width:100%!important;min-width:0;max-width:none!important;padding:0!important;gap:10px}
 .phone #main .mix-heading h1{font-size:clamp(38px,11vw,62px)!important;white-space:nowrap}
@@ -109,7 +109,6 @@ html.phone{--ui-scale:1!important;zoom:1!important}
 }
 .phone #app #sidebar .nav .nav-ico svg{transition:color .18s ease!important;transform:none!important}
 .phone #app #sidebar .score-rail-smear{display:none}
-.phone #app #main .view.active{animation:none!important}
 .phone #app #main .track-row:focus:not(:focus-visible){outline:none!important}
 @media(prefers-reduced-motion:reduce){.phone body #app #sidebar .nav *{transition:none!important}}
 .phone body #windowBar #topbar .top-actions button{width:37px!important;height:42px!important;justify-content:center;align-items:center}
@@ -179,23 +178,40 @@ html.phone body:not(.has-track){--mobile-bottom:76px}
 .phone #app #sidebar .score-rail-plate,.phone #sidebar .nav-item::before,.phone #sidebar .nav-item::after{display:none!important}
 .phone #app #phoneDock #npLikeBtn{display:grid!important;place-items:center;width:39px;height:44px;flex:none}
 .phone #app #phoneDock #playerBar{padding-inline:16px 8px!important;gap:2px!important}
-.phone #app #phoneDock #waveBar .transport-rail{height:4px}
-.phone #app #waveBar:not(.scrubbing) .transport-rail b{opacity:0}
+.phone #app #phoneDock #waveBar .transport-rail{height:5px;background:color-mix(in srgb,var(--text) 25%,transparent)}
+.phone #app #phoneDock #waveBar.scrubbing .transport-rail{height:7px}
+.phone #app #phoneDock #waveBar .transport-rail b{width:13px;height:13px;transform:translate(-50%,-50%);outline:none}
+.phone #app #phoneDock #waveBar.scrubbing .transport-rail b{transform:translate(-50%,-50%) scale(1.28);box-shadow:0 0 0 5px color-mix(in srgb,var(--seek-ink) 16%,transparent)}
+.phone #app #phoneDock #waveBar::after{display:none!important}
+.phone #app #phoneDock #waveBar #curTime{
+  display:block!important;position:absolute;bottom:18px;left:clamp(24px,var(--seek-position),100% - 24px);
+  transform:translate(-50%,4px);opacity:0;pointer-events:none;width:auto;min-width:48px;
+  padding:4px 8px;background:var(--panel2);color:var(--text);border:1px solid var(--window-edge);border-radius:9px;
+  box-shadow:0 2px 8px #0003;font:650 13px/1.3 var(--type);font-variant-numeric:tabular-nums;text-align:center
+}
+.phone #app #phoneDock #waveBar.scrubbing #curTime{opacity:1;transform:translate(-50%,0)}
+.phone body[data-scheme=dark] #phoneDock #playerBar #waveBar{--seek-ink:color-mix(in srgb,var(--control-accent) 55%,var(--text))!important}
 .phone #app #phoneDock .progress-row{inset-inline:11px!important}
 .phone #app #phoneDock #npCover{border-radius:8px}
 .phone #app #phoneDock #npTitle{font-size:15px!important;line-height:20px!important}
 .phone #app #phoneDock #npArtist{font-size:13px!important;line-height:18px!important}
 .phone #app #phoneDock #npPreview{display:none!important}
-.phone #app #main{mask-image:linear-gradient(to top,transparent,#000 var(--mobile-bottom))}
-.phone #app #phoneLibrary{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 20px}
-.phone #app #phoneLibrary button{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;gap:6px;min-height:40px;padding:8px 11px;background:var(--hush);color:var(--text);border-radius:8px}
-.phone #app #phoneLibrary .navigation-label{display:block!important;font:500 13px var(--type)}
-.phone #app #phoneLibrary svg{width:17px;height:17px}
+.phone body #app #main{top:var(--safe-top)!important}
+.phone #app #phoneLibrary{display:grid;grid-template-columns: .8fr 1.15fr 1fr .95fr 1.15fr;margin:14px 0 20px;background:var(--hush);border-radius:12px}
+.phone #app #phoneLibrary button{display:grid!important;grid-template-rows:24px 16px;place-items:center;align-content:center;width:100%!important;min-width:0;gap:6px;min-height:70px;margin:0!important;padding:0!important;background:none;color:var(--text);border-radius:8px}
+.phone #app #phoneLibrary .navigation-label{display:block!important;font:500 clamp(10px,3.05vw,13px) var(--type)}
+.phone #app #phoneLibrary svg{width:22px;height:22px}
+.phone #phoneLibrary #likedCount{display:none!important}
+.phone #app #main #view-library .hub-heading{flex-wrap:nowrap;margin-bottom:0}
+.phone #app #main #libraryPlay{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;padding:0;margin-left:auto}
+.phone #libraryPlay svg{width:22px;height:22px}
+.phone #app #main .phone-back{display:flex;gap:4px;align-items:center;font:550 14px var(--type);color:var(--quiet);padding:0;background:none;border:0;min-height:44px;margin:-10px 0 8px -4px}
+.phone .phone-back svg{width:20px;height:20px}
 .phone #app #phoneLibrary .nav-ico{display:contents}
 .phone #app #shelf:popover-open{max-width:520px!important;margin-inline:auto!important;bottom:var(--mobile-bottom)!important}
 @media(max-height:520px){.phone #app #phoneDock #playerBar.surface{display:none!important}}
 /* Home */
-.phone body #windowBar .brand-cap{display:flex!important;align-items:center;gap:10px;font:italic 600 26px var(--display)!important;letter-spacing:-.04em}
+.phone body #windowBar .brand-cap{display:flex!important;align-items:center;gap:8px;font:800 22px/1 Manrope,var(--type)!important;letter-spacing:-.035em}
 .phone body #windowBar .brand-cap img{display:block!important;width:33px!important;height:33px!important}
 .phone body #windowBar #topbar{width:auto!important;flex:0 0 44px!important;margin-left:auto!important}
 .phone body #windowBar :is(.brand-cap span,#lookShortcut){display:none!important}
@@ -221,13 +237,15 @@ html.phone body:not(.has-track){--mobile-bottom:76px}
 .phone #recentGrid .tc-cover{width:100%;height:100%;object-fit:cover}
 /* Search */
 .phone #view-search:has(#mobileCatalog) :is(#searchStart,#searchResults,#searchMeta),.phone #view-search kbd{display:none!important}
-.phone #app #main #view-search .section-title{font:italic 600 36px/1.1 var(--display)!important}
+.phone #app #main #view-services>.section-title,
+.phone #app #main :is(#view-search,#view-library) .hub-heading .section-title{font:750 clamp(26px,7.6vw,34px)/1.2 Manrope,var(--type)!important;letter-spacing:-.04em}
 .phone #app #view-search .hub-heading{margin-bottom:14px!important}
 .phone #app #view-search .search-box{display:flex;align-items:center;gap:8px;width:100%;min-width:0;height:44px;padding:0 10px;border:1px solid var(--window-edge);background:var(--hush);border-radius:10px}
 .phone #app #view-search .search-ico{display:flex}
 .phone #app #view-search .search-ico svg{width:20px;height:20px}
 .phone #app #view-search #searchInput{background:none;color:var(--text);border:none;outline:none;font:16px var(--type);flex:1}
-.phone #mobileSources{display:grid;grid-template-columns:16% 27% 35% 22% 35% 31% 24% 26%;overflow:auto;scrollbar-width:none;margin:10px 0 18px}
+.phone #mobileSources{display:flex;gap:4px;overflow:auto;scrollbar-width:none;margin:10px 0 18px}
+.phone #view-search #mobileSources button{flex:none;padding-inline:12px;min-height:44px}
 .phone #mobileSources button{background:none;color:var(--quiet);border:0;padding:10px 2px;white-space:nowrap;font:500 14px var(--type)}
 .phone #mobileSources [aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
 .phone #mobileCatalog h2{margin:0 0 8px;font:650 22px var(--type)}
@@ -246,10 +264,10 @@ html.phone body:not(.has-track){--mobile-bottom:76px}
 .phone .is-playing .playing-bars,.phone .is-playing b{display:block;color:var(--accent)}
 .phone .phone-result [aria-busy=true]{opacity:.55}
 /* Full player */
-.phone body #fsView:not(.hidden){padding:60px 20px 12px!important;isolation:isolate;background:var(--bg)!important;backdrop-filter:none!important}
-.phone #phoneStageArt{position:absolute;inset:-12%;z-index:-1;background-size:cover;background-position:center;filter:blur(48px);opacity:.42;pointer-events:none}
+.phone body #fsView:not(.hidden){padding:calc(60px + var(--safe-top)) 20px 12px!important;isolation:isolate;background:var(--bg)!important;backdrop-filter:none!important;overflow:hidden!important}
+.phone #phoneStageArt{position:absolute;inset:0;transform:scale(1.12);z-index:-1;background-size:cover;background-position:center;filter:blur(30px);opacity:.42;pointer-events:none}
 .phone body[data-scheme=light] #phoneStageArt{opacity:.15}
-.phone #phoneStageHeader{position:absolute;inset:0 12px auto;height:60px;display:flex;align-items:center;justify-content:space-between;font:600 16px var(--type)}
+.phone #phoneStageHeader{position:absolute;inset:var(--safe-top) 12px auto;height:60px;display:flex;align-items:center;justify-content:space-between;font:600 16px var(--type)}
 .phone #phoneStageHeader button,.phone #phoneActions button{background:none;border:0;color:var(--text);display:grid;place-items:center;width:44px;height:44px}
 .phone #phoneStageHeader svg,.phone #phoneActions svg{width:23px;height:23px}
 .phone body #fsView:not(.hidden) .fs-inner{background:none!important;box-shadow:none!important;border:0!important;padding:0 8px!important}
@@ -286,9 +304,112 @@ html.phone body:not(.has-track){--mobile-bottom:76px}
 .phone #app #phoneDock #npLikeBtn svg{width:21px;height:21px}
 .phone #toasts .toast:not(:last-child){display:none}
 .phone #mobileSources button{font-size:clamp(12px,3.8vw,15px)}
+.phone :is(#mobileSources,#fsView .fs-inner,#recentGrid,.track-grid,#main)::-webkit-scrollbar{display:none}
+.phone #app #sidebar .nav .nav-item.active .navigation-label{font-weight:700}
+.phone #app #sidebar .nav .nav-item.active .nav-ico{color:var(--control-accent)}
+.phone #app #main .track-row.playing:not(:focus-visible),.phone #queueList .track-row.playing:not(:focus-visible){outline:none!important;box-shadow:none!important;background:var(--hush)!important}
+.phone #app #main #recentGrid:not([hidden]){background:none!important;padding:0!important}
+.phone #app #main .track-grid,.phone #app #main #recentGrid{scroll-snap-type:x proximity}
+.phone #app #main .track-card{scroll-snap-align:start}
+.phone #app #main .track-card .tc-play{display:none!important}
+.phone #app #main .track-card.playing .tc-title{color:var(--control-accent)!important}
+.phone #app #main .track-grid:has(>.empty:only-child){display:block!important}
+.phone body:has(#fsView:not(.hidden)) #app{visibility:hidden}
+.phone #phoneStageArt[hidden]{display:none}
+.phone #app #phoneDock #sidebar .nav :is(.nav-item.active,[aria-current=page]),
+.phone #app:has(:is(#view-local,#view-history,#view-artists,#view-liked,#view-playlist).active) #phoneDock #sidebar .nav [data-view=library],
+.phone #app #main :is(#mobileSources,#libraryModes) [aria-pressed=true]{
+  color:color-mix(in srgb,var(--accent) 24%,var(--text))!important;font-weight:700
+}
+.phone #app #phoneDock #sidebar .nav .nav-ico{width:46px;height:29px;border-radius:15px;color:inherit;transition:background-color .18s ease}
+.phone #app #phoneDock #sidebar .nav .active .nav-ico,
+.phone #app:has(:is(#view-local,#view-history,#view-artists,#view-liked,#view-playlist).active) #phoneDock #sidebar [data-view=library] .nav-ico{background:color-mix(in srgb,currentColor 14%,transparent)}
+.phone #app #main :is(#mobileSources,#libraryModes) [aria-pressed=true]{box-shadow:inset 0 -2px currentColor!important}
+.phone #phoneQuick{display:flex;gap:8px;margin:14px 0 22px}
+.phone #phoneQuick button{display:flex;align-items:center;justify-content:center;flex:1 0 auto;gap:6px;background:var(--hush);color:var(--text);border:0;border-radius:9px;min-height:44px;padding:0 6px;font:550 clamp(12px,3.5vw,15px) var(--type)}
+.phone #phoneQuick svg{width:17px;height:17px}
+.phone #app :is(#phoneQuick,#phoneLibrary) button:active{background:var(--wash)}
+.phone #app #main #view-home.show-sleeves :is(#waveGrid,#recentGrid):has(>.track-card:only-child):not([hidden]){grid-auto-columns:100%!important}
+.phone #app #main #view-home :is(#waveGrid,#recentGrid)>.track-card:only-child{
+  display:grid!important;grid-template-columns:68px minmax(0,1fr) auto!important;grid-template-rows:1fr 1fr!important;
+  align-items:center;gap:3px 12px!important;padding:0!important
+}
+.phone #app #main #view-home .track-card:only-child .tc-cover-wrap{grid-area:1/1/3/2;width:100%!important;height:auto!important;aspect-ratio:1}
+.phone #app #main #view-home .track-card:only-child .tc-title{grid-area:1/2;align-self:end;margin:0}
+.phone #app #main #view-home .track-card:only-child .tc-artist{grid-area:2/2;align-self:start;margin:0}
+.phone #app #main #view-home :is(#waveGrid,#recentGrid) .track-card:only-child .tc-foot{display:flex!important;grid-area:1/3/3/4;gap:0;margin:0;padding:0}
+.phone #app #main #view-home .tc-foot>:not(button){display:none!important}
+.phone #app #main #view-home .tc-foot button{width:42px;height:44px}
+.phone #app #main #view-home .section-heading:has(+ #chartGrid>.empty){display:none!important}
+.phone #app #main #view-home #chartGrid>.empty{margin-top:22px;padding:14px 0;background:none;color:var(--quiet);font-size:13px;border-top:1px solid var(--hush);border-radius:0}
+.phone #mobileCatalog .retry-catalog{display:block;background:var(--hush);color:var(--text);border:0;border-radius:8px;padding:12px 16px;margin-top:12px}
 @media(max-height:680px){
   .phone #app #main #view-home .mix-heading{height:150px!important}
   .phone #app #main #view-home .mix-heading .wave-copy{gap:7px!important}
   .phone #app #main #view-home .mix-heading h1{font-size:30px!important}
 }
 .phone #view-search #mobileCatalog .phone-result [aria-busy=true]::after{content:'…';color:var(--accent)}
+
+/* Android typography and library shortcuts */
+.phone body[data-font=onest]{--display:Manrope,var(--type);--mark:Manrope,var(--type)}
+.phone body #app #main :is(h1,h2,h3,.section-title,.upload-zone b),.phone #fsView #fsTitle,.phone #phoneColor h2{
+  font-family:Manrope,var(--type)!important;font-style:normal!important;font-weight:750!important;letter-spacing:-.035em
+}
+.phone #app #main .mix-heading h1 em{transform:none;font:inherit;letter-spacing:inherit}
+.phone #app #main .mix-heading h1{line-height:1.13!important}
+.phone #app #main #releaseLabel{font:500 12px var(--type);letter-spacing:0}
+.phone #app #main #homeArtists{display:flex;gap:8px;overflow:auto;scrollbar-width:none}
+.phone #app #main #homeArtists:empty,.phone #phoneAddMusic{display:none}
+.phone #homeArtists button,.phone #view-home:has(#waveGrid>.track-card:only-child) #phoneAddMusic{
+  display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text);background:var(--hush);border:none;
+  padding:0 12px;min-height:46px;font:550 14px var(--type);border-radius:10px
+}
+.phone #homeArtists button{flex:none}
+.phone #homeArtists b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone #phoneAddMusic{margin:18px 0 0;width:100%}
+.phone #phoneAddMusic svg{width:20px;height:20px}
+.phone #app #main #view-home #waveGrid>.track-card:only-child{grid-template-columns:86px minmax(0,1fr) auto!important}
+.phone #app #main #view-home #waveGrid>.track-card:only-child .tc-cover-wrap{border-radius:12px}
+
+/* Touch version of the desktop spectrum and exact color field */
+.phone #phoneColor{
+  box-sizing:border-box;width:min(410px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - var(--safe-top) - 24px);
+  margin:auto;padding:20px;overflow:auto;overscroll-behavior:contain;color:var(--text);background:var(--panel2);
+  border:1px solid var(--window-edge);border-radius:18px;box-shadow:0 14px 50px #0005
+}
+.phone #phoneColor::backdrop{background:#0008;backdrop-filter:blur(8px)}
+.phone #phoneColor h2{margin:0 0 16px;font-size:21px}
+.phone #colorPlane{height:clamp(112px,24dvh,218px);position:relative;touch-action:none;border-radius:10px;background-image:linear-gradient(transparent,#000),linear-gradient(90deg,white,transparent)}
+.phone #colorPlane i,.phone #colorHue::-webkit-slider-thumb{
+  display:block;width:19px;height:19px;box-sizing:border-box;border:2px solid white;box-shadow:0 0 0 1px #0006,0 1px 5px #0005;border-radius:50%
+}
+.phone #colorPlane i{position:absolute;transform:translate(-50%,-50%);background:var(--sample);pointer-events:none}
+.phone #colorHue{display:block;appearance:none;width:100%;height:44px;background:none;margin:6px 0 0;padding:0;touch-action:none}
+.phone #colorHue::-webkit-slider-runnable-track{height:14px;border-radius:9px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+.phone #colorHue::-webkit-slider-thumb{appearance:none;margin-top:-3px;background:transparent}
+.phone #colorSamples,.phone #phoneColor .color-actions,.phone #phoneColor .color-value{display:flex;align-items:center;gap:8px}
+.phone #colorSamples{gap:0;justify-content:space-between}
+.phone #colorSamples button{flex:1;display:grid;place-items:center;min-height:44px;padding:0;background:none;border:0}
+.phone #colorSamples button::before{content:"";width:clamp(21px,6.6vw,28px);aspect-ratio:1;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #8885}
+.phone #colorSamples button[aria-pressed=true]::before{outline:2px solid var(--text);outline-offset:2px}
+.phone #phoneColor .color-value{margin:14px 0 20px;gap:12px;font:600 14px var(--type);color:var(--quiet)}
+.phone #phoneColor .color-value i{width:44px;height:44px;background:var(--sample);border-radius:10px;border:1px solid #8885}
+.phone #colorHex{min-width:0;flex:1;height:44px;font:600 16px var(--type);background:var(--hush);color:var(--text);border:1px solid var(--window-edge);border-radius:9px;padding:0 12px}
+.phone #phoneColor .color-actions button{flex:1;min-height:46px;font:650 15px var(--type);border-radius:10px}
+.phone #phoneColor .color-actions button:first-child{background:var(--hush);color:var(--text);border:0}
+.phone #phoneColor .color-actions button:disabled{opacity:.45}
+
+/* Keep navigation stationary while its content enters. */
+@keyframes phoneEnter{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes phoneSelect{from{transform:scale(.82)}65%{transform:scale(1.09)}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .phone body #app #main .view.active,.phone #phoneColor[open],.phone #fsView:not(.hidden) .fs-inner{animation:phoneEnter .26s cubic-bezier(.2,.7,.2,1) both!important}
+ .phone #app #sidebar .nav .nav-item.active .nav-ico,.phone #app #npLikeBtn.liked svg{animation:phoneSelect .32s ease-out!important}
+ .phone :is(#phoneQuick,#phoneLibrary,.hero-btns,.controls,#phoneActions) button,.phone #phoneAddMusic,.phone #phoneColor button{transition:scale .16s ease,background-color .2s ease!important}
+ .phone :is(#phoneQuick,#phoneLibrary,.hero-btns,.controls,#phoneActions) button:active,.phone #phoneAddMusic:active,.phone #phoneColor button:active{scale:.95}
+ .phone #app #phoneDock #waveBar .transport-rail{transition:height .16s ease}
+ .phone #app #phoneDock #waveBar .transport-rail b{transition:transform .16s ease,box-shadow .16s ease}
+ .phone #app #phoneDock #waveBar #curTime{transition:opacity .13s ease,transform .15s ease}
+ .phone body.playing #app #phoneDock #waveBar:not(.scrubbing) .transport-rail i{transition:transform .34s linear}
+ .phone body.playing #app #phoneDock #waveBar:not(.scrubbing) .transport-rail b{transition:transform .16s ease,left .34s linear,box-shadow .16s ease}
+}

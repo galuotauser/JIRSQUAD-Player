@@ -7,6 +7,10 @@ import java.net.*;
 import javax.net.ssl.HttpsURLConnection;
 
 final class Catalog {
+    static final class HttpFailure extends IOException {
+        final int status;
+        HttpFailure(int status){this.status=status;}
+    }
     private static String read(String url) throws IOException {
         return read(url,null);
     }
@@ -20,6 +24,8 @@ final class Catalog {
             con.setRequestProperty("Content-Type","application/json");
             try(OutputStream out=con.getOutputStream()){out.write(body.toString().getBytes("UTF-8"));}
         }
+        int status=con.getResponseCode();
+        if(status>=400)throw new HttpFailure(status);
         try(InputStream in=con.getInputStream();ByteArrayOutputStream data=new ByteArrayOutputStream()){
             byte[] buf=new byte[8192];
             for(int n;(n=in.read(buf))!=-1;){
@@ -118,7 +124,9 @@ final class Catalog {
             case "lyrics.find":
                 String endpoint="https://lrclib.net/api/get?track_name="+Uri.encode(args.optString("title"))+
                     "&artist_name="+Uri.encode(args.optString("artist"))+"&duration="+args.optInt("duration");
-                JSONObject result=new JSONObject(read(endpoint));
+                JSONObject result;
+                try{result=new JSONObject(read(endpoint));}
+                catch(HttpFailure e){if(e.status==404)return "null";throw e;}
                 return new JSONObject().put("synced",result.optString("syncedLyrics","")).put("plain",result.optString("plainLyrics",""))
                     .put("source","LRCLIB").toString();
             case "catalog":

@@ -20,7 +20,7 @@ const PhoneSearch=(()=>{
     $('#searchInput').value=query;
     $('#searchMeta').before(nav,panel);
     const results=new Map([['local',MusicIndex.select(state.localTracks,'local',query)]]);
-    const resolved=new Map();
+    const resolved=new Map(),errors=new Map();
     let active='all',ticket=0,selected=null;
     const valid=()=>current()&&nav.isConnected;
     const localTitles=new Map();
@@ -58,11 +58,11 @@ const PhoneSearch=(()=>{
       let found=recording(t);
       if(!found){
         button.setAttribute('aria-busy','true');
-        const rows=await catalogue('audio.search',{query:t.artist+' '+t.title},11000).catch(()=>[]);
+        const rows=await catalogue('audio.search',{query:t.artist+' '+t.title},11000).catch(()=>null);
         button.removeAttribute('aria-busy');
         if(!stillCurrent())return;
         found=recording(t)||match(t,rows);
-        if(!found){toast('Полная запись недоступна в плеере');return}
+        if(!found){toast(rows?'Полная запись недоступна в плеере':'Нет совпадения на телефоне. Audius недоступен.');return}
         resolved.set(t,found);
       }
       if(!stillCurrent())return;
@@ -82,7 +82,7 @@ const PhoneSearch=(()=>{
     function render(){
       if(!valid())return;
       const all=active==='all';
-      const groups=kinds.slice(1).map(k=>results.get(k)||[]);
+      const groups=['local','audius','youtube','soundcloud','ytmusic','apple','deezer'].map(k=>results.get(k)||[]);
       const rows=all?[]:results.get(active);
       if(all){
         const max=Math.max(...groups.map(group=>group.length));
@@ -93,7 +93,17 @@ const PhoneSearch=(()=>{
       panel.replaceChildren();
       if(!rows?.length){
         const waiting=all?results.size<kinds.length-1:!results.has(active);
-        panel.textContent=waiting?'Ищем…':rows===null?'Сервис недоступен':'Нет результатов';
+        const failed=all?kinds.slice(1,-1).every(k=>results.get(k)===null):rows===null;
+        panel.textContent=waiting?'Ищем…':failed?(all?'Сервисы недоступны':errors.get(active)||'Сервис недоступен'):'Нет результатов';
+        if(!waiting&&failed){
+          const retry=document.createElement('button');
+          retry.className='retry-catalog';retry.textContent='Повторить поиск';
+          retry.onclick=()=>{
+            if(all)return doSearch(query);
+            results.delete(active);render();load(active);
+          };
+          panel.append(retry);
+        }
         return;
       }
       const title=document.createElement('h2');title.textContent='Треки';panel.append(title);
@@ -105,7 +115,7 @@ const PhoneSearch=(()=>{
           '<svg class="playing-bars" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 14V8m5 6V2m5 12V6"/></svg><small></small></button>'+
           '<button class="phone-more" data-list="phoneMenu" data-idx="0" aria-label="Действия с треком">'+phoneDots+'</button>';
         const play=row.firstElementChild,more=row.lastElementChild;
-        play.querySelector('img').src=t.cover||APP_ART;
+        play.querySelector('img').src=recording(t)?.cover||t.cover||APP_ART;
         play.querySelector('b').textContent=t.title;
         play.querySelector('span small').textContent=t.artist;
         play.lastElementChild.textContent=SRC_LABEL[t.source];
@@ -128,7 +138,7 @@ const PhoneSearch=(()=>{
       nav.append(tab);
     }
     render();
-    return Promise.all(kinds.slice(1,-1).map(async kind=>{
+    async function load(kind){
       try{
         const rows=await (kind==='audius'?catalogue('audio.search',{query},11000):
           kind==='apple'?searchApple(query,null):kind==='deezer'?searchDeezer(query,null):catalogue('catalog',{kind,query}));
@@ -136,9 +146,15 @@ const PhoneSearch=(()=>{
         if(kind==='audius')for(const [t,r] of resolved)if(!r)resolved.delete(t);
         results.set(kind,rows.map(t=>({...t,source:kind,cover:['youtube','ytmusic'].includes(kind)?
           'https://i.ytimg.com/vi/'+t.id+'/default.jpg':t.cover})));
-      }catch{if(valid())results.set(kind,null)}
+      }catch(error){
+        if(valid()){
+          results.set(kind,null);
+          errors.set(kind,error.message);
+        }
+      }
       if(valid()&&(active==='all'||active===kind||kind==='audius')&&!ticket)ticket=requestAnimationFrame(()=>{ticket=0;render()});
-    }));
+    }
+    return Promise.all(kinds.slice(1,-1).map(load));
   }
   return {clear,show};
 })();

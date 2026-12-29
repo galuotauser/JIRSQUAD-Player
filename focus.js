@@ -15,6 +15,7 @@ const Focus=(()=>{
   const clean=value=>typeof value==="string" && /^#[\da-f]{6}$/i.test(value)?value.toLowerCase():DEFAULT;
   function settings(saved){
     const prefs={...saved,...fixed,uiAccent:clean(saved?.uiAccent)};
+    if(typeof window!=="undefined" && window.MobileAudio)prefs.game=false;
     // Missing preference means dark. Don't write a key before the user chooses.
     if(Object.hasOwn(prefs,"colorMode"))prefs.colorMode=mode(prefs.colorMode);
     return prefs;

@@ -164,6 +164,7 @@ const Score=(()=>{
     ],duration,"linear");
   }
   function initRail(){
+    if(window.MobileAudio)return;
     rail=$("#sidebar");
     if(!rail || typeof DOMMatrixReadOnly!=="function")return;
     railPlate=document.createElement("span");
