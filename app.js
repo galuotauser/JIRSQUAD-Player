@@ -34,6 +34,7 @@ const state = {
 const key = t => t.source + ":" + t.id;
 const savedUI=LS.get("nw_ui",{})||{};
 const uiSettings=Focus.settings({waveOnline:true,tray:true,autoFull:true,game:false,discord:false,...savedUI});
+if(window.MobileAudio)uiSettings.coverBackground??=true;
 let likedKeys=new Set(state.liked.map(key));
 const isLiked = t => likedKeys.has(key(t));
 
@@ -559,6 +560,7 @@ async function doSearch(q, platform="all"){
   state.searchSourceFilter=platform;
   q = q.trim(); lastSearchQuery = q;
   const revision=++searchRevision;
+  window.MobileAudio?.clearCatalog();
   if(SpotifyHub.isLink(q)){
     lastSearchQuery="";$("#searchInput").value="";state.lists.search=state.lists.searchView=[];
     $("#searchMeta").textContent="";$("#searchResults").replaceChildren();
@@ -609,6 +611,7 @@ async function doSearch(q, platform="all"){
       renderSearchFiltered();
     }
     if(merged.length)showMatches();
+    if(window.MobileAudio)MobileAudio.showCatalog(q,current);
     const jobs=window.MobileAudio?[catalogue("audio.search",{query:q},11000).catch(e=>{note=e.message;return []})]:[searchSoundCloud(q),catalogue("audio.search",{query:q},11000),
       searchDeezer(q,null),searchApple(q,null)];
     await Promise.all(jobs.map(async job=>{
@@ -1495,6 +1498,7 @@ function updateNowPlaying(direction=1){
   if(queuePlaylist && !state.waveActive && state.current)playlistPlayed.add(state.current);
   renderPlaylistWave();
   const t = state.current;
+  if(window.MobileAudio)document.body.classList.toggle("has-track",!!t);
   Score.track(t,direction);
   Signal.queue();
   setCover($("#npCover"),t);
@@ -1546,6 +1550,7 @@ $("#trackMenu").addEventListener("keydown",e=>{
   items[(items.indexOf(document.activeElement)+step+items.length)%items.length].focus();
 });
 function renderQueue(center=state.currentIdx){
+  window.MobileAudio?.syncQueue();
   reconcileJoined();
   Signal.queue();
   syncTrayTrack();
@@ -1723,6 +1728,7 @@ $("#nextBtn").addEventListener("click", ()=>next(true));
 $("#prevBtn").addEventListener("click", prev);
 $("#shuffleBtn").addEventListener("click", e=>{
   state.shuffle = !state.shuffle;
+  window.MobileAudio?.syncQueue();
   playlistPlayed.clear();
   if(state.shuffle && queuePlaylist && state.current)playlistPlayed.add(state.current);
   reconcileJoined();
@@ -1731,6 +1737,7 @@ $("#shuffleBtn").addEventListener("click", e=>{
 });
 $("#repeatBtn").addEventListener("click", e=>{
   state.repeat = (state.repeat+1)%3;
+  window.MobileAudio?.syncQueue();
   reconcileJoined();
   const b = e.currentTarget;
   b.classList.toggle("on", state.repeat>0); b.classList.toggle("one", state.repeat===2);

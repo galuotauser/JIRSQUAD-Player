@@ -11,8 +11,8 @@ android {
         applicationId 'io.jirsquad.player'
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName '4.2.2-beta1'
+        versionCode 5
+        versionName '4.2.2-beta5'
     }
     sourceSets.main.assets.srcDir layout.buildDirectory.dir('shared-ui')
 }

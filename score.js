@@ -79,7 +79,7 @@ const Score=(()=>{
   let currentArt=null, energy=0, lastDraw=0, returnToWave=false;
   const sleeping=()=>document.hidden||!nativeVisible;
   const allowed=()=>active&&!sleeping()&&!motionLimited();
-  const restrained=()=>economy||uiSettings.motion==="quiet";
+  const restrained=()=>!!window.MobileAudio||economy||uiSettings.motion==="quiet";
   function stop(channel){
     const run=runs.get(channel);
     if(!run)return;
@@ -143,7 +143,7 @@ const Score=(()=>{
     const dx=box.x+box.w/2-(pose.e+fromW/2),dy=box.y+box.h/2-(pose.f+fromH/2);
     const distance=Math.hypot(dx,dy);
     if(distance<.75)return;
-    const duration=Math.round(217+Math.min(132,distance*.37));
+    const duration=window.MobileAudio?210:Math.round(217+Math.min(132,distance*.37));
     animate("rail",railPlate,[
       {transform:position(pose.e,pose.f,fromW/box.w,fromH/box.h)},
       {transform:destination}
@@ -618,6 +618,7 @@ const Score=(()=>{
     document.addEventListener("pointerdown",e=>{
       if(e.button!==0 || !e.isPrimary || !allowed())return;
       const button=e.target.closest("button,[role=button]");
+      if(window.MobileAudio && button?.closest("#sidebar"))return;
       if(!button || button.matches(":disabled,#waveArtwork,#npCover,.track-row,.track-card,.lyricLine"))return;
       clearTimeout(presses.get(button));
       button.classList.add("score-press");

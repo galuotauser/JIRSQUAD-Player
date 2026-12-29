@@ -4,9 +4,14 @@ import android.app.Activity;
 import android.content.*;
 import android.media.MediaMetadataRetriever;
 import android.net.Uri;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import android.os.*;
 import android.view.*;
 import android.webkit.*;
+import androidx.core.view.*;
 import androidx.media3.common.*;
 import androidx.media3.session.*;
 import androidx.webkit.WebViewAssetLoader;
@@ -20,32 +25,50 @@ public final class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Map<String,Uri> files = new ConcurrentHashMap<>();
     private WebView web;
+    private EmbeddedPlayer embedded;
     private ListenableFuture<MediaController> future;
     private MediaController player;
     private int generation;
+    private int queueStart;
     private boolean ready;
     private float volume=1f;
     private JSONObject waiting;
     private ValueCallback<Uri[]> chooser;
 
+    static void immersive(Window window, View root) {
+        WindowCompat.setDecorFitsSystemWindows(window,false);
+        window.setStatusBarColor(0);
+        window.setNavigationBarColor(0);
+        if(Build.VERSION.SDK_INT>=29)window.setNavigationBarContrastEnforced(false);
+        WindowInsetsControllerCompat controller=WindowCompat.getInsetsController(window,root);
+        controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        controller.hide(WindowInsetsCompat.Type.systemBars());
+    }
+    @Override public void onWindowFocusChanged(boolean focused){
+        super.onWindowFocusChanged(focused);
+        if(focused && web!=null)immersive(getWindow(),web);
+    }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         web=new WebView(this);
         web.setBackgroundColor(0xff111315);
         android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
         frame.addView(web);
-        if(Build.VERSION.SDK_INT>=30) frame.setOnApplyWindowInsetsListener((v,insets)->{
-            android.graphics.Insets edges=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
+        frame.setBackgroundColor(0xff111315);
+        ViewCompat.setOnApplyWindowInsetsListener(frame,(v,insets)->{
+            androidx.core.graphics.Insets edges=insets.getInsets(
+                WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
             v.setPadding(edges.left,edges.top,edges.right,edges.bottom);
-            return WindowInsets.CONSUMED;
+            return WindowInsetsCompat.CONSUMED;
         });
         setContentView(frame);
+        immersive(getWindow(),web);
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
-        WebViewAssetLoader assets=new WebViewAssetLoader.Builder().addPathHandler("/assets/",
+        WebViewAssetLoader assets=new WebViewAssetLoader.Builder().addPathHandler("/covers/",this::artwork).addPathHandler("/assets/",
             new WebViewAssetLoader.AssetsPathHandler(this)).build();
         web.setWebViewClient(new WebViewClient(){
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
@@ -58,9 +81,7 @@ public final class MainActivity extends Activity {
                 return new WebResourceResponse("text/plain","utf-8",null);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req) {
-                if(req.hasGesture() && req.isForMainFrame() && "https".equals(req.getUrl().getScheme())){
-                    try{startActivity(new Intent(Intent.ACTION_VIEW,req.getUrl()));}catch(ActivityNotFoundException ignored){}
-                }
+                // The app shell must never hand a track tap to a browser.
                 return true;
             }
         });
@@ -79,6 +100,13 @@ public final class MainActivity extends Activity {
                 player=future.get();
                 player.setVolume(volume);
                 player.addListener(new Player.Listener(){
+                    @Override public void onMediaItemTransition(MediaItem item,int reason){
+                        if(item==null||reason==Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
+                            ||!item.mediaId.startsWith(generation+":"))return;
+                        int index=player.getCurrentMediaItemIndex();
+                        js("MobileAudio.transition("+generation+","+(queueStart+index)+","+index+","
+                            +player.getCurrentPosition()+","+player.getDuration()+")");
+                    }
                     @Override public void onPlaybackStateChanged(int s){
                         if(s==Player.STATE_READY&&!ready){ready=true;event("loadedmetadata");}
                         if(s==Player.STATE_ENDED)event("ended");
@@ -98,7 +126,7 @@ public final class MainActivity extends Activity {
     }
     private void event(String name){
         if(player==null||player.getCurrentMediaItem()==null)return;
-        if(!player.getCurrentMediaItem().mediaId.equals(String.valueOf(generation)))return;
+        if(!player.getCurrentMediaItem().mediaId.startsWith(generation+":"))return;
         js("MobileAudio.update("+generation+",'"+name+"',"+player.getCurrentPosition()+","+player.getDuration()+")");
     }
     private final Runnable tick=new Runnable(){
@@ -121,9 +149,53 @@ public final class MainActivity extends Activity {
             }catch(JSONException ignored){}
         }
     }
+    private void setQueue(JSONObject o,boolean prepare){
+        JSONArray rows=o.optJSONArray("items");
+        int index=o.optInt("index",-1);
+        if(rows==null||index<0||index>=rows.length())return;
+        List<MediaItem> items=new ArrayList<>(rows.length());
+        for(int i=0;i<rows.length();i++){
+            JSONObject row=rows.optJSONObject(i);
+            if(row==null)return;
+            String url=row.optString("url");
+            Uri uri=files.get(url);
+            if(uri==null && url.matches("https://api[.]audius[.]co/v1/tracks/[a-zA-Z0-9_-]+/stream[?]app_name=JIRSQUADPlayer"))
+                uri=Uri.parse(url);
+            if(uri==null){js("MobileAudio.update("+generation+",'error',0,0)");return;}
+            items.add(new MediaItem.Builder().setMediaId(generation+":"+url).setUri(uri)
+                .setMediaMetadata(new MediaMetadata.Builder().setTitle(row.optString("title")).setArtist(row.optString("artist")).build()).build());
+        }
+        queueStart=o.optInt("first");
+        if(prepare){
+            ready=false;
+            player.setPlayWhenReady(false);
+            player.setMediaItems(items,index,0);
+            player.prepare();
+        }else{
+            MediaItem active=player.getCurrentMediaItem();
+            if(active==null||!active.mediaId.equals(items.get(index).mediaId))return;
+            int current=player.getCurrentMediaItemIndex();
+            player.replaceMediaItems(current+1,player.getMediaItemCount(),items.subList(index+1,items.size()));
+            player.replaceMediaItems(0,current,items.subList(0,index));
+        }
+        player.setShuffleModeEnabled(o.optBoolean("shuffle"));
+        int repeat=o.optInt("repeat");
+        player.setRepeatMode(repeat==2?Player.REPEAT_MODE_ONE:repeat==1?Player.REPEAT_MODE_ALL:Player.REPEAT_MODE_OFF);
+    }
     private void command(JSONObject o){
         if(isDestroyed())return;
         String op=o.optString("op");
+        if(op.equals("embed")){
+            if(isFinishing()||!hasWindowFocus()||embedded!=null&&embedded.isShowing())return;
+            if(player!=null)player.pause();
+            int request=o.optInt("id");
+            Runnable fallback=()->js("MobileAudio.embedFailed("+request+")");
+            try{
+                embedded=new EmbeddedPlayer(this,o.optString("track"),fallback);
+                embedded.show();
+            }catch(java.io.IOException e){fallback.run();}
+            return;
+        }
         if(op.equals("library")){io.execute(()->library(false));return;}
         if(op.equals("pick")){
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -131,19 +203,11 @@ public final class MainActivity extends Activity {
         }
         if(op.equals("volume"))volume=(float)o.optDouble("value",1);
         if(player==null){if(op.equals("prepare")||op.equals("stop"))waiting=o;return;}
-        generation=o.optInt("generation");
+        if(op.equals("prepare")||op.equals("stop"))generation=o.optInt("generation");
+        else if(o.optInt("generation")!=generation)return;
         switch(op){
-            case "prepare":
-                String url=o.optString("url");
-                Uri uri=files.get(url);
-                if(uri==null && url.matches("https://api[.]audius[.]co/v1/tracks/[a-zA-Z0-9_-]+/stream[?]app_name=JIRSQUADPlayer"))
-                    uri=Uri.parse(url);
-                if(uri==null){js("MobileAudio.update("+generation+",'error',0,0)");return;}
-                ready=false;
-                player.setPlayWhenReady(false);
-                player.setMediaItem(new MediaItem.Builder().setMediaId(String.valueOf(generation)).setUri(uri)
-                    .setMediaMetadata(new MediaMetadata.Builder().setTitle(o.optString("title")).setArtist(o.optString("artist")).build()).build());
-                player.prepare();break;
+            case "prepare": setQueue(o,true);break;
+            case "queue": setQueue(o,false);break;
             case "play": player.play();break;
             case "pause": player.pause();break;
             case "stop": player.stop();player.clearMediaItems();break;
@@ -166,6 +230,33 @@ public final class MainActivity extends Activity {
         }
         io.execute(()->library(true));
     }
+    // Called off the UI thread, only for artwork requested by the WebView.
+    private WebResourceResponse artwork(String id){
+        Uri uri=files.get(id);
+        if(uri==null)return null;
+        MediaMetadataRetriever metadata=new MediaMetadataRetriever();
+        try{
+            metadata.setDataSource(this,uri);
+            byte[] data=metadata.getEmbeddedPicture();
+            if(data==null)return null;
+            BitmapFactory.Options options=new BitmapFactory.Options();
+            options.inJustDecodeBounds=true;
+            BitmapFactory.decodeByteArray(data,0,data.length,options);
+            int size=Math.max(options.outWidth,options.outHeight);
+            if(size<=0)return null;
+            options.inJustDecodeBounds=false;
+            options.inSampleSize=1;
+            while(size/options.inSampleSize>960)options.inSampleSize*=2;
+            Bitmap cover=BitmapFactory.decodeByteArray(data,0,data.length,options);
+            if(cover==null)return null;
+            ByteArrayOutputStream out=new ByteArrayOutputStream();
+            try{
+                if(!cover.compress(Bitmap.CompressFormat.JPEG,88,out))return null;
+            }finally{cover.recycle();}
+            return new WebResourceResponse("image/jpeg",null,new ByteArrayInputStream(out.toByteArray()));
+        }catch(Exception ignored){return null;}
+        finally{try{metadata.release();}catch(Exception ignored){}}
+    }
     private synchronized void library(boolean added){
         JSONArray rows=new JSONArray();
         for(UriPermission permission:getContentResolver().getPersistedUriPermissions()){
@@ -182,7 +273,7 @@ public final class MainActivity extends Activity {
                 }
                 files.put(id,uri);
                 rows.put(new JSONObject().put("id",id).put("source","local").put("local",true).put("title",title)
-                    .put("artist",artist==null?"Локальный файл":artist).put("preview",id).put("cover","app-icon.png")
+                    .put("artist",artist==null?"Локальный файл":artist).put("preview",id).put("cover","/covers/"+id)
                     .put("duration",Long.parseLong(m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION))/1000.0));
             }catch(Exception ignored){}finally{try{m.release();}catch(Exception ignored){}}
         }
@@ -190,6 +281,10 @@ public final class MainActivity extends Activity {
     }
     @Override public void onBackPressed(){
         web.evaluateJavascript("window.MobileAudio && MobileAudio.back()",v->{if(!"true".equals(v))moveTaskToBack(true);});
+    }
+    @Override protected void onStop(){
+        if(embedded!=null&&embedded.isShowing())embedded.dismiss();
+        super.onStop();
     }
     @Override protected void onDestroy(){
         ui.removeCallbacksAndMessages(null);io.shutdownNow();

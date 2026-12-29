@@ -199,7 +199,7 @@ const Studio = (() => {
     const description=current+" из "+duration;
     const disabled=pr.seekable?"false":"true";
     const old=lastProgress.get(bar);
-    drawRibbon(bar,ratio,pr);
+    if(!window.MobileAudio || bar.id!=="waveBar")drawRibbon(bar,ratio,pr);
     if(old?.ratio!==ratio){
       bar.style.setProperty("--seek-ratio",ratio.toFixed(5));
       bar.style.setProperty("--seek-position",(ratio*100).toFixed(3)+"%");
