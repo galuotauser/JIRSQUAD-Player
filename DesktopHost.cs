@@ -366,7 +366,7 @@ internal sealed class PlayerHost : Form {
         {"spotify_hub.js","text/javascript; charset=utf-8"}, {"record_finder.js","text/javascript; charset=utf-8"},
         {"lyrics.js","text/javascript; charset=utf-8"}, {"lyrics.css","text/css; charset=utf-8"},
         {"local-media.js","text/javascript; charset=utf-8"},
-        {"horizon.jpg","image/jpeg"}, {"palette.js","text/javascript; charset=utf-8"},
+        {"twilight-lake.png","image/png"}, {"horizon.jpg","image/jpeg"}, {"palette.js","text/javascript; charset=utf-8"},
         {"local-playback.js","text/javascript; charset=utf-8"}, {"music-index.js","text/javascript; charset=utf-8"},
         {"provider-links.js","text/javascript; charset=utf-8"},
         {"atlas.js","text/javascript; charset=utf-8"}, {"atlas.css","text/css; charset=utf-8"},

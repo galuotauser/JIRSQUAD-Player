@@ -4,9 +4,10 @@ const MediaVault=(()=>{
   let connection;
   async function run(store,mode,operation){
     connection??=new Promise((resolve,reject)=>{
-      const request=indexedDB.open("jirsquad-media",1);
+      const request=indexedDB.open("jirsquad-media",2);
       request.onupgradeneeded=()=>{
-        for(const name of ["tracks","walls"])request.result.createObjectStore(name,{keyPath:"id"});
+        for(const name of ["tracks","walls","session"])
+          if(!request.result.objectStoreNames.contains(name))request.result.createObjectStore(name,{keyPath:"id"});
       };
       request.onsuccess=()=>resolve(request.result);
       request.onerror=()=>reject(request.error);
@@ -97,29 +98,60 @@ const Listening=(()=>{
     }catch{toast("Не удалось сохранить изменения. Проверьте свободное место.");}
     finally{writing.delete(t.id);}
   }
-  let pending=null,lastMark="";
+  let pending=null,lastMark="",savedQueue=null;
+  function snapshot(){
+    if(!state.history.length || !state.current || state.queue[state.currentIdx]!==state.current)return;
+    savedQueue=state.queue;
+    const data={tracks:state.queue,index:state.currentIdx,wave:state.waveActive,
+      source:queuePlaylist===favoritesOrigin?"liked":queuePlaylist?.id};
+    MediaVault.put("session",{id:"queue",json:MusicIndex.serialize(data)}).catch(()=>{savedQueue=null;});
+  }
   function clearResume(){
     pending=null;lastMark="";localStorage.removeItem("nw_position");
+    savedQueue=null;MediaVault.remove("session","queue").catch(()=>{});
     drawWave();
   }
   function remember(force=false){
     if(!state.current || pending || activeSequence!==playSequence || !state.history.length ||
       (!state.sdkActive && (!audio.currentSrc || audio.readyState<1)))return;
     const {cur,dur}=getProgress(),id=key(state.current);
-    const stamp=id+":"+Math.floor(cur/4);
+    if(savedQueue!==state.queue)snapshot();
+    const stamp=id+":"+state.currentIdx+":"+Math.floor(cur/4);
     if(!force && stamp===lastMark)return;
     lastMark=stamp;
-    LS.set("nw_position",cur>=1 && cur<dur-2?{id,offset:Math.floor(cur),duration:dur}:null);
+    if(dur>0)LS.set("nw_position",{id,index:state.currentIdx,offset:cur<dur-1?Math.floor(cur):0,duration:dur});
   }
-  function restore(){
+  async function restore(){
+    const [row]=await MediaVault.all("session").catch(()=>[]);
     if(state.current || state.queue.length)return;
     const mark=LS.get("nw_position",null);
-    if(!mark || !Number.isSafeInteger(mark.offset) || mark.offset<=0 || mark.offset>=mark.duration)return;
+    if(!mark || !Number.isSafeInteger(mark.offset) || mark.offset<0 || mark.offset>=mark.duration)return;
     const track=state.history.find(t=>key(t)===mark.id);
     if(!track || (track.local && !fullSource(track)))return;
     pending={offset:mark.offset,plain:true};
-    state.current={...track,duration:mark.duration};state.currentIdx=0;
-    state.queue=[state.current];renderQueue();updateNowPlaying();
+    state.current={...track,duration:mark.duration};
+    let data;
+    try{data=JSON.parse(row?.json||"null");}catch{}
+    const rows=data?.tracks;
+    const position=Array.isArray(rows)?[mark.index,data.index,rows.findIndex(t=>key(t)===mark.id)].find(i=>rows[i]&&key(rows[i])===mark.id):undefined;
+    const files=new Map(state.localTracks.map(t=>[t.id,t]));
+    const reconnect=t=>t.local?files.get(t.id):t;
+    state.queue=[];state.currentIdx=0;
+    if(position!==undefined){
+      for(const [i,t] of rows.entries()){
+        if(i===position){state.currentIdx=state.queue.length;state.queue.push(state.current);}
+        else if(reconnect(t))state.queue.push(reconnect(t));
+      }
+      queuePlaylist=data.source==="liked"?favoritesOrigin:state.playlists.find(p=>p.id===data.source)||null;
+      state.waveActive=!!data.wave;
+    }else state.queue.push(state.current);
+    if(state.queue.length===1 && !queuePlaylist){
+      rebuildWave(state.current);
+      state.queue.push(...state.lists.wave.filter(t=>key(t)!==mark.id && libraryPlayable(t)));
+      state.waveActive=true;
+    }
+    if(state.waveActive)waveQueueSnapshot=state.queue.slice();
+    renderQueue();updateNowPlaying();drawWave();
   }
   let deadline=0,sleepHandle;
   const remaining=()=>fmt(Math.ceil(Math.max(0,deadline-Date.now())/1000));
@@ -157,14 +189,28 @@ const Listening=(()=>{
       playable:x=>Wave.identity(x)!==Wave.identity(t)&&libraryPlayable(x) && (x.source!=="demo"||t.source==="demo"),
       bonus:x=>extra.includes(x)?16:0});
     const rows=[t,...rank([])];
+    if(!$("#fsView").classList.contains("hidden"))closeFs();
+    setPlayerPanel();
     playFromList(rows,0);
+    const station={seed:t,tracks:state.queue.slice()};
+    switchView("radio",station);
     const original=state.queue.slice(),sequence=playSequence;
     toast("Радио · "+t.title);
     if(uiSettings.waveOnline && (!t.uri||t.publicLink))relatedGroup(t).then(group=>{
       if(!group.tracks.length || playSequence!==sequence || original.length!==state.queue.length ||
         !original.every((x,i)=>x===state.queue[i]))return;
       state.queue=[t,...rank(group.tracks).filter(x=>!x.uri||x.publicLink)];renderQueue();
+      station.tracks=state.queue.slice();
+      if(tabs[active].detail===station)paintRadio(station);
     });
+  }
+  function paintRadio(station){
+    state.lists.radio=station.tracks;
+    $("#radioTitle").textContent=station.seed.artist+" — "+station.seed.title;
+    $("#radioCount").textContent="Треков в подборке · "+station.tracks.length;
+    $("#radioPlay").onclick=()=>playFromList(station.tracks,0);
+    renderRows($("#radioRows"),station.tracks,"radio");
+    refreshPlayingMarks();
   }
 
   const moods={
@@ -309,6 +355,10 @@ const Listening=(()=>{
   function visit(view,detail){
     if(!$("#personalTabs"))return;
     if(view==="profile"){profile();$("#windowLabel").textContent="Музыкальный профиль";}
+    if(view==="radio"){
+      detail=detail||tabs[active].detail;
+      $("#windowLabel").textContent="Радио · "+detail.seed.title;paintRadio(detail);
+    }
     if(!detail && view===tabs[active].view && ["artist","album"].includes(view))return;
     tabs[active]=route(view,detail);paintTabs();
   }
@@ -328,7 +378,7 @@ const Listening=(()=>{
       const i=state.playlists.findIndex(p=>p===detail||p.id===detail?.id);
       if(i<0){toast("Плейлист удалён");switchView("home");return;}
       state.currentPlaylistId=i;renderUserLists();switchView(view);
-    }else switchView(view);
+    }else switchView(view,detail);
     $("#main").scrollTop=scroll||0;
   }
   function closeTab(index){
@@ -379,13 +429,15 @@ const Listening=(()=>{
   // Decode short local files at a low sample rate. For streams, accumulate measured
   // levels as playback progresses without fetching another copy of the recording.
   let peaks=new Float32Array(400),revision=0,decoded=false,analysisKey="";
+  let outlineVersion=0;
+  const outlines=new WeakMap();
   async function track(t){
     if($("#nowMenu"))$("#nowMenu").hidden=!t;
     const identity=t?key(t)+"|"+(t.preview||"")+"|"+prefs?.bars:"";
     if(identity===analysisKey)return;
     analysisKey=identity;
     const token=++revision;
-    peaks=new Float32Array(400);decoded=false;
+    peaks=new Float32Array(400);decoded=false;outlineVersion++;
     const file=filesByUrl.get(t?.preview);
     if(!file || file.size>32*1024*1024 || t.duration>900 || uiSettings.game || !prefs?.bars)return;
     try{
@@ -399,24 +451,44 @@ const Listening=(()=>{
         for(let j=i*step;j<Math.min(samples.length,(i+1)*step);j+=4)peak=Math.max(peak,Math.abs(samples[j]));
         peaks[i]=peak;
       }
-      decoded=true;drawWave();
+      decoded=true;outlineVersion++;drawWave();
     }catch{/* Unsupported decoders still get live levels. */}
   }
+  // Cache the mirrored envelope. Seeking only changes the clipping boundary.
+  function envelope(ctx,w,h){
+    const old=outlines.get(ctx);
+    if(old?.version===outlineVersion && old.w===w && old.h===h)return old.path;
+    const path=new Path2D(),n=peaks.length,mid=h/2;
+    const radius=i=>1+peaks[i]*Math.max(0,mid-2);
+    for(const sign of [-1,1]){
+      const from=sign<0?0:n-1,dx=-sign*w/(n-1);
+      let x=sign<0?0:w,y=mid+sign*radius(from);
+      path.lineTo(x,y);
+      for(let i=from-sign;i>=0&&i<n;i-=sign){
+        const next=mid+sign*radius(i);
+        path.quadraticCurveTo(x,y,x+dx/2,(y+next)/2);
+        x+=dx;y=next;
+      }
+      path.lineTo(x,y);
+    }
+    path.closePath();
+    outlines.set(ctx,{version:outlineVersion,w,h,path});
+    return path;
+  }
   function bars({ctx,w,h},ratio,pr){
-    if(!prefs?.bars||!pr.dur||state.sdkActive)return false;
-    if(!decoded && state.playing && !state.sdkActive && eqAnalyser){
-      const slot=Math.min(399,Math.floor(ratio*400));
-      peaks[slot]=Math.max(peaks[slot],(vizData[3]+vizData[12]+vizData[42])/765);
+    if(!prefs?.bars)return false;
+    if(!decoded && state.playing && !state.sdkActive && eqAnalyser && pr.dur){
+      const slot=Math.min(peaks.length-1,Math.floor(ratio*peaks.length));
+      const level=(vizData[3]+vizData[12]+vizData[42])/765;
+      if(level>peaks[slot]){peaks[slot]=level;outlineVersion++;}
     }
-    const ink=document.body.dataset.scheme==="light"?"#27232d":"#faf8f4";
-    ctx.fillStyle=ink;
-    for(let x=0;x<w;x+=4){
-      const amp=peaks[Math.floor(x/w*400)];
-      const size=Math.max(2,Math.min(h-2,2+amp*h*.92));
-      ctx.globalAlpha=x<=ratio*w?1:.32;
-      ctx.fillRect(x,(h-size)/2,2.6,size);
+    const path=envelope(ctx,w,h),head=ratio*w;
+    ctx.fillStyle=document.body.dataset.scheme==="light"?"#27232d":"#faf8f4";
+    ctx.globalAlpha=.32;ctx.fill(path);ctx.globalAlpha=1;
+    if(pr.dur){
+      ctx.save();ctx.beginPath();ctx.rect(0,0,head,h);ctx.clip();ctx.fill(path);ctx.restore();
+      ctx.fillRect(Math.max(0,Math.min(w-2,head-1)),0,2,h);
     }
-    ctx.globalAlpha=1;ctx.fillRect(Math.min(w-2,w*ratio),0,2,h);
     return true;
   }
   function init(){
@@ -457,6 +529,7 @@ const Listening=(()=>{
       applyStyle(b.dataset.style);LS.set("nw_mix",prefs);track(state.current);drawWave();
     };
     initTabs();
+    $("#main").insertAdjacentHTML("beforeend",'<section class="view" id="view-radio"><header class="hub-heading"><h2 class="section-title">Радио по треку</h2><button id="radioPlay" class="btn-primary">Слушать сначала</button></header><h3 id="radioTitle"></h3><p class="muted" id="radioCount"></p><div id="radioRows"></div></section>');
     window.addEventListener("pagehide",()=>remember(true));
     audio.addEventListener("timeupdate",()=>remember());
     audio.addEventListener("pause",()=>remember(true));
@@ -464,6 +537,6 @@ const Listening=(()=>{
     setInterval(()=>{if(state.sdkActive&&state.playing)remember();},5000);
     MediaVault.all("tracks").then(connectFiles).catch(()=>toast("Не удалось открыть скачанные треки")).finally(restore);
   }
-  return {init,menu,action,visit,seeds,filter,home,profile,historyChanged,saved,track,bars,clearResume,
+  return {init,menu,action,visit,seeds,filter,home,profile,historyChanged,saved,track,bars,clearResume,snapshot,
     resume:()=>pending,starting(){remember(true);pending=null;},heading,icon};
 })();

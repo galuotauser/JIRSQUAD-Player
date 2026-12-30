@@ -100,7 +100,7 @@ const Signal=(()=>{
   function init(){
     $("#playFavorites").onclick=()=>{
       const rows=state.liked.filter(libraryPlayable);
-      if(rows.length)playFromList(rows,0);
+      if(rows.length)playFromList(rows,0,null,false,null,window.MobileAudio?null:favoritesOrigin);
       else toast("Нет доступных записей. Откройте файлы или подключите источник.");
     };
     $("#sideImport").onclick=()=>Collection.openImport();

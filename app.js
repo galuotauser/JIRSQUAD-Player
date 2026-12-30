@@ -693,6 +693,7 @@ function renderDemo(){
 /* ---------- Плейлисты / лайки / история ---------- */
 function persistUser(){ LS.set("nw_liked", state.liked); LS.set("nw_history", state.history); LS.set("nw_playlists", state.playlists); }
 function renderUserLists(){
+  if(!window.MobileAudio)Workshop.refreshWelcome();
   const target=$("#importTarget"),selection=target.value;
   target.replaceChildren(new Option("Новый плейлист",""),new Option("Понравившиеся","liked"),
     ...state.playlists.map(p=>new Option(p.name,String(p.id))));
@@ -1005,6 +1006,7 @@ $("#dropHint").addEventListener("click", ()=>switchView("local"));
 
 /* ---------- Воспроизведение ---------- */
 let queuePlaylist=null;
+const favoritesOrigin={id:"liked"};
 const playlistPlayed=new Set();
 function renderPlaylistWave(){
   const section=$("#playlistWave");
@@ -1025,7 +1027,8 @@ function playFromList(list, idx,resume=null,requestMatch=false,options=null,wave
   const track=list[idx];if(!track)return;
   if(list===state.lists.playlistWave)return playAt(state.currentIdx+idx,false,resume,requestMatch,1,options);
   if(list!==state.queue){
-    queuePlaylist=waveOrigin || state.playlists.find(p=>p.tracks===list) || null;
+    queuePlaylist=waveOrigin || (!window.MobileAudio && list===state.liked?favoritesOrigin:null) ||
+      state.playlists.find(p=>p.tracks===list) || null;
     playlistPlayed.clear();
   }
   state.waveActive = list===state.lists.wave || (list===state.queue && state.waveActive);
@@ -1392,6 +1395,7 @@ async function playAt(idx,recovering=false,resume=null,requestMatch=false,direct
 function setPlayingUI(playing,changing=false){
   const changed=state.playing!==playing;
   state.playing=playing;
+  if(!window.MobileAudio)Workshop.refreshWelcome();
   syncTrayTrack();
   if(playing && state.current && historySequence!==playSequence){
     historySequence=playSequence; prefetchQueue(playSequence); pushHistory(state.current);
@@ -1511,6 +1515,7 @@ window.chrome?.webview?.addEventListener("message",e=>{
   if(e.data?.trayAction)trayCommand(e.data.trayAction);
 });
 function updateNowPlaying(direction=1){
+  if(!window.MobileAudio)Workshop.refreshWelcome();
   if(queuePlaylist && !state.waveActive && state.current)playlistPlayed.add(state.current);
   renderPlaylistWave();
   const t = state.current;
@@ -1578,6 +1583,7 @@ $("#trackMenu").addEventListener("keydown",e=>{
   items[(items.indexOf(document.activeElement)+step+items.length)%items.length].focus();
 });
 function renderQueue(center=state.currentIdx){
+  if(!window.MobileAudio)Workshop.refreshWelcome();
   window.MobileAudio?.syncQueue();
   reconcileJoined();
   Signal.queue();
@@ -1600,6 +1606,7 @@ function moveQueueItem(from,to){
   if(to<0 || to>=state.queue.length || from===to)return;
   const positions=Score.queueOrigin(from,to);
   state.currentIdx=MusicIndex.move(state.queue,state.currentIdx,from,to);
+  if(!window.MobileAudio)Listening.snapshot();
   failedIndices.clear();
   renderQueue(to);
   const target=$('#queueList .track-row[data-idx="'+to+'"]');
@@ -1689,6 +1696,7 @@ $("#queueClose").onclick=closePlayerPanel;
 $("#clearQueueBtn").addEventListener("click", ()=>{
   state.queue = state.queue.filter((_,i)=>i===state.currentIdx);
   state.currentIdx = state.queue.length?0:-1; failedIndices.clear();renderQueue(); toast("Очередь очищена");
+  if(!window.MobileAudio)Listening.snapshot();
 });
 function continuePlaylistWave(){
   rebuildWave(state.current);
@@ -1819,7 +1827,8 @@ audio.addEventListener("durationchange",()=>{if(!state.sdkActive)drawWave();});
 function paintRange(el){
   const min = +el.min||0, max = +el.max||100, v = +el.value;
   const p = max>min ? (v-min)/(max-min)*100 : 0;
-  el.style.background = `linear-gradient(90deg, var(--accent) ${p}%, var(--border) ${p}%)`;
+  if(window.MobileAudio)el.style.background = `linear-gradient(90deg, var(--accent) ${p}%, var(--border) ${p}%)`;
+  else el.style.setProperty("--level",p+"%");
 }
 /* ---------- Waveform progress + fullscreen cover ---------- */
 let sdkProg = {pos:0, dur:0, ts:0, paused:true};
@@ -2493,6 +2502,7 @@ document.addEventListener("click", e=>{
   if(a==="remove-queue" && track && idx!==state.currentIdx){
     state.queue.splice(idx,1);
     if(idx<state.currentIdx)state.currentIdx--;
+    if(!window.MobileAudio)Listening.snapshot();
     failedIndices.clear();renderQueue();return;
   }
   if(a==="row-play"){
@@ -2508,7 +2518,7 @@ document.addEventListener("click", e=>{
   }
   else if(a==="like"){ e.stopPropagation(); if(track) toggleLike(track,el); }
   else if(a==="add"){ e.stopPropagation(); if(track) openAddToPlaylist(track); }
-  else if(a==="queue-add"){ e.stopPropagation(); if(track){ if(state.queue.some(t=>(track.source==="spotify" && !track.publicLink)!==(t.source==="spotify" && !t.publicLink))){toast("У Spotify отдельная очередь. Сначала включите трек нужного источника.");return;} state.queue.push(track); renderQueue(); toast("Добавлено в очередь"); } }
+  else if(a==="queue-add"){ e.stopPropagation(); if(track){ if(state.queue.some(t=>(track.source==="spotify" && !track.publicLink)!==(t.source==="spotify" && !t.publicLink))){toast("У Spotify отдельная очередь. Сначала включите трек нужного источника.");return;} state.queue.push(track); if(!window.MobileAudio)Listening.snapshot();renderQueue(); toast("Добавлено в очередь"); } }
   else if(a==="open-playlist"){ state.currentPlaylistId = idx; renderUserLists(); switchView("playlist"); }
   else if(a==="add-to-playlist"){
     const p = state.playlists[idx], t = state.pendingAddTrack;

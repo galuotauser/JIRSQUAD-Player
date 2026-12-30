@@ -254,15 +254,25 @@ body[data-font=onest] #windowBar .fs-actions button:is([aria-pressed=true],[aria
 #fsView .lyricTools button:disabled{opacity:.56}
 #fsView .lyricTools button{padding-inline:7px}
 #lyricFocus svg{display:block}
+#fsView.with-lyrics #lyricsPanel:not([hidden]){
+  inset:var(--lyrics-top) var(--lyrics-edge) var(--lyrics-gap) calc(44% + var(--lyrics-gap) / 2);
+  padding:clamp(10px,1.2vw,24px);overflow:hidden;
+}
+#fsView.with-lyrics:not(.lyrics-centered) .fs-inner{
+  position:absolute;inset:var(--lyrics-top) calc(56% + var(--lyrics-gap) / 2) var(--lyrics-gap) var(--lyrics-edge);
+  width:auto;height:auto;padding:0;justify-content:center;
+}
+#fsView.with-lyrics .lyricTools{justify-content:flex-start;gap:6px;padding:0 0 8px}
+#fsView.with-lyrics #lyricTiming{margin-left:auto}
 #fsView.with-lyrics.lyrics-centered #lyricsPanel:not([hidden]){
-  inset:calc(var(--cap) + 10px) 7% 84px;
+  left:var(--lyrics-edge);bottom:calc(2 * var(--lyrics-gap) + var(--lyrics-dock));
 }
 #fsView.lyrics-centered #lyricScroll .lyricLine,#fsView.lyrics-centered #lyricScroll.lyricPlain{
   text-align:center;transform-origin:center;
 }
 #fsView.with-lyrics.lyrics-centered .fs-inner{
-  position:absolute;inset:auto 5% 10px;width:90%;height:64px;display:flex;flex-direction:row;
-  justify-content:center;align-items:center;gap:12px;padding:0;
+  position:absolute;inset:auto var(--lyrics-edge) var(--lyrics-gap);width:auto;height:var(--lyrics-dock);display:flex;flex-direction:row;
+  justify-content:center;align-items:center;gap:12px;padding:0 16px;
 }
 #fsView.with-lyrics.lyrics-centered .fs-inner :is(.fs-art-stage,.fs-meta,.fs-times){display:none}
 #fsView.with-lyrics.lyrics-centered .fs-inner #fsBar{width:clamp(100px,36%,430px);margin:0}
@@ -891,11 +901,23 @@ body[data-navigation=floating]:not(.mini-mode) #app #sidebar :is(.nav,.side-foot
   #app #deckPreview #deckTracks button{flex:0 0 100%;min-width:0;scroll-snap-align:start}
 }
 
-/* The lyric transport is 44% of the viewport, not 44% of unscaled vw.
-   Leave room for title, seek bar, controls, and the caption on short screens. */
+/* Use one coordinate system for the glass panels, including at non-default zoom. */
 #fsView.with-lyrics{
-  --deck:min(90%,510px);
-  --cover:min(calc(35vw / var(--ui-scale)),510px,calc(var(--menu-height) - var(--cap) - 250px));
+  --lyrics-gap:clamp(8px,1.3vh,16px);
+  --lyrics-edge:clamp(12px,2.4vw,48px);
+  --lyrics-top:calc(var(--cap) + var(--lyrics-gap));
+  --lyrics-dock:78px;
+  --deck:min(90%,max(205px,var(--cover)));
+  --cover:min(calc(34vw / var(--ui-scale)),510px,max(80px,calc(var(--menu-height) - var(--cap) - 265px)));
+}
+#fsView.with-lyrics:not(.lyrics-centered) #fsTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fsView.with-lyrics.lyrics-centered #fsStars{display:none}
+@media(max-width:850px),(max-height:625px){
+  #fsView.with-lyrics{--lyrics-edge:10px;--lyrics-dock:64px}
+  #fsView.with-lyrics .fs-controls .icon-btn{width:32px;height:32px}
+  #fsView.with-lyrics .fs-controls #fsPlayBtn{width:46px;height:46px}
+  #fsView.with-lyrics .fs-controls{gap:2px;margin-top:5px}
+  #fsView.with-lyrics .fs-art-stage{margin-bottom:6px}
 }
 #fsView.cover-only:not(.with-lyrics){
   --cover:min(74vh,82vw,960px,calc(var(--menu-height) - var(--cap) - 116px),var(--menu-width-limit));
@@ -914,10 +936,19 @@ body.app-fullscreen[data-font=onest] #fsView:not(.with-lyrics,.cover-only){
     height:var(--folio-shell-h);top:calc((100% - var(--folio-shell-h))/2);
   }
 }
-body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-inner{
-  --sleeve-height:min(var(--folio-shell-h),calc(var(--cover) + 100px));
+/* Base the shared frame on the expanded artwork, not the queue thumbnail.
+   The controls and list change layout inside a stationary glass panel. */
+body[data-font=onest] #fsView:not(.with-lyrics,.cover-only) .fs-inner{
+  --sleeve-height:min(var(--folio-shell-h),calc(37vw / var(--ui-scale) + 100px),584px);
+  width:min(1130px,calc(100% - 54px));
   height:var(--sleeve-height);top:calc((100% - var(--sleeve-height))/2);
   margin-inline:auto;left:0;right:0;
+}
+@media(max-width:949px),(max-height:599px){
+  body[data-font=onest] #fsView:not(.with-lyrics,.cover-only) .fs-inner{
+    --sleeve-height:min(var(--folio-shell-h),414px);
+    width:calc(100% - 24px);
+  }
 }
 @media(max-height:740px){
   body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-inner{

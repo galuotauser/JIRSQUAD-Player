@@ -184,6 +184,12 @@ const Score=(()=>{
   function page(view,previous){
     placeRail(true);
     if(!view||previous===view||!allowed())return;
+    // Opacity on an ancestor isolates backdrop-filter from the wallpaper.
+    if(document.body.classList.contains("personal-glass")){
+      stop("page");
+      if(!restrained())animate("page",view,[{translate:"0 5px"},{translate:"0 0"}],timing.page,settle);
+      return;
+    }
     if(restrained()){
       animate("page",view,[{opacity:.68},{opacity:1}],145);return;
     }

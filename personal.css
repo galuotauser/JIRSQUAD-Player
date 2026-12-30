@@ -127,13 +127,140 @@ body.personal-glass[data-font=onest]:not(.mini-mode) :is(
 /* At low opacity with little blur, avoid two layers of overlapping text. */
 body.clear-panels[data-font=onest]:not(.mini-mode) #app #main{grid-row:1/2;padding-bottom:24px;scroll-padding-bottom:16px}
 body.clear-panels #app #main :is(#personalTabs,#view-services .settings-nav){position:relative;top:auto!important}
-#welcomeScreen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;display:grid;grid-template-rows:auto auto 1fr auto;
-  align-items:center;justify-items:center;text-align:center;padding:11vh 20px 5vh;background:color-mix(in srgb,var(--bg) 84%,transparent);
-  color:var(--text);border:0;backdrop-filter:blur(24px);touch-action:none;user-select:none;cursor:pointer}
-#welcomeScreen time{font-size:clamp(18px,2vw,32px);text-transform:capitalize}
-#welcomeScreen strong{font:700 clamp(72px,9vw,150px)/1 var(--type);letter-spacing:-.06em}
-#welcomeScreen button{color:var(--quiet);background:none;padding:12px}
-#welcomeScreen button::after{content:"";display:block;width:125px;height:3px;margin:16px auto 0;background:currentColor;border-radius:4px}
+/* Keep the deck out of the grid throughout its discrete display transition. */
+body[data-deck=dynamic]:not(.mini-mode) #app #deckPreview[hidden]{
+  position:absolute;bottom:calc(var(--dock-size) + 22px);left:50%;translate:-50%;
+  width:min(830px,96%);max-width:var(--menu-width-limit);z-index:49;
+  align-items:center;gap:var(--space);padding:10px var(--space);pointer-events:none
+}
+body.personal-glass #app #main .view.active{animation:none}
+body[data-seek] #app[inert]{visibility:hidden}
+body[data-seek][data-font=onest] #fsView:not(.hidden){
+  background:transparent;backdrop-filter:none;animation:none
+}
+body[data-seek][data-font=onest] #fsView:not(.hidden)::before{display:none}
+body[data-seek] #fsView .fs-inner,body[data-seek] #fsView #lyricsPanel:not([hidden]){
+  background:color-mix(in srgb,var(--panel) 46%,transparent);
+  backdrop-filter:blur(20px);
+}
+body.personal-glass[data-seek] #fsView :is(.fs-inner,#lyricsPanel:not([hidden]),#trackMenu){
+  background:color-mix(in srgb,var(--panel) var(--wall-opacity),transparent)!important;
+  backdrop-filter:blur(var(--wall-glass))!important
+}
+body[data-seek] #fsView #fsQueueSlot #queueDrawer{background:none!important;backdrop-filter:none!important}
+body[data-seek] #fsView.cover-only .fs-inner{overflow:hidden}
+body[data-seek] :is(#radioTitle,#radioCount){margin:0 0 12px;overflow-wrap:anywhere}
+body[data-seek] #radioRows{margin-top:22px}
+@media (forced-colors:none){
+  body[data-seek] :is(#app,#modalRoot,#fsView,#welcomeScreen) *{scrollbar-color:auto!important;scrollbar-width:auto!important}
+  body[data-seek] ::-webkit-scrollbar{width:5px!important;height:5px!important;background:transparent}
+  body[data-seek] ::-webkit-scrollbar-button{display:none!important;width:0;height:0}
+  body[data-seek] ::-webkit-scrollbar-track,body[data-seek] ::-webkit-scrollbar-corner{background:transparent!important}
+  body[data-seek] ::-webkit-scrollbar-thumb{
+    border:0!important;border-radius:20px!important;
+    background:color-mix(in srgb,var(--picked-accent) 58%,transparent)!important
+  }
+  body[data-seek] ::-webkit-scrollbar-thumb:hover{background:var(--picked-accent)!important}
+  body[data-seek] :is(#app,#welcomeScreen,#modalRoot) input[type=range]:not(#volumeBar){
+    appearance:none;--axis:90deg;background:none!important;
+    padding:0;border:0;cursor:pointer;min-height:20px
+  }
+  body[data-seek] #app .eq-band input[type=range]{--axis:0deg;width:18px}
+  body[data-seek] input[type=range]:not(#volumeBar)::-webkit-slider-runnable-track{
+    border-radius:999px;height:5px;
+    background:linear-gradient(var(--axis),var(--picked-accent) var(--level,0%),var(--hush) var(--level,0%))
+  }
+  body[data-seek] input[type=range]:not(#volumeBar)::-webkit-slider-thumb{
+    appearance:none!important;width:5px!important;height:5px!important;background:var(--picked-accent)!important;
+    box-shadow:none!important;border-radius:100%;transition:transform .16s
+  }
+  body[data-seek] input[type=range]:not(#volumeBar):is(:focus-visible,:hover,:active)::-webkit-slider-thumb{transform:scale(1.75)}
+  body[data-seek] .eq-band input[type=range]::-webkit-slider-runnable-track{width:5px;height:100%}
+}
+#welcomeScreen{
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;
+  margin:0;padding:clamp(28px,6vh,90px) 18px 12px;display:flex;flex-direction:column;align-items:center;
+  gap:clamp(10px,2vh,28px);overflow:auto;background:linear-gradient(transparent 62%,#02081775),url("twilight-lake.png") center/cover;
+  color:#fff;border:0;user-select:none;--hush:#ffffff35;--lock-radius:24px;
+}
+#welcomeScreen::backdrop{background:transparent}
+body:has(#wallMedia video) #welcomeScreen{background:linear-gradient(#0003,#0001 44%,#0004)}
+#welcomeScreen.has-image{background:linear-gradient(#0003,#0001 44%,#0004),var(--lock-image) center/cover}
+body:has(#wallMedia video):has(#welcomeScreen.lifting) :is(#app,#windowBar,#fsView,#modalRoot){animation:lock-reveal .38s ease-out both}
+@keyframes lock-reveal{from{opacity:0}to{opacity:1}}
+body:has(#welcomeScreen:not(.lifting)) :is(#app,#windowBar,#fsView,#modalRoot){visibility:hidden}
+#welcomeScreen.lifting{overflow:hidden;will-change:transform}
+#welcomeScreen{touch-action:pan-x;container-type:size}
+#welcomeScreen .lock-stack{touch-action:auto;min-height:0;flex-shrink:1;overflow:auto;scrollbar-gutter:stable both-edges}
+#welcomeScreen :is(.lock-clock,#unlockPlayer){touch-action:none}
+#welcomeScreen button{background:none;color:inherit;padding:0;border:0;cursor:pointer}
+#welcomeScreen button:disabled{opacity:.42;cursor:default}
+#welcomeScreen button:focus-visible{outline:2px solid #fffd;outline-offset:2px}
+#welcomeScreen #unlockPlayer:focus-visible{outline:none}
+#welcomeScreen.keyboard #unlockPlayer:focus-visible{text-decoration:underline;text-underline-offset:3px}
+#welcomeScreen svg{width:20px;height:20px;flex-shrink:0}
+.lock-window{position:absolute;top:10px;right:13px;display:flex;gap:4px}
+.lock-window button,.lock-controls button{display:grid;place-items:center;width:34px;height:32px;border-radius:50%}
+.lock-window svg{width:16px!important;height:16px!important}
+.lock-clock{display:grid;text-align:center;line-height:1;letter-spacing:-.03em;color:#e0f6ff;
+  text-shadow:0 2px 24px #0004;flex:none}
+.lock-clock time{font:550 clamp(16px,2.4vh,28px)/1.2 var(--type)}
+.lock-clock time::first-letter{text-transform:uppercase}
+.lock-clock strong{font:480 clamp(68px,12.4vh,176px)/1.08 var(--type);letter-spacing:-.055em;padding-right:.055em}
+.lock-stack{width:min(418px,100%);display:grid;gap:9px;margin-top:auto;flex:none}
+.lock-stack section{min-width:0;background:#10131bc2;border:1px solid #ffffff25;border-radius:var(--lock-radius);
+  box-shadow:0 5px 20px #0002,inset 0 1px #ffffff0c;backdrop-filter:blur(32px) saturate(1.3);padding:14px 18px}
+.lock-stack h3{margin:0 0 7px;font:630 14px/1.3 var(--type);letter-spacing:-.02em}
+.lock-player{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:9px 16px}
+#lockArt{width:78px;height:78px;border-radius:16px;object-fit:cover}
+.lock-info,.lock-stack button span{min-width:0;display:block}
+.lock-info b,.lock-stack small,.lock-stack button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lock-info b{font:630 17px/1.35 var(--type)}
+.lock-stack small{font-size:12px;color:#ffffffb8;font-weight:450}
+.lock-controls{display:flex;align-items:center;gap:15px;margin-top:3px;margin-left:-7px}
+#lockPlay svg{width:26px;height:26px;stroke-width:4}
+.lock-volume{grid-column:1/-1;display:flex;gap:10px;align-items:center}
+.lock-volume svg{width:16px!important;color:#fffd}
+#lockVolume{flex:1;margin:0}
+#lockQueue{overflow-y:auto;max-height:88px;overscroll-behavior:contain}
+#lockLists{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x proximity}
+.lock-stack :is(#lockQueue,#lockLists) button{
+  display:flex;align-items:center;min-height:44px;width:100%;text-align:left;gap:10px;
+  font:550 13px/1.3 var(--type);border-radius:12px;padding:4px
+}
+#lockQueue button span{flex:1}
+#lockLists button{flex:0 0 47%;scroll-snap-align:start}
+.lock-thumb,#lockLists button>svg{width:34px;height:34px;object-fit:cover;border-radius:9px;flex:none}
+#lockLists button>svg{padding:7px;background:#fff2}
+#welcomeScreen button:not(:disabled):hover{background-color:#ffffff18}
+#welcomeScreen #unlockPlayer{
+  order:1;flex:none;width:clamp(210px,21vw,460px);max-width:100%;padding:5px 0;
+  font:500 clamp(12px,1.35vh,18px)/1.3 var(--type);color:#fffd;text-shadow:0 1px 5px #0008;
+  background:none;cursor:grab;outline-offset:1px
+}
+#welcomeScreen #unlockPlayer:active{cursor:grabbing}
+#unlockPlayer::after{content:"";display:block;width:100%;height:clamp(4px,.5vh,7px);margin:clamp(9px,1.5vh,20px) auto 0;background:white;border-radius:999px}
+@media(max-height:830px){
+  #welcomeScreen{padding-block:24px 6px;gap:10px}
+}
+@container (max-height:610px){
+  .lock-stack{gap:6px}
+  .lock-stack section{padding:9px 14px}
+  #lockQueue{max-height:44px}
+  .lock-clock strong{font-size:clamp(50px,11vh,80px)}
+}
+@container (max-height:470px){
+  .lock-stack section{padding:6px 12px}
+  .lock-stack h3{margin-bottom:2px}
+  .lock-player{grid-template-columns:58px minmax(0,1fr);gap:3px 12px}
+  #lockArt{width:58px;height:58px}
+  .lock-controls{margin-top:0}
+  .lock-clock strong{font-size:47px}
+  #welcomeScreen #unlockPlayer{padding:0}
+}
+@media(max-height:520px){
+  #welcomeScreen{padding-bottom:4px}
+}
 @media(prefers-reduced-motion:no-preference){
   body:not(.game-mode) :is(.personal-options button,#mixPreferences,.personal-artists button,#personalTabs button){transition:background .16s,color .16s,border-color .16s}
   body:not(.game-mode) #newsArt svg{animation:personalReveal .36s ease-out}

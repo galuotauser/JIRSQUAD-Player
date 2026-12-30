@@ -19,6 +19,8 @@ const Workshop=(()=>{
       a.onclick=e=>{e.preventDefault();$("#"+id).scrollIntoView({block:"start",behavior:motionLimited()?"instant":"smooth"});};
       links.append(a);
     }
+    // The redesigned welcome screen replaces the previous opt-in clock.
+    config.welcome=config.widgetsOnRestore??(config.welcome||location.hostname==="jirsquad.invalid");
     const toggle=(id,title)=>'<label>'+title+'<input type="checkbox" class="switch" data-visual="'+id+'" '+(config[id]?"checked":"")+'></label>';
     const range=(id,title,max,unit)=>'<label>'+title+'<input type="range" min="0" max="'+max+'" value="'+config[id]+'" data-visual="'+id+'"><output>'+config[id]+unit+'</output></label>';
     $("#playerExtras").insertAdjacentHTML("afterend",'<section id="visuals" class="personal-settings"><h2>Фон и визуал</h2>'+
@@ -29,10 +31,13 @@ const Workshop=(()=>{
       '<h4>Частицы</h4><div id="effectOptions" class="personal-options">'+Object.entries({none:"Нет",...effects}).map(([key,title])=>'<button data-fx="'+key+'">'+title+'</button>').join("")+'</div>'+
       '<div class="visual-pair">'+range("dim","Затемнение фона",100,"%")+range("blur","Размытие обоев",40,"px")+
       range("opacity","Непрозрачность панелей",100,"%")+range("glass","Размытие стекла",30,"px")+'</div>'+
-      toggle("welcome","Показывать приветствие при запуске")+'<button id="previewWelcome" class="text-link">Посмотреть приветствие</button></section>');
+      toggle("welcome","Экран с виджетами при запуске и восстановлении окна")+'<button id="previewWelcome" class="text-link">Посмотреть экран с виджетами</button></section>');
+    for(const slider of $$("#visuals input[type=range]"))paintRange(slider);
     for(const el of $$("[data-visual]"))el.oninput=()=>{
       const k=el.dataset.visual;
       config[k]=el.type==="range"?+el.value:el.checked;
+      if(k==="welcome")config.widgetsOnRestore=config.welcome;
+      if(el.type==="range")paintRange(el);
       if(k==="opacity"||k==="glass")config.customPanels=true;
       if(el.type==="range")el.nextElementSibling.textContent=el.value+(["dim","opacity"].includes(k)?"%":"px");
       save();paint();
@@ -57,7 +62,13 @@ const Workshop=(()=>{
       local=rows.map(link);
       if(config.playing)slideshow();else display(config.active);
     }).catch(()=>toast("Не удалось открыть сохранённые обои"));
-    if(config.welcome)welcome();
+    let hidden=false;
+    window.addEventListener("jirsquad:visibility",e=>{
+      if(e.detail===false){hidden=true;return;}
+      if(hidden && config.welcome)welcome();
+      hidden=false;
+    });
+    if(config.welcome && !window.__smoke)welcome();
   }
   function paint(){
     const body=document.body;
@@ -97,6 +108,7 @@ const Workshop=(()=>{
     node.addEventListener(wall.video?"loadeddata":"load",()=>{
       if(version!==ticket)return;
       applied=id;slot.replaceChildren(node);
+      lockWallpaper();
       if(!limited())node.animate([{opacity:0},{opacity:1}],{duration:480,easing:"ease-out"});
       motion();
     },{once:true});
@@ -260,28 +272,157 @@ const Workshop=(()=>{
       save();if(grid.isConnected)render();
     };
   }
+  function lockWallpaper(){
+    const dialog=$("#welcomeScreen");
+    if(!dialog)return;
+    const image=$("#wallMedia img");
+    dialog.classList.toggle("has-image",!!image);
+    if(image)dialog.style.setProperty("--lock-image",'url("'+image.src+'")');
+    else dialog.style.removeProperty("--lock-image");
+  }
+  function refreshWelcome(){
+    const screen=$("#welcomeScreen");
+    if(!screen)return;
+    const t=state.current;
+    if(screen.track!==t || !screen.ready){
+      screen.track=t;screen.ready=true;
+      $("#lockTitle").textContent=t?.title||"Моя волна";
+      $("#lockArtist").textContent=t?.artist||"JIRSQUAD PLAYER";
+      setCover($("#lockArt"),t);
+    }
+    if(screen.playing!==state.playing){
+      screen.playing=state.playing;
+      $("#lockPlay").innerHTML=Studio.icon(state.playing);
+      $("#lockPlay").setAttribute("aria-label",state.playing?"Пауза":"Играть");
+    }
+    $("#lockPrev").disabled=$("#lockNext").disabled=!state.queue.length;
+    const offset=state.currentIdx+1;
+    const rows=state.queue.slice(offset,offset+30);
+    const queue=rows.map((x,i)=>'<button data-cue="'+(i+offset)+'">'+coverImg(x,"lock-thumb")+'<span>'+esc(x.title)+'<small>'+esc(x.artist)+'</small></span><small>'+fmt(x.duration||0)+'</small></button>').join("")||
+      '<button data-lock-wave>Запустить мою волну</button>';
+    const lists=[{name:"Избранное",tracks:state.liked},...state.playlists];
+    const playlists=lists.map((p,i)=>'<button data-list-index="'+(i-1)+'">'+(p.tracks[0]?coverImg(p.tracks[0],"lock-thumb"):NOTE_SVG)+'<span>'+esc(p.name)+'<small>Треков · '+p.tracks.length+'</small></span></button>').join("");
+    if(screen.queue!==queue)$("#lockQueue").innerHTML=screen.queue=queue;
+    if(screen.lists!==playlists)$("#lockLists").innerHTML=screen.lists=playlists;
+  }
   function welcome(){
+    if($("#welcomeScreen") || document.body.classList.contains("mini-mode"))return;
     const dialog=document.createElement("dialog");
     dialog.id="welcomeScreen";
-    dialog.innerHTML='<time></time><strong></strong><p>Добро пожаловать в JIRSQUAD PLAYER</p><button>Проведите вверх или нажмите, чтобы войти</button>';
-    document.body.append(dialog);dialog.showModal();
+    dialog.autofocus=true;
+    dialog.setAttribute("aria-label","Экран воспроизведения");
+    dialog.innerHTML=`
+      <button id="unlockPlayer" aria-label="Открыть плеер">Смахните вверх, чтобы открыть</button>
+      <div class="lock-clock"><time></time><strong></strong></div>
+      <div class="lock-stack">
+        <section class="lock-player">
+          <img id="lockArt" alt="" data-cover>
+          <div class="lock-info"><b id="lockTitle"></b><small id="lockArtist"></small>
+            <div class="lock-controls">
+              <button id="lockPrev" aria-label="Предыдущий">${$("#prevBtn").innerHTML}</button>
+              <button id="lockPlay"></button>
+              <button id="lockNext" aria-label="Следующий">${$("#nextBtn").innerHTML}</button>
+            </div>
+          </div>
+          <label class="lock-volume">${Listening.icon("M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12")}
+            <input id="lockVolume" type="range" min="0" max="100" aria-label="Громкость">
+          </label>
+        </section>
+        <section><h3>Далее в очереди</h3><div id="lockQueue"></div></section>
+        <section><h3>Плейлисты</h3><div id="lockLists"></div></section>
+      </div>
+      <div class="lock-window">${$(".window-actions").innerHTML}</div>`;
+    document.body.append(dialog);lockWallpaper();dialog.showModal();
+    refreshWelcome();
+    const volume=$("#lockVolume");
+    const sync=()=>{volume.value=audio.muted?0:Math.round(audio.volume*100);paintRange(volume);};
+    sync();audio.addEventListener("volumechange",sync);
+    volume.oninput=()=>{vol.value=volume.value;vol.dispatchEvent(new Event("input"));sync();};
+    $("#lockPrev").onclick=()=>{if(state.queue.length)playAt((state.currentIdx+state.queue.length-1)%state.queue.length,false,null,false,-1);};
+    $("#lockNext").onclick=()=>next(true);
+    $("#lockPlay").onclick=()=>state.current?togglePlay():startWave();
     function clock(){
       const now=new Date();
       dialog.querySelector("time").textContent=now.toLocaleDateString("ru",{weekday:"long",day:"numeric",month:"long"});
       dialog.querySelector("strong").textContent=now.toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"});
     }
-    clock();const timer=setInterval(clock,1000);
-    let start,closing=false;
-    const dismiss=()=>{
+    let timer,drag,closing=false,returning,ignoreClick=false;
+    function tick(){
+      clock();
+      timer=setTimeout(tick,60000-Date.now()%60000);
+    }
+    tick();
+    const lift=p=>"translate3d(0,"+(-100*p)+"%,0)";
+    function dismiss(speed=0){
       if(closing)return;
-      closing=true;clearInterval(timer);
+      closing=true;clearTimeout(timer);audio.removeEventListener("volumechange",sync);
       if(motionLimited())return dialog.remove();
-      dialog.animate([{transform:"translateY(0)",opacity:1},{transform:"translateY(-42%)",opacity:0}],{duration:380,easing:"cubic-bezier(.2,.8,.2,1)"}).onfinish=()=>dialog.remove();
+      const start=getComputedStyle(dialog).transform;
+      returning?.cancel();
+      dialog.classList.add("lifting");
+      dialog.animate([{transform:start},{transform:lift(1)}],{
+        duration:Math.max(230,460-speed*95),easing:"cubic-bezier(.22,.78,.18,1)",fill:"forwards"
+      }).onfinish=()=>dialog.remove();
+    }
+    dialog.onkeydown=e=>{if(e.key==="Tab")dialog.classList.add("keyboard");};
+    dialog.onpointerdown=e=>{
+      if(!e.isPrimary || e.button!==0 || closing)return;
+      ignoreClick=false;dialog.classList.remove("keyboard");
+      if(returning || e.target.closest(".lock-stack,.lock-window"))return;
+      const height=dialog.getBoundingClientRect().height;
+      drag={id:e.pointerId,y:e.clientY,last:e.clientY,time:e.timeStamp,height,speed:0,moved:false};
+      dialog.setPointerCapture(e.pointerId);
     };
-    dialog.onpointerdown=e=>{start=e.clientY;};
-    dialog.onpointerup=e=>{if(start-e.clientY>35)dismiss();};
-    dialog.onclick=dismiss;dialog.oncancel=e=>{e.preventDefault();dismiss();};
-    dialog.onwheel=e=>{if(e.deltaY<0)dismiss();};
+    dialog.onpointermove=e=>{
+      if(!drag||drag.id!==e.pointerId||closing)return;
+      const distance=drag.y-e.clientY;
+      if(!drag.moved && Math.abs(distance)<5)return;
+      if(!drag.moved){
+        drag.moved=true;
+        if(!motionLimited())dialog.classList.add("lifting");
+      }
+      drag.speed=(drag.last-e.clientY)/Math.max(1,e.timeStamp-drag.time);
+      drag.last=e.clientY;drag.time=e.timeStamp;
+      if(!motionLimited())dialog.style.transform=lift(Math.max(0,distance/drag.height));
+    };
+    function release(e){
+      if(!drag||drag.id!==e.pointerId||closing)return;
+      const {y,time,speed,height,moved}=drag;
+      drag=null;
+      if(!moved)return;
+      ignoreClick=true;
+      const distance=y-e.clientY,velocity=e.timeStamp-time<100?speed:0;
+      if(e.type==="pointerup" && (distance>height*.19 || (distance>32 && velocity>.55))){
+        dismiss(Math.max(0,velocity));return;
+      }
+      const start=dialog.style.transform;
+      dialog.style.transform="";
+      const reset=()=>{returning=null;dialog.classList.remove("lifting");};
+      if(!start||motionLimited())return reset();
+      returning=dialog.animate([{transform:start},{transform:lift(0)}],{duration:330,easing:"cubic-bezier(.2,.9,.25,1.08)"});
+      returning.onfinish=reset;
+    }
+    dialog.onpointerup=dialog.onpointercancel=dialog.onlostpointercapture=release;
+    dialog.onclick=e=>{
+      if(closing || (ignoreClick && e.detail))return;
+      const b=e.target.closest("button");
+      if(b?.dataset.window)return Studio.windowAction(b.dataset.window);
+      if(b?.hasAttribute("data-lock-wave"))return startWave();
+      if(b?.dataset.cue)return playAt(+b.dataset.cue);
+      if(b?.dataset.listIndex){
+        const index=+b.dataset.listIndex;
+        const list=index<0?state.liked:state.playlists[index]?.tracks;
+        const first=list?.findIndex(libraryPlayable)??-1;
+        if(first>=0)return playFromList(list,first);
+        dismiss();if(!$("#fsView").classList.contains("hidden"))closeFs();
+        if(index<0)switchView("liked");
+        else{state.currentPlaylistId=index;renderUserLists();switchView("playlist");}
+        return;
+      }
+      if(!e.composedPath().some(node=>node.matches?.(".lock-stack,.lock-window")))dismiss();
+    };
+    dialog.oncancel=e=>{e.preventDefault();dismiss();};
+    dialog.onwheel=e=>{if(e.deltaY<0&&!e.target.closest(".lock-stack"))dismiss();};
   }
   function news(i){
     const slides=[
@@ -296,5 +437,5 @@ const Workshop=(()=>{
     $("#newsNext").onclick=$("#newsArt").onclick=()=>i===4?closeModal():news(i+1);
     for(const b of $$("[data-slide]"))b.onclick=()=>news(+b.dataset.slide);
   }
-  return {init};
+  return {init,refreshWelcome};
 })();
