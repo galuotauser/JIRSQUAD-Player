@@ -156,7 +156,7 @@ const Collection = (() => {
     $("#albumBack").onclick=()=>{switchView(back==="album"?"library":back);$("#main").scrollTop=scroll;};
     setPlayerPanel();
     renderRows($("#albumList"),tracks,"album");
-    switchView("album");
+    switchView("album",{track:t,origin:tracks});
   }
   function openArtist(name, online=true, provider="") {
     const id=Wave.norm(name);
@@ -170,7 +170,7 @@ const Collection = (() => {
     const sources=online?(spotify?(spotifyToken()?["spotify"]:[]):["deezer","apple"]).map(shelf):[];
     profile={id,name,sources,buffer:[],back:back==="artist"?profile?.back||"home":back,
       tracks:unique(pool.filter(t=>t && (t.source==="spotify")===spotify && matches(t,id)))};
-    switchView("artist");
+    switchView("artist",{name,provider,online});
     paintArtist();
     if(online)return more();
   }
@@ -230,7 +230,13 @@ const Collection = (() => {
     return entries.join("\n");
   }
   function mapped(item,platform) {
-    const {artist,title,uri}=item,external=serviceLinks(title,artist);
+    // Search URLs are derived on demand. Repeating six encoded queries per
+    // recording can exhaust localStorage for a single large playlist.
+    const {artist,title,uri}=item,external={};
+    if(item.url){
+      const link=serviceUrl(item.url);
+      if(link?.id===platform)external[platform]=link.url;
+    }
     if(platform==="yandex" && /^\/(?:album\/\d+\/)?track\/\d+$/.test(item.path))external.yandex="https://music.yandex.ru"+item.path;
     if(platform==="vk" && /^\/audio-?\d+_\d+$/.test(item.path))external.vk="https://vk.com"+item.path;
     if(platform==="spotify" && uri && /^spotify:track:[A-Za-z0-9]{22}$/.test(uri)){
@@ -246,6 +252,68 @@ const Collection = (() => {
     if(link){$("#quickImportUrl").value=link;$("#importFallback").open=false;$("#importStatus").textContent="";}
     $("#importCard").scrollIntoView({block:"center",behavior:motionLimited()?"instant":"smooth"});
     $("#quickImportUrl").focus({preventScroll:true});
+  }
+  const serviceHosts={
+    yandex:["music.yandex.ru","music.yandex.com","music.yandex.kz","music.yandex.by"],
+    vk:["vk.com","vk.ru","music.vk.com","m.vk.com","m.vk.ru"],
+    youtubeMusic:["music.youtube.com"],spotify:["open.spotify.com","spotify.link"],
+    soundcloud:["soundcloud.com","www.soundcloud.com","on.soundcloud.com","m.soundcloud.com"],
+    apple:["music.apple.com"],deezer:["www.deezer.com","deezer.com","link.deezer.com","deezer.page.link"]
+  };
+  function serviceUrl(text){
+    try{
+      const url=new URL(text.trim()),id=detect(url.href);
+      if(url.protocol==="https:" && !url.username && !url.password && !url.port &&
+         serviceHosts[id]?.includes(url.hostname) && url.pathname!=="/")return {id,url:url.href};
+    }catch{}
+    return null;
+  }
+  function services(link=""){
+    const logos=Object.entries(serviceHosts).map(([id,[host]])=>{
+      const art={yandex:"yandexmusic",youtubeMusic:"youtubemusic",apple:"applemusic"}[id]||id;
+      const logo=id==="deezer"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M3 9v5m4.5-9v12M12 7v13m4.5-15v12M21 9v5"/></svg>':`<img src="brands/${art}.svg" alt="" width="17" height="17">`;
+      return `<a data-catalog="${id}" href="https://${host}/" target="_blank" rel="noopener noreferrer">${logo}${SRC_LABEL[id]}</a>`;
+    }).join("");
+    showModal(Listening.heading("Музыкальные сервисы")+`
+      <div id="serviceHub" class="personal-form">
+        <nav aria-label="Открыть сайт сервиса">${logos}</nav>
+        <div class="service-input">
+          <label for="serviceUrl">Ссылка на трек, альбом или плейлист</label>
+          <input type="url" id="serviceUrl" autocomplete="off" spellcheck="false" maxlength="3000" placeholder="Вставьте публичную ссылку">
+          <a id="serviceOriginal" target="_blank" rel="noopener noreferrer" hidden></a>
+        </div>
+        <p id="serviceStatus" role="status"></p>
+        <div class="personal-options">
+          <button id="serviceListen" class="personal-primary"><svg ${SVG_ATTRS} aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1z"/></svg>Слушать</button>
+          <button id="serviceSave">${LIST_SVG}Импортировать</button>
+        </div>
+        <button id="serviceAdvanced" class="text-link">Вставить список треков или выбрать плейлист</button>
+      </div>`);
+    const hub=$("#serviceHub"),input=$("#serviceUrl"),status=$("#serviceStatus"),original=$("#serviceOriginal");
+    const listen=$("#serviceListen"),save=$("#serviceSave");
+    input.value=link;
+    function update(){
+      const match=serviceUrl(input.value);
+      for(const a of hub.querySelectorAll("[data-catalog]"))a.classList.toggle("selected",a.dataset.catalog===match?.id);
+      original.hidden=!match;
+      if(match){
+        original.href=match.url;
+        original.textContent="Открыть оригинал · "+SRC_LABEL[match.id];
+      }else original.removeAttribute("href");
+      listen.disabled=save.disabled=!match;
+      status.textContent=!match && input.value.trim()?"Проверьте ссылку. Нужен публичный адрес HTTPS одного из сервисов выше.":
+        "«Слушать» запустит очередь без сохранения. Если оригинал недоступен, плеер поищет запись по исполнителю и названию.";
+    }
+    input.oninput=update;update();input.focus();
+    input.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)listen.click();};
+    listen.onclick=()=>playlist(hub,true);
+    save.onclick=()=>playlist(hub);
+    $("#serviceAdvanced").onclick=()=>{
+      const match=serviceUrl(input.value);
+      closeModal();openImport(match?.id,match?.url);
+      $("#importFallback").open=true;
+      $("#quickImportLines").focus();
+    };
   }
   let importEpoch=0;
   function importBusy(busy){
@@ -387,26 +455,31 @@ const Collection = (() => {
     }catch{if(manual)toast("Обновить плейлист не удалось. Сохранённая копия осталась на месте.");}
     finally{syncing.delete(p.id);}
   }
-  async function playlist() {
-    const btn=$("#quickImportBtn"), status=$("#importStatus");
-    if(btn.disabled) return;
-    const url=$("#quickImportUrl").value.trim();
-    const raw=$("#quickImportLines").value.trim(), paste=$("#importFallback").open && !!raw;
+  async function playlist(hub=null,listen=false) {
+    const btn=$("#quickImportBtn"), status=hub?$("#serviceStatus"):$("#importStatus");
+    if(btn.disabled){toast("Дождитесь окончания импорта.");return;}
+    const url=hub?serviceUrl($("#serviceUrl").value)?.url:$("#quickImportUrl").value.trim();
+    if(hub && !url)return;
+    const raw=$("#quickImportLines").value.trim(), paste=!hub && $("#importFallback").open && !!raw;
     const p=detect(url) || $("#quickImportPlatform").value;
     if(!url && !paste){status.textContent="Вставьте ссылку или скопированный список.";return;}
     if(!paste && p==="auto"){status.textContent="Проверьте ссылку и выберите площадку.";return;}
-    const autoSync=$("#quickSync").checked,target=$("#importTarget").value;
-    const nameWanted=$("#quickImportName").value.trim();
+    const autoSync=!hub && $("#quickSync").checked,target=hub?"":$("#importTarget").value;
+    const nameWanted=hub?"":$("#quickImportName").value.trim();
     const epoch=++importEpoch;
-    const valid=()=>epoch===importEpoch;
-    importBusy(true);status.textContent="Читаем список…";
+    const valid=()=>epoch===importEpoch && (!hub || hub.isConnected);
+    const busy=value=>{
+      if(!hub)return importBusy(value);
+      for(const control of hub.querySelectorAll("button,input"))control.disabled=value;
+    };
+    busy(true);status.textContent="Читаем список…";
     let tracks=[], title="", partial=false, scId="", total=0;
     try {
       const data=!paste && url.startsWith("https://")?await desktop("riff.import",{url},120000).catch(()=>null):null;
       if(!valid())return;
       if(data?.tracks?.length){
         tracks=riffTracks(data);title=data.name;partial=data.partial;
-      }else if(!paste && (p==="spotify" || SpotifyHub.isLink(url))){
+      }else if(!hub && !paste && (p==="spotify" || SpotifyHub.isLink(url))){
         importBusy(false);return SpotifyHub.open(url);
       }else if(paste){
         const entries=pasted(raw);
@@ -437,10 +510,16 @@ const Collection = (() => {
           if(!valid())return;
           title=j.name; partial=!!j.partial;
           tracks=j.tracks.map(item=>mapped(item,j.platform));
+          if(hub && j.platform==="spotify")tracks.forEach(t=>{t.publicLink=true;});
         }
       }
       if(!valid())return;
       if(!tracks.length)throw Error("Названия и исполнители не найдены. Проверьте ссылку или вставьте список треков.");
+      if(listen){
+        closeModal();
+        if(partial)toast("В очереди только доступная часть плейлиста.");
+        return playFromList(tracks,0,null,true);
+      }
       if(target){
         if(target==="liked"){
           const liked=mergeTracks(state.liked,tracks);
@@ -466,6 +545,7 @@ const Collection = (() => {
             partial,syncEnabled:autoSync || old.syncEnabled,lastSyncedAt:Date.now()};
           localStorage.setItem("nw_playlists",MusicIndex.serialize(next));
           state.playlists=next;state.currentPlaylistId=existing;
+          if(hub)closeModal();
           renderUserLists();rebuildWave();switchView("playlist");status.textContent="Плейлист обновлён";return;
         }
       }
@@ -489,14 +569,22 @@ const Collection = (() => {
       Wave.listChanges(waveSession,imported);persistWaveSession();
       state.playlists=next;state.currentPlaylistId=0;
       renderUserLists();rebuildWave();
-      $("#quickImportUrl").value=$("#quickImportLines").value=$("#quickImportName").value="";
-      $("#quickImportPlatform").value="auto";
-      $("#importFallback").open=false;
+      if(hub)closeModal();
+      else{
+        $("#quickImportUrl").value=$("#quickImportLines").value=$("#quickImportName").value="";
+        $("#quickImportPlatform").value="auto";
+        $("#importFallback").open=false;
+      }
       status.textContent=partial?"Импортирована только открытая часть плейлиста.":"Готово";
       switchView("playlist");
       toast((partial?"Доступная часть: ":"Импортировано треков: ")+tracks.length);
-    }catch(error){if(valid()){status.textContent=error.message;$("#importFallback").open=true;}}
-    finally{if(valid())importBusy(false);}
+    }catch(error){
+      if(!valid())return;
+      if(hub && !tracks.length)status.textContent="Не удалось получить список треков. Откройте ссылку на сайте или вставьте скопированный список ниже.";
+      else status.textContent=error.message;
+      if(!hub)$("#importFallback").open=true;
+    }
+    finally{if(valid())busy(false);}
   }
   function init() {
     favorites();
@@ -530,7 +618,13 @@ const Collection = (() => {
       $("#importStatus").textContent="";
     };
     $("#quickImportUrl").onkeydown=e=>{if(e.key==="Enter")playlist();};
-    $("#quickImportBtn").onclick=playlist;
+    $("#quickImportBtn").onclick=()=>playlist();
+    if(!window.MobileAudio){
+      $("#libraryPlay").insertAdjacentHTML("beforebegin",'<button class="btn-ghost" id="musicServices">Музыкальные сервисы</button>');
+      $("#musicServices").onclick=()=>services();
+      $("#quickImportBtn").insertAdjacentHTML("beforebegin",'<button type="button" class="btn-ghost" id="quickListen">Слушать по ссылке</button>');
+      $("#quickListen").onclick=()=>services($("#quickImportUrl").value.trim());
+    }
     $("#syncPlaylist").onclick=()=>syncPlaylist(state.playlists[state.currentPlaylistId],true);
     $("#syncToggle").onchange=event=>{
       const p=state.playlists[state.currentPlaylistId];if(!p?.syncUrl)return;

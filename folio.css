@@ -930,3 +930,24 @@ body[data-font=onest] #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-inne
   #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-eyebrow{margin-bottom:2px}
   #fsView:not(.with-lyrics,.cover-only,.with-queue) .fs-controls{margin-top:5px}
 }
+
+/* Network diagnostics */
+#networkSettings{margin-block:12px;scroll-margin-top:12px}
+#networkSettings .net-head,#networkTitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#networkSettings .net-head{justify-content:space-between}
+#networkTitle{margin:0;font-size:18px}
+#networkTitle svg{color:var(--accent)}
+#networkRows{list-style:none;padding:0;margin:14px 0;font-size:14px}
+#networkRows li{display:grid;grid-template-columns:minmax(124px,1.3fr) 1fr minmax(120px,1fr) 86px;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--edge-low)}
+#networkRows li:first-child{border-top:1px solid var(--edge-low)}
+#networkRows strong{font-weight:600}
+#networkRows span,#networkStatus{color:var(--quiet);font-size:13px;font-variant-numeric:tabular-nums}
+#networkRows span:last-child{text-align:right}
+#networkRows li[data-ok=true] span:nth-child(3){color:var(--accent);font-weight:600}
+#networkRows li[data-ok=false] span:nth-child(3){color:var(--text);font-weight:650}
+#networkSettings summary{cursor:pointer;font-size:14px;font-weight:600;margin-top:12px}
+#networkReport{width:100%;height:160px;background:var(--surface);color:var(--text);border:1px solid var(--border);padding:10px;margin-top:10px;border-radius:8px;resize:vertical}
+@media(max-width:850px){
+  #networkRows li{grid-template-columns:1fr 1fr;gap:2px 8px}
+  #networkRows li span:first-of-type{text-align:right}
+}

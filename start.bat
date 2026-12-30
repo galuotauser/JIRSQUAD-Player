@@ -4,7 +4,13 @@ set "check="
 if "%~1"=="--startup-check" set "check=--startup-check"
 cd /d "%~dp0"
 rem The native host restores the running instance when the launcher is reopened.
-if exist "dist\JIRSQUADPlayer-4.2.2-Portable.exe" (
+if exist "dist\JIRSQUADPlayer-Personal-3.exe" (
+  start "" "%~dp0dist\JIRSQUADPlayer-Personal-3.exe" --app %check%
+) else if exist "dist\JIRSQUADPlayer-Personal-2.exe" (
+  start "" "%~dp0dist\JIRSQUADPlayer-Personal-2.exe" --app %check%
+) else if exist "dist\JIRSQUADPlayer-Personal.exe" (
+  start "" "%~dp0dist\JIRSQUADPlayer-Personal.exe" --app %check%
+) else if exist "dist\JIRSQUADPlayer-4.2.2-Portable.exe" (
   start "" "%~dp0dist\JIRSQUADPlayer-4.2.2-Portable.exe" --app %check%
 ) else if exist "dist\JIRSQUADPlayer-4.2.2-motion.exe" (
   start "" "%~dp0dist\JIRSQUADPlayer-4.2.2-motion.exe" --app %check%

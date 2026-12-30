@@ -140,11 +140,8 @@ function trackBadge(t){
   return srcBadge(current?.local ? "local" : platformOf(current));
 }
 function syncSource(){
-  // Show the actual playing provider without creating an external action.
   const t=state.current, pending=!!t && resolving;
-  const resolved=t && playingSource && SRC_LABEL[playingSource.provider || playingSource.source];
-  $("#npPreview").textContent=pending?"Ищем полную запись…":resolved?"Источник звука: "+resolved:"";
-  show("#npPreview",pending || !!resolved);
+  $("#npPreview").textContent=pending?"Ищем полную запись…":"";
   const badge=pending?'<span class="source-badge">Ищем запись…</span>':t?trackBadge(t):null;
   $("#fsSource").outerHTML=badge
     ?badge.replace('class="source-badge','id="fsSource" class="source-badge')
@@ -406,12 +403,13 @@ function renderRows(el, tracks, listName){
 }
 
 /* ---------- Навигация ---------- */
-function switchView(name){
+function switchView(name,detail){
   const leaving=$(".view.active");
   if(name!=="search")clearTimeout(searchTimer);
   $("#shelf").hidePopover();
   SpotifyHub.view(name);
   Studio.label(name);
+  if(!window.MobileAudio)Listening.visit(name,detail);
   if(name==="playlist")$("#shelfButton").setAttribute("aria-current","page");
   else $("#shelfButton").removeAttribute("aria-current");
   for(const button of $$(".nav-item")){
@@ -756,14 +754,14 @@ function renderUnified(){
   const sort=$("#libraryOrder").value;
   const pageKey=libraryMode+":"+sort+":"+oldSource+"\u0000"+query;
   if(pageKey!==libraryPageKey){libraryPageKey=pageKey;libraryLimit=80;}
-  const selected=MusicIndex.select(tracks,oldSource,query,sort);
+  const selected=MusicIndex.select(libraryMode==="offline"?tracks.filter(Listening.saved):tracks,oldSource,query,sort);
   $("#libraryEmpty").hidden=!!tracks.length;
   state.lists.unified=selected;
   $("#libraryCount").textContent=selected.length+" из "+tracks.length;
   $("#libraryPlay").disabled=!selected.some(libraryPlayable);
   $("#libraryMore").hidden=selected.length<=libraryLimit;
   const el=$("#libraryTracks");
-  const grouped=libraryMode!=="tracks" && selected.length>0;
+  const grouped=!["tracks","offline"].includes(libraryMode) && selected.length>0;
   $("#libraryModes").hidden=!tracks.length;
   $("#libraryGroups").hidden=!grouped;
   el.hidden=grouped;
@@ -776,7 +774,7 @@ function renderUnified(){
   }
   $("#libraryGroups").replaceChildren();
   el.innerHTML=selected.length?selected.slice(0,libraryLimit).map((t,i)=>trackRow(t,"unified",i)).join(""):
-    emptyCollection("library",!!tracks.length);
+    libraryMode==="offline"?'<div class="empty">Нет сохранённых треков по этому запросу. Откройте меню локального трека и выберите «Скачать для офлайн».</div>':emptyCollection("library",!!tracks.length);
 }
 function libraryPlayable(t){
   return fullSource(t) || autoMatch(t) || !!(t.uri && spotifyToken());
@@ -825,6 +823,7 @@ function pushHistory(t){
   renderWaveSoon();
   const currentKey=key(t);
   state.history = [t, ...state.history.filter(x=>key(x)!==currentKey)].slice(0,60);
+  if(!window.MobileAudio)Listening.historyChanged();
   LS.set("nw_history",state.history); renderRecent(); state.lists.history = state.history;
   if($("#view-search").classList.contains("active"))Signal.suggestions();
   renderRows($("#historyList"),state.history,"history");
@@ -838,6 +837,7 @@ function refreshTrackViews(){
   renderQueue(); updateNowPlaying();
   Collection.paintArtist();
   if($("#view-album.active"))renderRows($("#albumList"),state.lists.album,"album");
+  if($("#view-profile.active"))Listening.profile();
 }
 function openAddToPlaylist(t){
   state.pendingAddTrack = t;
@@ -1359,6 +1359,7 @@ async function playAt(idx,recovering=false,resume=null,requestMatch=false,direct
   const t=state.queue[idx];if(!t)return;
   if(!recovering)failedIndices.clear();
   LocalPlayback.save(true);
+  if(!window.MobileAudio)Listening.starting();
   const sequence=++playSequence;
   const old=state.sdkActive && state.spotifyPlayer;
   clearInterval(remote.refreshTimer);
@@ -1371,7 +1372,7 @@ async function playAt(idx,recovering=false,resume=null,requestMatch=false,direct
   if(old){try{await Promise.race([old.pause(),new Promise(r=>setTimeout(r,3000))]);}catch{}}
   if(sequence!==playSequence)return;
   if(!options && t.uri && spotifyToken() && (!t.publicLink || !uiSettings.autoFull)){
-    const ok=await playViaSpotifySdk(t.uri,sequence).catch(()=>false);
+    const ok=await playViaSpotifySdk(t.uri,sequence,resume?.offset).catch(()=>false);
     if(sequence!==playSequence)return;
     if(ok){activeSequence=sequence;setPlayingUI(true);if("mediaSession" in navigator)updateMediaSession();return;}
   }
@@ -1514,6 +1515,7 @@ function updateNowPlaying(direction=1){
   renderPlaylistWave();
   const t = state.current;
   if(window.MobileAudio)document.body.classList.toggle("has-track",!!t);
+  else Listening.track(t);
   Score.track(t,direction);
   Signal.queue();
   setCover($("#npCover"),t);
@@ -1536,16 +1538,26 @@ function updateNowPlayingLike(){
 }
 $("#npLikeBtn").addEventListener("click", ()=>{ if(state.current) toggleLike(state.current); });
 function trackMenu(row,x,y){
-  const {list,idx}=row.dataset, t=state.lists[list]?.[+idx];
+  const {list,idx}=row.matches(".now-playing") ? {list:"queue",idx:state.currentIdx} : row.dataset;
+  const t=state.lists[list]?.[+idx];
   if(!t)return;
   const menu=$("#trackMenu");
   const item=(action,icon,label)=>`<button role="menuitem" data-action="${action}" data-list="${list}" data-idx="${idx}">${icon}${label}</button>`;
+  const active=state.current && key(t)===key(state.current) && (playingSource || state.current);
+  const label=active && !resolving && SRC_LABEL[active.provider || active.source];
   menu.innerHTML=item("like",HEART_SVG,isLiked(t)?"Убрать из любимых":"В любимые")+
     item("add",PLUS_SVG,"В плейлист")+
-    (canResolve(t)?item("recording-source",LIST_SVG,"Источник аудио"):"")+
+    (window.MobileAudio?"":Listening.menu(t,item))+
+    (canResolve(t)?item("recording-source",LIST_SVG,label?"Источник аудио · "+esc(label):"Источник аудио"):"")+
     (t.source!=="soundcloud" && t.album && t.album!=="Мои файлы" && list!=="album"?item("album",LIST_SVG,"К альбому"):"")+
     (list!=="queue"?item("queue-add",LIST_SVG,"В очередь"):+idx!==state.currentIdx?
       item("remove-queue",`<svg ${SVG_ATTRS}><path d="M5 12h14"/></svg>`,"Убрать из очереди"):"");
+  if(label && !canResolve(t)){
+    const info=document.createElement("div");
+    info.className="menu-source";
+    info.textContent=label;
+    menu.append(info);
+  }
   menu.showPopover();
   const scale=uiZoom();
   menu.style.left=Math.max(8/scale,Math.min(x/scale,(innerWidth-12)/scale-menu.offsetWidth))+"px";
@@ -1554,14 +1566,15 @@ function trackMenu(row,x,y){
 }
 document.addEventListener("contextmenu",e=>{
   const row=e.target.closest(".track-row,.track-card");
-  if(row){e.preventDefault();trackMenu(row,e.clientX,e.clientY);}
+  const target=row || (state.current && e.target.closest("#playerBar .now-playing"));
+  if(target){e.preventDefault();trackMenu(target,e.clientX,e.clientY);}
 });
 $("#trackMenu").addEventListener("click",()=>$("#trackMenu").hidePopover());
 $("#trackMenu").addEventListener("keydown",e=>{
   e.stopPropagation();
   if(!["ArrowUp","ArrowDown"].includes(e.key))return;
   e.preventDefault();
-  const items=[...e.currentTarget.children],step=e.key==="ArrowUp"?-1:1;
+  const items=[...e.currentTarget.querySelectorAll("button")],step=e.key==="ArrowUp"?-1:1;
   items[(items.indexOf(document.activeElement)+step+items.length)%items.length].focus();
 });
 function renderQueue(center=state.currentIdx){
@@ -1702,6 +1715,11 @@ function next(manual=true){
   if(n>=state.queue.length && state.waveActive && state.repeat!==1) {
     rotateWave();rebuildWave();
     if(state.lists.wave.length) { startWave(queuePlaylist); return; }
+    if(!window.MobileAudio && Listening.filter(Wave.signals(state,waveSession))){
+      if(state.sdkActive)state.spotifyPlayer?.pause().catch(()=>{});
+      else audio.pause();
+      setPlayingUI(false);toast("Нет новых треков с этими настройками волны");return;
+    }
   }
   if(n >= state.queue.length){ if(state.repeat===1 || manual) n = 0; else { setPlayingUI(false); return; } }
   // The Wave is already mixed. Follow the order shown below its source playlist.
@@ -1731,7 +1749,7 @@ async function togglePlay(){
     else playFromList(state.lists.wave,0);
     return;
   }
-  if(!audio.getAttribute("src") || audio.error) { playAt(state.currentIdx);return; }
+  if(!audio.getAttribute("src") || audio.error) { playAt(state.currentIdx,false,window.MobileAudio?null:Listening.resume());return; }
   const sequence=playSequence;
   if(audio.ended && joinedAudio)return playAt(state.currentIdx);
   if(audio.ended)activeSequence=sequence;
@@ -1818,6 +1836,7 @@ function getProgress(){
 // A drag previews the clock in both modes but commits only on pointer-up.
 let seekDrag=null, seekLoading=null, sdkSeek=null, sdkSeekRevision=0;
 function displayProgress(){
+  if(!window.MobileAudio && Listening.resume())return {cur:Listening.resume().offset,dur:state.current.duration||0,seekable:false};
   const p=getProgress();
   const seekable=state.sdkActive ? !!state.spotifyPlayer && p.dur>0 :
     !!joinedAudio || Number.isFinite(audio.duration) && audio.duration>0;
@@ -2203,7 +2222,7 @@ async function relatedGroup(seed){
   return group;
 }
 function requestDiscovery(signals){
-  const seeds=uiSettings.waveOnline?Wave.seeds(signals,state.waveSalt,waveSkips):[];
+  const seeds=uiSettings.waveOnline?Listening.seeds(signals):[];
   const signature=JSON.stringify([state.waveSalt,...seeds.map(Wave.identity)]);
   if(waveRequest===signature)return;
   waveRequest=signature;
@@ -2247,7 +2266,9 @@ function rebuildWave(previous=null,fromNetwork=false){
   if(personal && !fromNetwork && !window.MobileAudio)requestDiscovery(signals);
   waveInputs=waveSources();
   const skips=personal?waveSkips:emptySkips;
-  const fresh=personal?Wave.discover(waveGroups,signals,state.localTracks,state.current,skips,previousWave,state.waveSalt):[];
+  const filter=window.MobileAudio?null:Listening.filter(signals);
+  const groups=filter?waveGroups.map(g=>({...g,tracks:g.tracks.filter(filter.accept)})):waveGroups;
+  const fresh=personal?Wave.discover(groups,signals,state.localTracks,state.current,skips,previousWave,state.waveSalt,filter?.mood?60:18):[];
   const pools=[state.localTracks,state.lists.chart,
     !personal || previousSearch===state.lists.search?[]:state.lists.search,
     !personal || previousArtist===state.lists.artist?[]:state.lists.artist||[],
@@ -2256,9 +2277,11 @@ function rebuildWave(previous=null,fromNetwork=false){
     [...signals.history,...signals.liked].some(t=>usable(t) && t.source!=="demo");
   if(!real && !window.MobileAudio) pools.push(DEMO);
   const newIds=new Set(fresh.map(Wave.identity));
-  const fallback=fresh.length>=18?[]:Wave.choose({...signals,pools,salt:state.waveSalt,current:state.current,size:18-fresh.length,
-    playable:t=>usable(t) && !newIds.has(Wave.identity(t)) && !skips.has(Wave.identity(t)) && (!real || t.source!=="demo")});
+  const limit=filter?.mood?60:18;
+  const fallback=fresh.length>=limit?[]:Wave.choose({...signals,pools,salt:state.waveSalt,current:state.current,size:limit-fresh.length,
+    bonus:filter?.bonus,playable:t=>usable(t) && (!filter || filter.accept(t)) && !newIds.has(Wave.identity(t)) && !skips.has(Wave.identity(t)) && (!real || t.source!=="demo")});
   const items=[...fresh,...fallback];
+  if(filter?.mood)items.sort((a,b)=>filter.bonus(b)-filter.bonus(a)).splice(18);
   if(previous && items.length>1 && Wave.identity(items[0])===Wave.identity(previous))items.push(items.shift());
   state.lists.wave=items;
   if(window.MobileAudio)updateRecentVisibility();
@@ -2284,6 +2307,7 @@ function rebuildWave(previous=null,fromNetwork=false){
   if(demoMix && personal && !waveSession)$("#waveSummary").textContent="Отмечайте любимые треки, чтобы настроить подборку под себя.";
   if(!items.length)row.innerHTML='<div class="empty" role="status">Пока нет доступных треков. <button class="text-link" data-action="browse" data-target="local">Добавить файлы</button></div>';
   $("#wavePlayBtn").disabled=!items.length && !discoveryPending;
+  if(!window.MobileAudio)Listening.home(signals,items,filter);
   updateWaveButton();
   refreshPlayingMarks();
   return fresh.length;
@@ -2449,6 +2473,7 @@ document.addEventListener("click", e=>{
   const a = el.dataset.action, list = state.lists[el.dataset.list] || [];
   const idx = +el.dataset.idx;
   const track = list[idx];
+  if(!window.MobileAudio && track && a.startsWith("listen-")){Listening.action(a,track);return;}
   if(a==="browse"){ $(`[data-view="${el.dataset.target}"]`).click();return; }
   if(a==="revise-search"){
     const input=$("#searchInput");input.focus();input.select();return;
@@ -2703,6 +2728,7 @@ function initUi(){
         toast("Историю не удалось очистить");return;
       }
       LS.set("nw_resume",null);
+      if(!window.MobileAudio)Listening.clearResume();
       state.history=[];state.listens={};clearDiscovery();renderUserLists();rebuildWave();closeModal();
       $("#historyList [data-action=browse]").focus({preventScroll:true});toast("История очищена");
     };
@@ -2882,6 +2908,7 @@ function initEq(){
   renderServices(); renderUserLists(); renderDemo(); updateNowPlaying(); renderQueue(); initFs();
   renderRows($("#searchResults"),[],"search");
   initEq(); initFxUi(); initUi();
+  if(!window.MobileAudio){Listening.init();Workshop.init();}
   Signal.init();initIntegrations(); rebuildWave(); loadChart();
   const launch=$("#launch");
   if(launch && motionLimited())launch.remove();

@@ -34,6 +34,7 @@ ASSETS.extend(["focus.js", "focus.css", "folio.css", "score.css", "score.js", "w
                                                     "youtubemusic", "yandexmusic", "vk"))])
 # 4.2 ships only the active fonts. Legacy family files remain in the checkout.
 ASSETS.extend(["fonts/Unbounded.ttf", "fonts/Unbounded-OFL.txt"])
+ASSETS.extend(["personal.css", "listening.js", "workshop.js"])
 
 
 def download(url, digest):

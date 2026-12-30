@@ -359,7 +359,9 @@ body[data-font=press] .brand-cap{font-size:10px}
 #app #waveArtwork:focus-visible{outline-offset:-5px}
 #app #waveArtwork img{object-fit:cover;object-position:50% 46%;height:100%;width:100%;display:block}
 .hero.mix-active .hero-btns{pointer-events:auto;width:fit-content}
-#npPreview{color:var(--accent);font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playerBar .np-info{align-self:center}
+/* Announce loading without adding a third line to the player. */
+#npPreview{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 a.preview-link{cursor:pointer;text-underline-offset:2px}
 a.preview-link:hover{text-decoration:underline;color:var(--accent)}
 #artistMore{min-width:170px}
@@ -375,7 +377,6 @@ a.preview-link:hover{text-decoration:underline;color:var(--accent)}
 .effect-block input[type=range]::-webkit-slider-thumb{background:var(--accent)}
 #eqPanel :disabled{opacity:.48;cursor:default}
 @media(max-width:850px){
-  #npPreview{font-size:10px}
   .track-row a.preview-link{display:block;font-size:10px;padding:3px 4px;max-width:83px}
   .track-row .tr-btns{gap:0}
   .track-row .tr-btns .icon-btn{width:29px}
@@ -510,6 +511,7 @@ a.src-audius{background:var(--soft);color:var(--accent)}
 #trackMenu{position:fixed;inset:auto;margin:0;min-width:218px}
 #trackMenu button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:9px 11px;
   border-radius:5px;color:var(--text);font-size:13px;font-weight:600;transition:background-color .14s,color .14s}
+#trackMenu .menu-source{padding:9px 11px;color:var(--muted);font-size:13px}
 #trackMenu button svg{width:17px;height:17px}
 #trackMenu button:is(:hover,:focus-visible){background:var(--soft);color:var(--accent);outline:none}
 @supports (appearance:base-select){

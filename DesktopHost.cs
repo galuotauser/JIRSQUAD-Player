@@ -359,6 +359,8 @@ internal sealed class PlayerHost : Form {
     readonly Dictionary<string,string> files = new Dictionary<string,string> {
         {"focus.js","text/javascript; charset=utf-8"}, {"focus.css","text/css; charset=utf-8"}, {"folio.css","text/css; charset=utf-8"},
         {"score.css","text/css; charset=utf-8"}, {"score.js","text/javascript; charset=utf-8"},
+        {"personal.css","text/css; charset=utf-8"}, {"listening.js","text/javascript; charset=utf-8"},
+        {"workshop.js","text/javascript; charset=utf-8"},
         {"waves/indigo.png","image/png"}, {"brands/deezer.png","image/png"},
         {"index.html","text/html; charset=utf-8"}, {"app-icon.png","image/png"}, {"style.css","text/css; charset=utf-8"},
         {"spotify_hub.js","text/javascript; charset=utf-8"}, {"record_finder.js","text/javascript; charset=utf-8"},
@@ -874,10 +876,15 @@ internal sealed class PlayerHost : Form {
                 e.Handled=true;
                 Uri uri;
                 if (!Testing && e.IsUserInitiated && Uri.TryCreate(e.Uri,UriKind.Absolute,out uri) &&
-                    uri.Scheme=="https" && (uri.Host=="developer.spotify.com" || uri.Host=="open.spotify.com" ||
+                    uri.Scheme=="https" && uri.IsDefaultPort && uri.UserInfo.Length==0 &&
+                    (uri.Host=="developer.spotify.com" || uri.Host=="open.spotify.com" || uri.Host=="spotify.link" ||
                     uri.Host=="audius.co" || uri.Host=="music.youtube.com" || uri.Host=="soundcloud.com" ||
                     uri.Host=="discord.com" || uri.Host=="accounts.spotify.com" ||
-                    uri.Host=="music.yandex.ru" || uri.Host=="vk.com" ||
+                    uri.Host=="music.yandex.ru" || uri.Host=="music.yandex.com" || uri.Host=="music.yandex.kz" ||
+                    uri.Host=="music.yandex.by" || uri.Host=="vk.com" || uri.Host=="vk.ru" || uri.Host=="music.vk.com" ||
+                    uri.Host=="m.vk.com" || uri.Host=="m.vk.ru" || uri.Host=="www.soundcloud.com" ||
+                    uri.Host=="on.soundcloud.com" || uri.Host=="m.soundcloud.com" || uri.Host=="deezer.com" ||
+                    uri.Host=="link.deezer.com" || uri.Host=="deezer.page.link" ||
                     uri.Host=="music.apple.com" || uri.Host=="www.deezer.com")) {
                     try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute=true }); } catch { }
                 }

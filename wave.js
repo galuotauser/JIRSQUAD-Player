@@ -94,7 +94,7 @@
     return chosen.map(({t,waveReason})=>({...t,waveReason}));
   }
 
-  function choose({history = [], liked = [], playlists = [], likedArtists = [], listens = {}, pools = [], salt = 0, size = 20, current, playable = () => true}) {
+  function choose({history = [], liked = [], playlists = [], likedArtists = [], listens = {}, pools = [], salt = 0, size = 20, current, playable = () => true, bonus}) {
     const artists = new Map(), genres = new Map(), records = new Map(), words = new Map();
     const saved = new Map(), follows = new Set(likedArtists.map(norm).filter(usefulArtist));
     const seen = new Map(), favourites = new Set(liked.map(identity));
@@ -156,7 +156,7 @@
       const likedTrack = favourites.has(id);
       const reason = likedTrack ? "Из любимых" : scores[0][0] > 0 ? scores[0][1] :
         pos !== undefined ? "Слушали раньше" : "Новое для вас";
-      const score = scores.reduce((s, [w]) => s + w, 0) + (likedTrack ? 1.5 : 0) +
+      const score = scores.reduce((s, [w]) => s + w, 0) + (bonus?bonus(t):0) + (likedTrack ? 1.5 : 0) +
         (pos === undefined ? 3 : -12 / (1 + pos / 3)) + digest(salt + ":" + id) * 4.5;
       scored.push({t, artist, score, reason, fresh:pos === undefined && !likedTrack, recent:pos < 3});
     }

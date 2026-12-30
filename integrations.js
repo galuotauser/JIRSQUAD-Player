@@ -312,7 +312,7 @@ function connectControls(id) {
     }
   };
 }
-async function playViaSpotifySdk(uri, sequence) {
+async function playViaSpotifySdk(uri, sequence, offset=0) {
   if (!remote.connected || !/^spotify:track:[A-Za-z0-9]+$/.test(uri)) return false;
   remote.playbackHelp="";
   const selected=remote.device;
@@ -320,11 +320,12 @@ async function playViaSpotifySdk(uri, sequence) {
   const id=selected || state.spotifyDeviceId;
   if (!id || !player || sequence!==playSequence) return false;
   try {
-    await spotifyApi("me/player/play?device_id="+encodeURIComponent(id),{method:"PUT",body:JSON.stringify({uris:[uri]})});
+    const position=Math.max(0,Math.floor(offset*1000));
+    await spotifyApi("me/player/play?device_id="+encodeURIComponent(id),{method:"PUT",body:JSON.stringify({uris:[uri],position_ms:position})});
     if (sequence!==playSequence) { if (state.current?.source!=="spotify") player.pause().catch(()=>{}); return false; }
     state.spotifyPlayer=player; state.sdkActive=true;
     sdkSeek=null;
-    sdkProg={pos:0,dur:state.current.duration*1000,ts:Date.now(),paused:false};
+    sdkProg={pos:position,dur:state.current.duration*1000,ts:Date.now(),paused:false};
     if (selected) remote.refreshTimer=setInterval(()=>player.poll(),6500);
     return true;
   }catch(e){remote.playbackHelp=e.message;updateSpotifyUI();return false;}
@@ -421,6 +422,7 @@ async function publishPresence(force){
   }
 }
 function initIntegrations(){
+  initNetworkSettings();
   $("#settingsShortcut").onclick=()=>switchView("services");
   $("#spotifyConnectBtn").onclick=startSpotifyLogin;
   $("#spotifyRetryBtn").onclick=startSpotifyLogin;
@@ -466,4 +468,67 @@ function initIntegrations(){
     $("#spotifyStatus").textContent="Подключение недоступно. Перезапустите плеер.";
     discordStatus("Не удалось загрузить параметры подключения.");
   });
+}
+function initNetworkSettings(){
+  const section=$("#networkSettings");
+  if(window.MobileAudio){
+    section.hidden=true;
+    $('.settings-nav a[href="#networkSettings"]').hidden=true;
+    return;
+  }
+  const run=$("#networkRun"),copy=$("#networkCopy"),status=$("#networkStatus"),report=$("#networkReport");
+  const services=[
+    ["YouTube Music","Сайт"],["SoundCloud","Сайт"],["LRCLIB","Сайт"],
+    ["Audius","Поиск"],["Deezer","Поиск"],["Apple","Поиск"]
+  ];
+  const rows=services.map(([name,scope])=>{
+    const row=document.createElement("li"),label=document.createElement("strong"),kind=document.createElement("span");
+    const result=document.createElement("span"),time=document.createElement("span");
+    label.textContent=name==="Apple"?"Apple Music":name;
+    kind.textContent=scope;
+    result.textContent="Не проверено";
+    row.append(label,kind,result,time);
+    $("#networkRows").append(row);
+    return {name,row,label,kind,result,time};
+  });
+  run.onclick=async()=>{
+    if(run.disabled)return;
+    run.disabled=copy.disabled=true;
+    run.textContent="Проверяем…";
+    status.textContent="Ждём ответа от сервисов…";
+    report.hidden=true;report.value="";
+    for(const {row,result,time} of rows){
+      delete row.dataset.ok;result.textContent="Проверяем…";time.textContent="";
+    }
+    try{
+      const data=await desktop("network.check",{},20000);
+      let count=0;
+      for(const {name,row,result,time} of rows){
+        const item=data.find(x=>x.name===name);
+        row.dataset.ok=String(!!item?.ok);
+        if(item?.ok)count++;
+        result.textContent=item?.ok?"Доступен":item?.result||"Нет ответа";
+        time.textContent=item?item.ms+" мс":"";
+      }
+      status.textContent="Успешно "+count+" из "+rows.length+" · "+new Date().toLocaleTimeString("ru-RU");
+    }catch{
+      for(const {result} of rows)result.textContent="Нет данных";
+      status.textContent="Проверка не завершена. Повторите попытку.";
+    }finally{
+      run.disabled=false;run.textContent="Проверить снова";
+    }
+    report.value=["JIRSQUAD Player "+$("#releaseLabel").textContent+" · Windows",status.textContent,
+      "Поиск по запросу Bach. Воспроизведение не проверялось.",
+      ...rows.map(({label,kind,result,time})=>[label,kind,result,time].map(el=>el.textContent).filter(Boolean).join(" · "))].join("\n");
+    copy.disabled=false;
+  };
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(report.value);
+      toast("Отчёт скопирован");
+    }catch{
+      report.hidden=false;report.focus();report.select();
+      toast("Нажмите Ctrl+C, чтобы скопировать отчёт");
+    }
+  };
 }

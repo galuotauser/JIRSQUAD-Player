@@ -1,0 +1,254 @@
+/* Desktop additions use Folio's palette, scale, and motion preferences. */
+#mixPreferences {
+  width:44px;height:44px;border:1px solid #fff3;border-radius:50%;
+  color:#fff;background:#302f2fa6;display:grid;place-items:center;
+}
+#mixPreferences:hover{background:#fff;color:#161517}
+#nowMenu[hidden],.mini-mode #nowMenu{display:none}
+#nowMenu{flex:none;width:28px;height:32px}
+#nowMenu svg{width:21px;height:21px;stroke-width:3.2}
+#mixPreferences svg,#personalProfile svg,.personal-heading svg,.personal-form svg,#personalTabs svg{width:18px;height:18px;flex-shrink:0}
+#app #main #homeJump:has(#personalProfile){display:flex}
+#personalProfile svg{color:var(--accent)}
+#personalHome:has(>section:not([hidden])){margin-bottom:var(--section-gap)}
+.personal-artists{display:flex;gap:12px;overflow-x:auto;padding:3px 0 10px;scrollbar-width:thin}
+.personal-artists button{flex:0 0 clamp(98px,8.5vw,142px);min-width:0;display:grid;justify-items:center;gap:8px;
+  color:var(--text);background:none;padding:6px;border-radius:10px;font-size:var(--label)}
+.personal-artists :is(img,span){display:grid;place-items:center;width:clamp(72px,6.6vw,112px);aspect-ratio:1;border-radius:50%;object-fit:cover;
+  color:var(--accent);background:var(--soft);font-size:28px;font-weight:650}
+.personal-artists button:hover,#app #main #personalTracks .personal-row:hover{background:var(--hush)}
+.personal-artists b,.personal-row :is(b,small){min-width:0;display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#personalTracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:4px 14px}
+@media(min-width:1200px){#personalTracks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#app #main #personalTracks .personal-row{display:grid;grid-template-columns:40px minmax(0,1fr) 18px;align-items:center;
+  gap:12px;padding:8px;min-width:0;border-radius:8px;font-size:var(--label);background:transparent}
+.personal-row .personal-cover{width:40px;height:40px;object-fit:cover;border-radius:5px}
+.personal-row small,.personal-artists small{color:var(--quiet);font-size:var(--caption);margin-top:3px}
+.personal-row>svg{width:16px;opacity:0}
+.personal-row:is(:hover,:focus-visible,.playing)>svg{opacity:1;color:var(--accent)}
+#view-profile h3{margin:28px 0 14px;font-size:var(--subhead)}
+#profileRows .profile-line{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;text-align:right}
+#profileRows .track-row{text-align:left}
+#profileRows strong{color:var(--accent);font-variant-numeric:tabular-nums}
+#personalTabs:not([hidden]){display:flex;align-items:center;gap:5px;position:sticky;top:0;z-index:11;background:var(--bg);padding:4px 0 8px;
+  margin-bottom:12px;overflow-x:auto;scrollbar-width:thin}
+#personalTabs>div{display:flex;align-items:center;flex:none;border-radius:8px}
+#personalTabs>div.current,#personalTabs>div:hover{background:var(--hush)}
+#personalTabs button,.personal-heading button{display:grid;place-items:center;background:transparent;color:var(--quiet);padding:8px;border-radius:7px}
+#personalTabs>div button:first-child{display:block;max-width:185px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:13px;font-size:13px}
+#personalTabs .current button:first-child{color:var(--accent)}
+#personalTabs button:hover,.personal-heading button:hover{background:var(--hush);color:var(--text)}
+#personalTabs [data-position] svg{width:14px;height:14px}
+#personalTabs:not([hidden])~#view-services .settings-nav{top:48px!important}
+body[data-font=onest] #app #main #view-services .settings-nav:has([href="#visuals"]){
+  width:100%;border:1px solid var(--window-edge);box-shadow:0 6px 12px #0001;background:var(--well);border-radius:10px}
+#app #main #view-services .personal-settings{display:grid;gap:16px;padding:clamp(16px,1.5vw,24px);background:var(--panel);
+  border-radius:var(--folio-radius);margin:14px 0;scroll-margin-top:114px}
+#app #main .personal-settings h2{margin:0;font:650 19px var(--type)}
+.personal-settings h4,.personal-form h4{margin:0;font-size:15px;font-weight:600}
+.personal-settings .text-link{justify-self:start}
+.personal-settings .visual-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:12px 32px}
+.personal-settings label,.personal-form label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;font-size:14px;font-weight:525}
+.personal-settings input[type=range]{width:32%;min-width:72px;margin-left:auto;accent-color:var(--picked-accent)}
+.personal-settings output{font-variant-numeric:tabular-nums;width:44px;text-align:right}
+#modalRoot .modal:has(.personal-heading){width:min(466px,94vw);padding:23px;background:var(--panel);color:var(--text)}
+#modalRoot .personal-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+#modalRoot .personal-heading h3{font:650 21px var(--type);margin:0;letter-spacing:-.03em}
+.personal-form{display:grid;gap:18px;min-width:0}
+.personal-form [hidden],#landscape [hidden]{display:none}
+.personal-form form,.personal-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.personal-form form{margin:10px 0 0}
+.personal-form input:not(.switch),.personal-form select,.personal-options button,.personal-form form button,.personal-form>button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;border:1px solid var(--window-edge);font:550 13px var(--type);
+  color:var(--text);background:var(--hush);border-radius:8px;padding:8px 13px}
+.personal-form input:not(.switch){min-width:90px;flex:1}
+.personal-form select{background:var(--panel)}
+.personal-options button:hover,.personal-form form button:hover,.personal-form>button:hover{background:var(--wash);border-color:var(--quiet)}
+.personal-options button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
+.personal-options button.personal-primary,.personal-form button.personal-primary{background:var(--picked-accent);color:var(--accent-ink);border-color:transparent}
+.personal-primary:hover{filter:brightness(1.09)}
+.personal-options button:disabled{opacity:.5;cursor:default}
+.personal-form .mood-grid:not([hidden]){display:grid;grid-template-columns:1fr 1fr}
+#app #main .personal-settings p,#modalRoot .personal-form p{font-size:14px;line-height:1.55;margin:0;color:var(--quiet)}
+#modalRoot #waveForm .personal-options:not([data-tags]) button{flex:1}
+#modalRoot [data-tags]:not(:empty){margin-top:8px}
+#modalRoot [data-tags] button{max-width:100%;overflow-wrap:anywhere;min-height:30px;padding:5px 9px}
+#modalRoot #news h2{font-size:26px;margin:0;letter-spacing:-.04em}
+#newsArt{height:170px;color:var(--accent)}
+#newsArt svg{width:82px;height:82px;stroke-width:1.25}
+#news p{min-height:66px}
+#news #newsNext{margin-left:auto;min-width:100px}
+#news [data-slide]{border:0;background:var(--muted);padding:0;min-height:8px;width:8px;border-radius:10px}
+#news [data-slide][aria-pressed=true]{width:22px;background:var(--accent)}
+#modalRoot .modal:has(#walls){width:min(1110px,94vw)}
+#wallTopics{margin-top:12px}
+#wallTopics button{min-height:29px;font-size:12px;padding:5px 9px}
+#addWalls{margin-left:auto}
+#wallGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(188px,100%),1fr));overflow-y:auto;max-height:49vh;min-height:135px;align-content:start}
+#wallGrid article{position:relative;min-width:0;aspect-ratio:16/10}
+.wall-thumb{width:100%;height:100%;position:relative;border-radius:9px;overflow:hidden;color:white;background:var(--well)}
+.wall-thumb:is(:hover,[aria-pressed=true]){outline:2px solid var(--accent);outline-offset:-2px}
+.wall-thumb :is(img,video){width:100%;height:100%;object-fit:cover}
+.wall-thumb span{position:absolute;inset:auto 0 0;text-align:left;background:#09090999;font-size:12px;padding:6px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wallGrid article>div{position:absolute;display:flex;right:6px;top:6px;gap:4px}
+#wallGrid article>div button{display:grid;place-items:center;width:29px;height:29px;background:#151515ba;border-radius:50%;color:#fff}
+#wallGrid article>div button[aria-pressed=true]{color:var(--accent-ink);background:var(--picked-accent)}
+#wallGrid article>div button:hover{background:#101010;color:#fff}
+#wallPages{justify-content:center}
+#landscape,#landscape>div,#wallMedia,#coverTint,#weather{position:absolute;inset:0;pointer-events:none;overflow:hidden;width:100%;height:100%}
+#landscape{position:fixed;isolation:isolate;background:var(--bg)}
+body[data-font=onest]:not(.mini-mode) #landscape~#app{background:transparent}
+.mini-mode #landscape{display:none}
+#wallScene{filter:blur(var(--wall-blur))}
+#wallMedia :is(img,video){display:block;width:100%;height:100%;object-fit:cover}
+#wallScene #trackBackdrop img{filter:none;transform:none}
+#wallScene #trackBackdrop img.fallback{transform:scale(.75)}
+body[data-scheme=light] #wallScene #trackBackdrop img.fallback{filter:brightness(.2)}
+#landscape:is(.has-weather,:has(#wallMedia:not(:empty),#trackBackdrop:not([hidden]),#coverTint:not([hidden]),#liveMist:not([hidden])))::after{
+  content:"";position:absolute;inset:0;background:color-mix(in srgb,#000 var(--wall-dim),transparent);
+}
+body[data-scheme=light] #wallMedia{opacity:.4}
+#coverTint{background:radial-gradient(ellipse at 15% 50%,var(--air-main),transparent 75%),radial-gradient(ellipse at 84% 20%,var(--air-edge),transparent 64%);opacity:.42}
+#liveMist::before,#liveMist::after{content:"";position:absolute;inset:-25%;background:radial-gradient(ellipse 32% 21% at 25% 60%,#d1d8e02b,transparent),radial-gradient(ellipse 30% 27% at 60% 35%,#c8d2df39,transparent);animation:mistMove 26s ease-in-out infinite alternate}
+#liveMist::after{animation-duration:39s;animation-direction:alternate-reverse;rotate:18deg}
+#landscape.still #liveMist::before,#landscape.still #liveMist::after{animation-play-state:paused}
+@keyframes mistMove{from{transform:translate(-9%,-4%)}to{transform:translate(20%,12%)}}
+/* Tint panel backgrounds only. Controls and text keep their own contrast. */
+body.personal-glass[data-font=onest]:not(.mini-mode) :is(
+  #windowBar,#windowBar .search-box,#personalTabs,#sidebar,#playerBar,#deckToggle,#deckPreview,
+  #app #queueDrawer,#eqPanel,#shelf,#trackMenu,#lookDock,#atlasFinder,#modalRoot .modal,
+  #view-services .settings-nav,#appearanceCard,.personal-settings,.mode-card,.feat-card,
+  #main .playlist-header,#main .artist-head,#main .hub-card,#main .provider-panel,
+  #main .spotify-card,#main .collection-empty,#uploadZone
+){
+  background-color:color-mix(in srgb,var(--panel) var(--wall-opacity),transparent)!important;
+  backdrop-filter:blur(var(--wall-glass))!important;
+}
+/* At low opacity with little blur, avoid two layers of overlapping text. */
+body.clear-panels[data-font=onest]:not(.mini-mode) #app #main{grid-row:1/2;padding-bottom:24px;scroll-padding-bottom:16px}
+body.clear-panels #app #main :is(#personalTabs,#view-services .settings-nav){position:relative;top:auto!important}
+#welcomeScreen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;display:grid;grid-template-rows:auto auto 1fr auto;
+  align-items:center;justify-items:center;text-align:center;padding:11vh 20px 5vh;background:color-mix(in srgb,var(--bg) 84%,transparent);
+  color:var(--text);border:0;backdrop-filter:blur(24px);touch-action:none;user-select:none;cursor:pointer}
+#welcomeScreen time{font-size:clamp(18px,2vw,32px);text-transform:capitalize}
+#welcomeScreen strong{font:700 clamp(72px,9vw,150px)/1 var(--type);letter-spacing:-.06em}
+#welcomeScreen button{color:var(--quiet);background:none;padding:12px}
+#welcomeScreen button::after{content:"";display:block;width:125px;height:3px;margin:16px auto 0;background:currentColor;border-radius:4px}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.game-mode) :is(.personal-options button,#mixPreferences,.personal-artists button,#personalTabs button){transition:background .16s,color .16s,border-color .16s}
+  body:not(.game-mode) #newsArt svg{animation:personalReveal .36s ease-out}
+}
+@keyframes personalReveal{from{opacity:0;transform:translateY(8px) scale(.93)}}
+
+/* Shared desktop geometry. Keep hit targets, layout and the native window frame unchanged. */
+body[data-corners=round][data-seek]{
+  --radius:22px;--folio-radius:26px;--at-radius:24px;--at-control:18px;
+  --radius-row:18px;--radius-art:14px;--radius-panel:28px;--radius-pill:999px;
+}
+body[data-seek][data-font=onest]:not(.mini-mode) #app #playerBar.surface{border-radius:38px}
+body[data-seek] #app #playerBar #npCover{border-radius:22px}
+body[data-seek][data-font=onest][data-navigation=floating]:not(.mini-mode) #app #sidebar{border-radius:var(--radius-panel)}
+body[data-seek] :is(#app,#modalRoot,#windowBar,#fsView,#lookDock,#atlasFinder)
+  :is(button,.btn-ghost,.btn-primary,.settings-nav a,.text-input,input:is([type=text],[type=search],[type=url],[type=number]),select,.search-box,.scheme-choice,.source-badge,.nav-item,.transport-seek){
+  border-radius:var(--radius-pill)!important
+}
+body[data-seek] :is(#windowBar .search-box kbd,#personalTabs>div,.tag,.chip,#libraryModes,.scheme-choice,.progress-row .time){border-radius:var(--radius-pill)}
+body[data-seek] :is(#app #main .view,#shelf,#fsView,#app #queueList,#trackMenu,#eqPanel,#modalRoot,#deckPreview)
+  :is(.track-row,.track-card,.personal-row,.playlist-item,.personal-artists button,.wall-thumb,.library-group,
+      .queue-item,.search-category,.group-cover,.shelf-item,.album-card,.artist-card,textarea,#networkReport,#newsArt){
+  border-radius:var(--radius-row)!important
+}
+body[data-seek] :is(#lookDock,#atlasFinder,#modalRoot .modal,#app .surface:is(#shelf,#queueDrawer,#eqPanel,#trackMenu),
+  #app #main .view :is(.personal-settings,.settings-nav,.feat-card,.mode-card,#appearanceCard,.spotify-card,.hero,.hero-deck,
+  .provider-panel,.collection-empty,.hub-card,.artist-head,.playlist-header,#uploadZone,#spLibrary),#deckPreview,
+  #fsView .fs-inner,#fsView #fsArt,#fsView #fsCover,#lyricsPanel,#personalTabs){
+  border-radius:var(--radius-panel)!important
+}
+body[data-seek] :is(#app,#fsView,#modalRoot) :is(.tr-cover,.personal-row .personal-cover,.deck-cover,#continueCover,.queue-cover,.pl-cover){
+  border-radius:var(--radius-art)!important
+}
+body[data-seek] #app #main :is(#waveArtwork,.tc-cover-wrap,.tc-cover,#playlistArt,#albumImage,.album-cover){border-radius:var(--folio-radius)!important}
+body[data-seek] #app #main #libraryGroups[data-kind=artists] .group-cover{border-radius:50%!important}
+body[data-seek] #app #trackMenu :is(a,button){border-radius:var(--radius-row)}
+body[data-seek] :is(#waveBar,#fsBar) .transport-rail{border-radius:var(--radius-pill)}
+body[data-seek] #app #main #view-library>.hub-heading{flex-wrap:wrap;row-gap:10px}
+#musicServices{white-space:nowrap}
+#modalRoot .modal:has(#serviceHub){width:min(552px,94vw);padding:26px}
+#serviceHub nav{display:flex;flex-wrap:wrap;gap:8px}
+#serviceHub nav a{display:inline-flex;align-items:center;gap:5px;font:550 13px var(--type);padding:8px 13px 8px 9px;
+  color:var(--text);background:var(--hush);border:1px solid var(--window-edge);text-decoration:none;border-radius:var(--radius-pill)}
+body[data-scheme=dark] #serviceHub nav a:not([data-catalog=yandex]) img{filter:brightness(0) invert(1)}
+#app #main .view #libraryModes{gap:7px}
+body[data-seek] #app #main .view #libraryModes button{padding:7px 14px;border:1px solid transparent}
+body[data-seek] #app #main .view #libraryModes button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+body[data-seek] .accent-control input[type=color],body[data-seek] .accent-control input[type=color]::-webkit-color-swatch{border-radius:var(--radius-pill)}
+#serviceHub nav a:hover{background:var(--wash)}
+#serviceHub nav a.selected{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+#serviceHub .service-input{display:grid;gap:6px;min-width:0}
+#serviceHub #serviceUrl{width:100%;min-height:44px;padding-inline:16px;cursor:text}
+#serviceHub .personal-options button{flex:1}
+#serviceHub #serviceAdvanced,#serviceHub #serviceOriginal{
+  justify-self:start;min-height:0;background:none;color:var(--accent);font-size:13px;
+  border:none;padding:2px 0;text-align:left;white-space:normal;text-decoration:none}
+#serviceHub :is(#serviceAdvanced,#serviceOriginal):hover{text-decoration:underline}
+#serviceHub #serviceStatus{min-height:3.1em}
+#serviceHub .personal-options svg{width:18px;height:18px}
+body[data-seek] #app #main .personal-artists .personal-cover{border-radius:50%}
+body:is([data-seek=line],[data-seek=pulse]):not(.mini-mode) #playerBar .progress-row{position:relative;top:3px}
+/* Compact seek bars share the same position, time and pointer geometry as the canvas. */
+body:is([data-seek="line"],[data-seek="pulse"]) :is(#waveBar,#fsBar){
+  --gap:6px;--thickness:3px;--thumb-w:3px;--thumb-h:12px;
+}
+body[data-seek="line"] :is(#waveBar,#fsBar):is(:hover,:focus-visible,.scrubbing){
+  --thickness:4px;--thumb-w:4px;--thumb-h:17px;
+}
+body[data-seek="pulse"] :is(#waveBar,#fsBar){
+  --gap:8px;--thickness:5px;--thumb-w:10px;--thumb-h:10px;
+}
+body[data-seek="pulse"] :is(#waveBar,#fsBar):is(:hover,:focus-visible,.scrubbing){
+  --gap:10px;--thickness:6px;--thumb-w:14px;--thumb-h:14px;
+}
+body[data-seek="pulse"] :is(#waveBar,#fsBar).scrubbing{
+  --gap:13px;--thumb-w:20px;--thumb-h:12px;
+}
+body:is([data-seek="line"],[data-seek="pulse"]) :is(#waveBar,#fsBar)[aria-disabled=true]{--gap:0px}
+body:is([data-seek="line"],[data-seek="pulse"]) :is(#waveBar,#fsBar) .transport-rail{
+  height:var(--thickness);background:none;border-radius:999px;
+  --seek-fill:var(--picked-accent,var(--accent));
+}
+body:is([data-seek="line"],[data-seek="pulse"]) :is(#waveBar,#fsBar) .transport-rail canvas{visibility:hidden}
+body:is([data-seek="line"],[data-seek="pulse"]) :is(#waveBar,#fsBar) .transport-rail i{
+  opacity:1;width:var(--seek-position);clip-path:inset(0 var(--gap) 0 0 round 20px);
+  transform:none;background:var(--seek-fill);
+}
+body:is([data-seek="line"],[data-seek="pulse"]) :is(#waveBar,#fsBar) .transport-rail::before{
+  content:"";position:absolute;inset:0;left:min(100%,calc(var(--seek-position) + var(--gap)));
+  background:color-mix(in srgb,var(--text) 23%,transparent);border-radius:inherit;
+}
+body:is([data-seek="line"],[data-seek="pulse"]) :is(#waveBar,#fsBar) .transport-rail b{
+  opacity:1;background:var(--text);outline:none;width:var(--thumb-w);height:var(--thumb-h);
+  border-radius:999px;transform:translate(-50%,-50%);
+}
+body[data-seek="pulse"] :is(#waveBar,#fsBar):is(:hover,:focus-visible,.scrubbing) .transport-rail b{
+  box-shadow:0 0 0 5px color-mix(in srgb,var(--seek-fill) 18%,transparent);
+}
+body:is([data-seek="line"],[data-seek="pulse"]) :is(#waveBar,#fsBar)[data-time]::after{
+  background:var(--panel2);color:var(--text);bottom:calc(50% + 8px);border:1px solid var(--border);
+  font-size:10px;padding:1px 8px;border-radius:999px;
+}
+body:is([data-seek="line"],[data-seek="pulse"]) :is(#waveBar,#fsBar)[data-time]:not(.scrubbing) .transport-rail::after{
+  content:"";position:absolute;left:var(--hover-x);height:9px;top:50%;width:2px;transform:translate(-50%,-50%);
+  background:color-mix(in srgb,var(--text) 75%,transparent);border-radius:999px;
+}
+body[data-seek="pulse"] :is(#waveBar,#fsBar)[data-time]:not(.scrubbing) .transport-rail::after{width:6px;height:6px}
+@media (prefers-reduced-motion:no-preference){
+  body[data-seek]:not(.game-mode,[data-motion=off]) :is(#waveBar,#fsBar) .transport-rail{transition:height .16s ease-out}
+  body[data-seek]:not(.game-mode,[data-motion=off]) :is(#waveBar,#fsBar) .transport-rail b{
+    transition:width .24s cubic-bezier(.2,1.55,.45,1),height .24s cubic-bezier(.2,1.55,.45,1),box-shadow .16s;
+  }
+  body[data-seek="pulse"]:not(.game-mode,[data-motion=off]) :is(#waveBar,#fsBar).settling .transport-rail b::after{
+    content:"";position:absolute;inset:-1px;border-radius:inherit;border:1.5px solid var(--seek-fill);
+    animation:seekRelease .42s ease-out both;
+  }
+}
+@keyframes seekRelease{from{transform:scale(.85);opacity:.88}to{transform:scale(2.35);opacity:0}}

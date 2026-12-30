@@ -117,10 +117,12 @@ const Studio = (() => {
   const lastProgress=new WeakMap();
   const ribbons=new WeakMap();
   function drawRibbon(bar,ratio,pr){
+    if(["line","pulse"].includes(document.body.dataset.seek))return;
     const ribbon=ribbons.get(bar);
     if(!ribbon || Score.sleeping())return;
     const frame=surface(ribbon.canvas,2,ribbon);
     if(!frame)return;
+    if(Listening.bars(frame,ratio,pr))return;
     const {ctx,w,h}=frame;
     const drag=bar.classList.contains("scrubbing");
     const motion=!motionLimited() && !Score.restrained();
@@ -289,8 +291,15 @@ const Studio = (() => {
       const canvas=bar.querySelector("canvas");
       const ribbon={canvas,position:0,velocity:0,energy:0,last:0,hover:false,pending:0};
       ribbons.set(bar,ribbon);
+      bar.addEventListener("pointerdown",()=>bar.classList.remove("settling"));
+      bar.addEventListener("pointerup",event=>{
+        if(event.button===0 && bar.hasPointerCapture(event.pointerId) && !motionLimited() && document.body.dataset.seek==="pulse")
+          bar.classList.add("settling");
+      });
+      bar.addEventListener("animationend",e=>{if(e.animationName==="seekRelease")bar.classList.remove("settling");});
       resize.observe(canvas);
       bar.addEventListener("pointermove",event=>{
+        if(window.MobileAudio)return; // Touch scrubbing already updates the time bubble.
         const pr=displayProgress();
         if(!pr.seekable)return;
         const box=canvas.getBoundingClientRect();

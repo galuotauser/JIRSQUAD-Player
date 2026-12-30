@@ -106,7 +106,7 @@ const Cinema=(()=>{
       (t.uri && spotifyToken() && (!t.publicLink || !uiSettings.autoFull)));
     row.hidden=!track;
     if(!track)return;
-    const offset=state.current?0:LocalPlayback.offset(LS.get("nw_resume",null),track);
+    const offset=state.current?(!window.MobileAudio&&Listening.resume()?.offset):LocalPlayback.offset(LS.get("nw_resume",null),track);
     row.title=track.title+" · "+track.artist;
     $("#continueLabel").textContent=state.current&&state.playing?"Сейчас играет":offset?"Продолжить с "+fmt(offset):"Продолжить";
     $("#continueTitle").textContent=track.title;

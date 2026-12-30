@@ -322,6 +322,36 @@ def catalog(kind, query, offset=0, scope=""):
         return json.loads(res.read(2_000_000))
 
 
+def wallpaper_search(args):
+    """Public Wallhaven catalog, SFW only. Never accept a caller-provided URL."""
+    query = str(args.get("query", ""))[:100].strip()
+    options = dict(q=query, purity="100", categories="111", order="desc",
+                   page=max(1, min(500, int(args.get("page", 1)))))
+    sorting = args.get("sort")
+    options["sorting"] = sorting if sorting in ("toplist", "date_added", "random") else "toplist"
+    if args.get("size") in ("1920x1080", "2560x1440", "3840x2160"):
+        options["atleast"] = args["size"]
+    if args.get("ratio") in ("16x9", "16x10", "21x9", "9x16"):
+        options["ratios"] = args["ratio"]
+    req = Request("https://wallhaven.cc/api/v1/search?" + urlencode(options),
+                  headers={"User-Agent": "JIRSQUADPlayer/4.2", "Accept": "application/json"})
+    try:
+        with urlopen(req, timeout=12) as result:
+            data = json.loads(result.read(1_000_000))
+        rows = []
+        for item in data["data"][:24]:
+            if item.get("purity") != "sfw" or not re.fullmatch(r"[a-z0-9]{6}", item.get("id", "")):
+                continue
+            src, thumb = item["path"], item["thumbs"]["large"]
+            if not (re.fullmatch(r"https://w\.wallhaven\.cc/full/[a-z0-9]{2}/wallhaven-[a-z0-9]{6}\.(?:jpg|png|webp)", src)
+                    and re.fullmatch(r"https://th\.wallhaven\.cc/lg/[a-z0-9]{2}/[a-z0-9]{6}\.jpg", thumb)):
+                continue
+            rows.append(dict(id=item["id"], src=src, thumb=thumb, name=item["resolution"]))
+        return dict(rows=rows, pages=data["meta"]["last_page"])
+    except (OSError, KeyError, ValueError, TypeError) as exc:
+        raise PlayerError("Wallhaven недоступен. Проверьте подключение или выберите свои обои.") from exc
+
+
 class Bridge:
     def __init__(self, sc, testing, preview_check=False, profile_dir=None):
         self.profile_dir = profile_dir
@@ -331,6 +361,15 @@ class Bridge:
         self.spotify = None if testing else Spotify(profile_dir)
 
     def invoke(self, op, args):
+        if op == "wallpapers.search":
+            if self.testing:
+                raise PlayerError("Офлайн-проверка")
+            return wallpaper_search(args)
+        if op == "network.check":
+            if self.testing:
+                raise PlayerError("Офлайн-проверка")
+            from check_sources import check_all
+            return check_all()
         if op == "lyrics.find":
             from lyrics_catalog import lookup
             if self.testing and not (self.preview_check and args.get("title")=="Бимер" and args.get("artist")=="3g0th2002"):

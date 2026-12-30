@@ -83,7 +83,7 @@ function alignedTrackActions(){
 function footerSourceStatus(){
   const original=state.current, source=playingSource, waiting=resolving;
   const clean=()=>!$("#playerBar a[href],#playerBar .source-badge,#npSource") &&
-    $("#npPreview").classList.contains("hidden") && !$("#npPreview").textContent;
+    getComputedStyle($("#npPreview")).position==="absolute" && !$("#npPreview").textContent;
   try{
     resolving=false;playingSource=null;
     for(const [provider,url] of [["soundcloud","https://soundcloud.com/demo/track"],["audius","https://audius.co/demo/track"]]){
@@ -94,12 +94,11 @@ function footerSourceStatus(){
     }
     state.current={source:"apple",id:"ap123"};
     playingSource={source:"youtube",id:"demo"};syncSource();
-    if($("#playerBar a[href],#playerBar .source-badge") ||
-      $("#npPreview").textContent!=="Источник звука: YouTube" || $("#npPreview").classList.contains("hidden") ||
+    if(!clean() ||
       $("#fsSource").hasAttribute("href") || $("#fsSource").title!=="YouTube")return false;
     resolving=true;syncSource();
     return !$("#playerBar a[href],#playerBar .source-badge") && !!$("#npPreview").textContent &&
-      !$("#npPreview").children.length && !$("#npPreview").classList.contains("hidden");
+      !$("#npPreview").children.length && getComputedStyle($("#npPreview")).position==="absolute";
   }finally{state.current=original;playingSource=source;resolving=waiting;syncSource();}
 }
 window.testScreen = name => {
@@ -1157,7 +1156,7 @@ window.prepareRestart=()=>{
     miniMeter:"ring",autoFull:false,waveOnline:false});
 };
 window.testRestart=()=>({
-  appearanceRecall:document.body.dataset.navigation==="floating" && document.body.dataset.corners==="small" &&
+  appearanceRecall:document.body.dataset.navigation==="floating" && document.body.dataset.corners==="round" &&
     document.body.dataset.miniMeter==="line" && document.body.dataset.scene==="indigo",
   wallpaper:!document.body.classList.contains("wallpaper") && uiSettings.wallSource==="solid",
   tray:!$("#trayEnabled").checked && LS.get("nw_ui",{}).tray===false,

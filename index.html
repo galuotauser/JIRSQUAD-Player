@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="focus.css">
 <link rel="stylesheet" href="folio.css">
 <link rel="stylesheet" href="score.css">
+<link rel="stylesheet" href="personal.css">
 <script src="focus.js"></script>
 </head>
 <body>
@@ -382,7 +383,7 @@
     <section class="view" id="view-services">
       <h2 class="section-title">Настройки <span id="releaseLabel" title="Версия приложения">4.2.2</span></h2>
       <nav class="settings-nav" aria-label="Разделы настроек">
-        <a href="#appearanceCard">Оформление</a><a href="#outputSetup">Звук</a><a href="#waveSettings">Рекомендации</a><a href="#importCard">Импорт</a><a href="#discordSetup">Discord</a>
+        <a href="#appearanceCard">Оформление</a><a href="#outputSetup">Звук</a><a href="#networkSettings">Сеть</a><a href="#waveSettings">Рекомендации</a><a href="#importCard">Импорт</a><a href="#discordSetup">Discord</a>
       </nav>
       <article id="appearanceCard"><h2>Оформление</h2><div class="scheme-choice" role="group" aria-label="Цветовая тема">
   <button type="button" data-color-mode="dark" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.4a9 9 0 1 0 11 11.1Z"/></svg>Тёмная</button>
@@ -445,6 +446,22 @@
           <button type="button" class="btn-ghost" id="outputScan">Обновить</button></div>
           <p id="outputStatus" role="status">Для локальных файлов и записей в плеере.</p>
         </details></article>
+      <article id="networkSettings" class="mode-card" aria-labelledby="networkTitle">
+        <div class="net-head">
+          <h2 id="networkTitle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 8a16 16 0 0 1 20 0M5.5 12a10.5 10.5 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>Сеть</h2>
+          <button type="button" class="btn-primary" id="networkRun">Проверить подключение</button>
+        </div>
+        <p>Проверим доступ к сайтам и поиск по запросу «Bach». Аудио не загружается. Даже если сайт отвечает, отдельные треки могут не воспроизводиться.</p>
+        <ul id="networkRows" aria-label="Доступность сервисов"></ul>
+        <div class="net-head">
+          <span id="networkStatus" role="status">Проверка запускается вручную</span>
+          <button type="button" class="btn-ghost" id="networkCopy" disabled>Скопировать отчёт</button>
+        </div>
+        <textarea id="networkReport" hidden readonly aria-label="Отчёт для копирования"></textarea>
+        <details><summary>Совместимость с Zapret</summary>
+          <p>Zapret работает отдельно от плеера и может влиять на соединения других приложений. JIRSQUAD не устанавливает его и не меняет его настройки. Если в системе уже используется Zapret, результаты отражают текущее состояние сети.</p>
+        </details>
+      </article>
       <article id="waveSettings" class="mode-card">
         <div>
           <label class="mode-title" for="wavesPersonal"><span>Персонализация Волны</span>
@@ -511,7 +528,7 @@
       <div class="np-info">
         <div id="npTitle" class="np-title">Нет трека</div>
         <div id="npArtist" class="np-artist">Выберите трек</div>
-        <div id="npPreview" class="hidden" role="status"></div>
+        <div id="npPreview" role="status"></div>
       </div>
       <button id="npLikeBtn" class="icon-btn" title="Нравится"><svg class="tabler" data-icon="heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></svg></button>
     </div>
@@ -643,6 +660,8 @@
 <script src="atlas.js"></script>
 <script src="signal.js"></script>
 <script src="score.js"></script>
+<script src="listening.js"></script>
+<script src="workshop.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

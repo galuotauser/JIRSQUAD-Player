@@ -7,7 +7,7 @@ const Focus=(()=>{
     density:"standard",size:"regular",motion:"on",progress:"line",navigation:"floating",
     weight:"normal",leading:"normal",spacing:"normal",elementSize:"normal",wallSource:"solid",
     wallFit:"cover",wallBlur:"none",transparency:"opaque",navStyle:"standard",emphasis:"line",
-    finder:"inline",corners:"small",captions:"icons",homeOrder:"mix",recentRows:"normal",
+    finder:"inline",corners:typeof window!=="undefined" && window.MobileAudio?"small":"round",captions:"icons",homeOrder:"mix",recentRows:"normal",
     heroStyle:"horizon",deck:"dynamic",playerStyle:"classic",artShape:"cover",showBadges:true,
     miniStyle:"full",miniAnchor:"auto",miniBackdrop:"theme",miniMeter:"line",miniArt:"cover",miniShell:"flat",
     winZoom:"100",maxZoom:"auto",waveCards:true
