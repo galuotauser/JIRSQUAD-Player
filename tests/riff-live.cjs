@@ -17,7 +17,7 @@ const script=[
  ' sys.stdin.readline()'
 ].join('\n');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:['--mute-audio']});
+ const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:['--mute-audio']});
  const proc=spawn('python',['-u','-c',script],{stdio:['pipe','pipe','inherit']});
  try{
   const fixture=await new Promise((resolve,reject)=>{

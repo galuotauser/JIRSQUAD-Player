@@ -10,7 +10,7 @@ import public_music as music
 
 class TrendTests(unittest.TestCase):
     def setUp(self):
-        patcher = patch.dict(os.environ, JIRSQUAD_SOUNDCLOUD_TOKEN="test-only")
+        patcher = patch.dict(os.environ, MACLOURIER_SOUNDCLOUD_TOKEN="test-only")
         patcher.start()
         self.addCleanup(patcher.stop)
         patcher = patch.object(music, "_buzz_cache", None)
@@ -27,7 +27,7 @@ class TrendTests(unittest.TestCase):
         self.open.side_effect = lambda *a, **k: io.BytesIO(json.dumps(self.data).encode())
 
     def test_no_access_no_request(self):
-        del os.environ["JIRSQUAD_SOUNDCLOUD_TOKEN"]
+        os.environ["MACLOURIER_SOUNDCLOUD_TOKEN"] = ""
         self.assertEqual(music.soundcloud_trends()["status"], "unavailable")
         self.open.assert_not_called()
 

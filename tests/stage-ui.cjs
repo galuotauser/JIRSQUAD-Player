@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,"..");
 const out=path.resolve(process.env.STAGE_EVIDENCE || ".omo/evidence/stage");
 fs.mkdirSync(out,{recursive:true});
 async function run(){
-  const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER || undefined,args:["--mute-audio"]});
+  const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER || undefined,args:["--mute-audio"]});
   try{
     const p=await browser.newPage({viewport:{width:1366,height:768}});
     const errors=[];

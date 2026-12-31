@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const path=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:['--mute-audio']});
+ const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:['--mute-audio']});
  try{
   const p=await browser.newPage({viewport:{width:1440,height:940}});
   p.setDefaultTimeout(6000);

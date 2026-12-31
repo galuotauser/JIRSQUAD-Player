@@ -9,7 +9,7 @@ const links={
   soundcloud:"https://soundcloud.com/test/sets/test"
 };
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+  const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
   const dir=path.resolve("build/personal-check");
   fs.mkdirSync(dir,{recursive:true});
   try{

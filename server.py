@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""JIRSQUAD PLAYER: embedded Windows app; private loopback audio server."""
+"""MACLOURIER | МАКЛЮРЬЕР: embedded Windows app; private loopback audio server."""
 import argparse
 import json
 import re
@@ -189,7 +189,7 @@ def rewrite_hls_playlist(text, base_url):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="JIRSQUAD PLAYER")
+    parser = argparse.ArgumentParser(description="MACLOURIER | МАКЛЮРЬЕР")
     parser.add_argument("--app", action="store_true", help="Окно плеера (по умолчанию)")
     parser.add_argument("--riff-check", action="store_true", help="Проверка локального движка Riff без сети")
     parser.add_argument("--preview-check", action="store_true", help="Проверка поиска и полных записей в отдельном профиле")
@@ -217,5 +217,5 @@ if __name__ == "__main__":
         if sys.stderr or "--smoke" in sys.argv:
             raise
         import ctypes
-        ctypes.windll.user32.MessageBoxW(0, "Не удалось запустить плеер.\n" + str(exc), "JIRSQUAD PLAYER", 16)
+        ctypes.windll.user32.MessageBoxW(0, "Не удалось запустить плеер.\n" + str(exc), "MACLOURIER | МАКЛЮРЬЕР", 16)
         raise SystemExit(1)

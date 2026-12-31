@@ -1,6 +1,6 @@
 const {chromium}=require("playwright"),assert=require("node:assert/strict"),path=require("node:path"),{pathToFileURL}=require("node:url");
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+ const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
  try{
  const p=await browser.newPage({viewport:{width:1366,height:850},reducedMotion:"reduce"});
  const errors=[];p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(5000);

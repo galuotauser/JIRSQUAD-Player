@@ -2,7 +2,7 @@
 const {chromium}=require("playwright");
 const path=require("node:path"),assert=require("node:assert/strict");
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+ const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
  try{
   const p=await browser.newPage();
   await p.setContent('<body data-font="onest"><div id="app"><div id="main"><div id="view-home"><div class="mix-heading"><div class="wave-sky"><div class="wave-frame"><div class="sun-mark"></div></div></div><div class="wave-copy"><h1>Моя волна</h1></div></div></div><div id="appearanceCard"><label><input data-accent-picker type="color"><output></output></label></div><aside id="lookDock" popover><label><input data-accent-picker type="color"><output></output></label></aside></div></div></body>');

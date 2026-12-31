@@ -108,7 +108,7 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
-        web.addJavascriptInterface(new Bridge(),"Jirsquad");
+        web.addJavascriptInterface(new Bridge(),"Maclourier");
         future=new MediaController.Builder(this,new SessionToken(this,new ComponentName(this,PlaybackService.class))).buildAsync();
         future.addListener(()->{
             try{
@@ -170,7 +170,7 @@ public final class MainActivity extends Activity {
                             JSONObject args=o.optJSONObject("args");
                             String kind=args==null?"":args.optString("kind");
                             String reason=e instanceof Catalog.HttpFailure?"HTTP "+((Catalog.HttpFailure)e).status:e.getClass().getSimpleName();
-                            android.util.Log.w("JirsquadCatalog",o.optString("opName")+" "+kind+" "+reason);
+                            android.util.Log.w("MaclourierCatalog",o.optString("opName")+" "+kind+" "+reason);
                             String errorText=e instanceof java.net.SocketTimeoutException?"Источник не ответил вовремя":
                                 e instanceof Catalog.HttpFailure?"Сервис отклонил запрос ("+reason+")":
                                 e instanceof org.json.JSONException?"Формат ответа сервиса изменился":"Не удалось подключиться к сервису";
@@ -191,7 +191,7 @@ public final class MainActivity extends Activity {
             if(row==null)return;
             String url=row.optString("url");
             Uri uri=files.get(url);
-            if(uri==null && url.matches("https://api[.]audius[.]co/v1/tracks/[a-zA-Z0-9_-]+/stream[?]app_name=JIRSQUADPlayer"))
+            if(uri==null && url.matches("https://api[.]audius[.]co/v1/tracks/[a-zA-Z0-9_-]+/stream[?]app_name=(?:MACLOURIER|JIRSQUADPlayer)"))
                 uri=Uri.parse(url);
             if(uri==null){js("MobileAudio.update("+generation+",'error',0,0)");return;}
             items.add(new MediaItem.Builder().setMediaId(generation+":"+url).setUri(uri)

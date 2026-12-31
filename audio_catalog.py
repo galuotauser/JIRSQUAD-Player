@@ -8,7 +8,7 @@ import json
 import re
 from urllib.parse import urlencode
 
-APP = "JIRSQUADPlayer"
+APP = "MACLOURIER"
 
 
 def public_track(row):

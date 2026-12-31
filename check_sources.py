@@ -11,7 +11,7 @@ import ssl
 PROBES = {
     "Deezer": ("https://api.deezer.com/search?q=Bach&limit=1", "data"),
     "Apple": ("https://itunes.apple.com/search?term=Bach&entity=song&limit=1", "results"),
-    "Audius": ("https://api.audius.co/v1/tracks/search?query=Bach&limit=5&app_name=JIRSQUADPlayer", "data"),
+    "Audius": ("https://api.audius.co/v1/tracks/search?query=Bach&limit=5&app_name=MACLOURIER", "data"),
     "SoundCloud": ("https://soundcloud.com/", None),
     "YouTube Music": ("https://music.youtube.com/", None),
     "LRCLIB": ("https://lrclib.net/", None),
@@ -22,7 +22,7 @@ def probe(entry):
     start = monotonic()
     ok = False
     try:
-        req = Request(url, headers={"User-Agent": "JIRSQUADPlayer/4.2.2"})
+        req = Request(url, headers={"User-Agent": "MACLOURIER/4.2.2"})
         with urlopen(req, timeout=9) as response:
             status = response.status
             result = f"HTTP {status}"

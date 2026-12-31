@@ -7,7 +7,7 @@ const assetsRoot=baseline?path.join(root,"build/edition421/baseline"):root;
 const out=path.join(root,"build/edition421/seek-check",baseline?"before":"after");
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+  const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
   try {
     const p=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:"no-preference"});
     p.setDefaultTimeout(7500);

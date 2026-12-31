@@ -9,7 +9,7 @@ const {decodeLook}=require("../atlas.js");
 const {contrast}=require("../palette.js");
 async function run(){
   fs.mkdirSync(out,{recursive:true});
-  const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER});
+  const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER});
   try{
     const p=await browser.newPage({viewport:{width:1366,height:850},reducedMotion:"reduce"});
     p.setDefaultTimeout(5000);

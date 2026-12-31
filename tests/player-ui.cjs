@@ -5,7 +5,7 @@ const fs=require("node:fs"),path=require("node:path"),{pathToFileURL}=require("n
 const root=path.resolve(__dirname,".."),out=path.join(root,"build/ui-polish-check");
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+  const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
   const report={caption:[],selection:{},errors:[]};
   try{
     const p=await browser.newPage({viewport:{width:1920,height:1032}});

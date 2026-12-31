@@ -63,7 +63,7 @@ def lookup(args):
             continue
         query=urlencode(dict(track_name=name, artist_name=by))
         request=Request("https://lrclib.net/api/search?"+query,headers={
-            "User-Agent":"JIRSQUAD PLAYER/3.1 (Windows desktop)", "Accept":"application/json"})
+            "User-Agent":"MACLOURIER/3.1 (Windows desktop)", "Accept":"application/json"})
         try:
             with urlopen(request,timeout=7) as res:
                 raw=res.read(3000001)

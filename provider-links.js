@@ -4,7 +4,7 @@ const ProviderLinks=(()=>{
   const definitions=Object.freeze({
     youtubeMusic:Object.freeze({
       name:"YouTube Music",host:"music.youtube.com",query:"q",
-      notice:"Поиск откроется на YouTube Music. JIRSQUAD не воспроизводит эту выдачу внутри приложения."
+      notice:"Поиск откроется на YouTube Music. MACLOURIER не воспроизводит эту выдачу внутри приложения."
     }),
     yandex:Object.freeze({
       name:"Яндекс Музыка",host:"music.yandex.ru",query:"text",

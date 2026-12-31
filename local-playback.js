@@ -41,7 +41,7 @@ const LocalPlayback=(()=>{
         select.replaceChildren(new Option("По умолчанию в Windows",""),...options);
         if(active && !outputs.some(d=>d.deviceId===active))await route("");
         select.value=active;
-        status.textContent=outputs.length?"Для звука в JIRSQUAD. Устройства Spotify настраиваются отдельно.":
+        status.textContent=outputs.length?"Для звука в MACLOURIER. Устройства Spotify настраиваются отдельно.":
           "WebView2 предоставляет только системный выход. Сменить его можно в Windows.";
       }catch{status.textContent="Не удалось обновить список выходов. Проверьте параметры звука Windows.";}
     }

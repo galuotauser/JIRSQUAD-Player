@@ -1,4 +1,4 @@
-/* JIRSQUAD Studio | matte materials, editorial grid and transport.
+/* MACLOURIER Studio | matte materials, editorial grid and transport.
    Theme colors and the selected local typeface come from Studio; album color
    only lights a flat field, never a blurred copy or a sampled interface. */
 body {
@@ -850,5 +850,5 @@ body:is([data-font=press],[data-font=unbounded]):not(.mini-mode) #windowBar .bra
 #outputDevice{flex:1;min-width:170px;width:auto;max-width:100%;margin:0}
 #main #albumList{background:var(--list);padding:6px}
 #stopLocalImport[hidden]{display:none}
-#view-home .tc-cover-wrap{background:var(--panel2) url("app-icon.png") center / 26% no-repeat}
+#view-home .tc-cover-wrap{background:var(--panel2) url("app-icon.svg") center / 26% no-repeat}
 #view-home #waveGrid.chart-mix .tc-why{display:none}

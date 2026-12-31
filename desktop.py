@@ -1,4 +1,4 @@
-"""JIRSQUAD: private stdio bridge between Python and the embedded desktop window."""
+"""MACLOURIER: private stdio bridge between Python and the embedded desktop window."""
 import base64
 import ctypes
 from ctypes import wintypes
@@ -22,8 +22,10 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 import webbrowser
 
+from app_paths import DATA_ROOT as PREFS
+
 BASE = Path(getattr(sys, "_MEIPASS", None) or Path(__file__).resolve().parent)
-PREFS = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "JIRSQUADPlayer"
+# WebView2 storage is scoped to the original origin, including offline files.
 ORIGIN = "https://jirsquad.invalid"
 REDIRECT = "http://127.0.0.1:8765/callback"
 SPOTIFY_SCOPES = "user-library-read streaming user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative"
@@ -71,8 +73,8 @@ def public_config(directory=None):
             IDs = data
     except (OSError, ValueError):
         pass
-    sp = str(os.getenv("JIRSQUAD_SPOTIFY_CLIENT_ID") or IDs.get("spotifyClientId", "")).strip()
-    dc = str(os.getenv("JIRSQUAD_DISCORD_APP_ID") or IDs.get("discordApplicationId", "")).strip()
+    sp = str(os.getenv("MACLOURIER_SPOTIFY_CLIENT_ID", os.getenv("JIRSQUAD_SPOTIFY_CLIENT_ID")) or IDs.get("spotifyClientId", "")).strip()
+    dc = str(os.getenv("MACLOURIER_DISCORD_APP_ID", os.getenv("JIRSQUAD_DISCORD_APP_ID")) or IDs.get("discordApplicationId", "")).strip()
     return dict(spotifyClientId=sp if CLIENT_ID.fullmatch(sp) else DEFAULT_SPOTIFY_CLIENT_ID,
                 discordApplicationId=dc if re.fullmatch(r"[0-9]{17,20}", dc) else DEFAULT_DISCORD_APP_ID)
 
@@ -116,9 +118,9 @@ class Callback(BaseHTTPRequestHandler):
         self.server.reason = (params.get("error") or [""])[0]
         self.server.result = code if code and "error" not in params else ""
         message = "Ответ получен. Вернитесь в плеер." if self.server.result else "Spotify не завершил вход. Вернитесь в плеер."
-        html = ("<!doctype html><meta charset=utf-8><title>JIRSQUAD PLAYER</title>"
+        html = ("<!doctype html><meta charset=utf-8><title>MACLOURIER | МАКЛЮРЬЕР</title>"
                 "<style>body{font:18px system-ui;background:#0d0e12;color:white;display:grid;place-items:center;height:90vh}</style>"
-                "<main><strong>JIRSQUAD PLAYER</strong><p>" + message + "</p></main>").encode()
+                "<main><strong>MACLOURIER | МАКЛЮРЬЕР</strong><p>" + message + "</p></main>").encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
@@ -268,7 +270,7 @@ class Spotify:
             if not token:
                 return dict(status=401)
             headers = {"Authorization": "Bearer " + token, "Accept": "application/json",
-                       "User-Agent": "JIRSQUADPlayer/2.4"}
+                       "User-Agent": "MACLOURIER/2.4"}
             if body is not None:
                 headers["Content-Type"] = "application/json"
             # Never follow a redirect with credentials. The status check for
@@ -317,7 +319,7 @@ def catalog(kind, query, offset=0, scope=""):
     }
     if kind not in urls:
         raise PlayerError("Неизвестный каталог.")
-    req = Request(urls[kind], headers={"User-Agent":"JIRSQUADPlayer/2.4", "Accept":"application/json"})
+    req = Request(urls[kind], headers={"User-Agent":"MACLOURIER/2.4", "Accept":"application/json"})
     with urlopen(req, timeout=7) as res:
         return json.loads(res.read(2_000_000))
 
@@ -334,7 +336,7 @@ def wallpaper_search(args):
     if args.get("ratio") in ("16x9", "16x10", "21x9", "9x16"):
         options["ratios"] = args["ratio"]
     req = Request("https://wallhaven.cc/api/v1/search?" + urlencode(options),
-                  headers={"User-Agent": "JIRSQUADPlayer/4.2", "Accept": "application/json"})
+                  headers={"User-Agent": "MACLOURIER/4.2", "Accept": "application/json"})
     try:
         with urlopen(req, timeout=12) as result:
             data = json.loads(result.read(1_000_000))
@@ -538,7 +540,7 @@ def run(sc, smoke=False, preview_check=False, startup_check=False):
 
 def run_window(sc, smoke, preview_check, startup_check, media):
     if getattr(sys, "frozen", False):
-        host = BASE / "JIRSQUAD PLAYER.exe"
+        host = BASE / "MACLOURIER.Host.exe"
     else:
         from desktop_build import build
         host = build()
@@ -584,7 +586,7 @@ def run_window(sc, smoke, preview_check, startup_check, media):
         if phase:
             args.append("--restart-check")
             time.sleep(.45)
-        proc = subprocess.Popen(args, env=dict(os.environ, JIRSQUAD_AUDIO_PORT=str(media.server_port)), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        proc = subprocess.Popen(args, env=dict(os.environ, MACLOURIER_DATA=str(PREFS), MACLOURIER_AUDIO_PORT=str(media.server_port)), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                 text=True, encoding="utf-8", errors="replace", creationflags=subprocess.CREATE_NO_WINDOW)
         try:
             for line in proc.stdout:

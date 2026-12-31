@@ -7,7 +7,7 @@ const root=path.resolve(process.argv[3]||".");
 const out=path.resolve("build/edition4",label);
 fs.mkdirSync(out,{recursive:true});
 async function run(){
- const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+ const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
  const errors=[];
  try{
  const p=await browser.newPage({viewport:{width:1440,height:900}});

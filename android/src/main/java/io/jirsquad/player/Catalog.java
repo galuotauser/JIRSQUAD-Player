@@ -17,7 +17,7 @@ final class Catalog {
     private static String read(String url,JSONObject body) throws IOException {
         HttpsURLConnection con=(HttpsURLConnection)new URL(url).openConnection();
         con.setConnectTimeout(6000);con.setReadTimeout(8000);
-        con.setRequestProperty("User-Agent","JIRSQUADPlayer/4.2.2 (Android)");
+        con.setRequestProperty("User-Agent","MACLOURIER/4.2.2 (Android)");
         try {
         if(body!=null){
             con.setDoOutput(true);
@@ -105,7 +105,7 @@ final class Catalog {
             case "audio.trending":
             case "audio.search":
                 String route=request.getString("opName").equals("audio.trending")?
-                    "trending?limit=16&app_name=JIRSQUADPlayer":"search?limit=25&app_name=JIRSQUADPlayer&query="+q;
+                    "trending?limit=16&app_name=MACLOURIER":"search?limit=25&app_name=MACLOURIER&query="+q;
                 JSONArray src=new JSONObject(read("https://api.audius.co/v1/tracks/"+route)).getJSONArray("data");
                 JSONArray rows=new JSONArray();
                 for(int i=0;i<src.length();i++){
@@ -118,7 +118,7 @@ final class Catalog {
                     rows.put(new JSONObject().put("id","au"+id).put("source","audius").put("title",r.getString("title"))
                         .put("artist",r.getJSONObject("user").getString("name")).put("duration",r.getInt("duration"))
                         .put("cover",art==null?"":art.optString("480x480"))
-                        .put("preview","https://api.audius.co/v1/tracks/"+id+"/stream?app_name=JIRSQUADPlayer"));
+                        .put("preview","https://api.audius.co/v1/tracks/"+id+"/stream?app_name=MACLOURIER"));
                 }
                 return rows.toString();
             case "lyrics.find":

@@ -1,5 +1,5 @@
 // Optional desktop layout regression test. Run with local Playwright, not in the shipped app.
-// Set JIRSQUAD_BROWSER to a compatible Chromium executable when not using Playwright's default.
+// Set MACLOURIER_BROWSER to a compatible Chromium executable when not using Playwright's default.
 "use strict";
 const path = require("node:path");
 const fs = require("node:fs");
@@ -14,7 +14,7 @@ if (process.argv.includes("--stress")) sizes.push([716,540], [851,620], [1101,74
 async function audit() {
   const issues = [], counts = {layouts:0, placeholders:0, interactions:0};
   fs.mkdirSync(out, {recursive:true});
-  const browser = await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER || undefined, args:["--mute-audio"]});
+  const browser = await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER || undefined, args:["--mute-audio"]});
   try {
     for (const [width,height] of sizes) {
       const theme = [640,1440].includes(width) ? "dynamic" : "pearl";

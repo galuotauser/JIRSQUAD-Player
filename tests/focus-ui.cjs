@@ -6,7 +6,7 @@ const root=path.resolve(process.argv[2]||".");
 const out=path.join(root,"build/edition42/focus-ui");
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+ const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
  const errors=[];
  try{
    const p=await browser.newPage({viewport:{width:1920,height:1080}});
@@ -173,7 +173,7 @@ fs.mkdirSync(out,{recursive:true});
    await p.evaluate(()=>switchView("services"));
    await p.check("#coverBackground");
    const art=p.locator("#trackBackdrop img:last-child");
-   assert.equal(await art.getAttribute("src"),"app-icon.png");
+   assert.equal(await art.getAttribute("src"),"app-icon.svg");
    await p.reload();await p.waitForSelector("#launch",{state:"hidden"});
    assert.ok(await p.isChecked("#coverBackground"));
    await p.evaluate(()=>{
@@ -188,7 +188,7 @@ fs.mkdirSync(out,{recursive:true});
    await p.waitForFunction(()=>$("#main").scrollTop>100);
    assert.deepEqual(await art.boundingBox(),before);
    await p.evaluate(()=>{state.current.cover="missing-cover.jpg";updateNowPlaying()});
-   await p.waitForSelector('#trackBackdrop img:last-child[src="app-icon.png"]');
+   await p.waitForSelector('#trackBackdrop img:last-child[src="app-icon.svg"]');
    await p.evaluate(()=>{
      state.current.cover="print-2.jpg";updateNowPlaying();
      state.current.cover="print-5.jpg";updateNowPlaying();

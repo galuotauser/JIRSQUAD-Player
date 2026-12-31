@@ -9,8 +9,10 @@ import sys
 import threading
 import uuid
 
+from app_paths import DATA_ROOT
+
 BASE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
-DATA = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "JIRSQUADPlayer" / "riff"
+DATA = DATA_ROOT / "riff"
 
 
 class Worker:
@@ -28,7 +30,7 @@ class Worker:
         if not node:
             raise RuntimeError("Node.js unavailable")
         tools = folder if bundled else BASE / "build" / "riff-tools"
-        env = dict(os.environ, RIFF_DATA_DIR=str(self.data), JIRSQUAD_TOOLS=str(tools))
+        env = dict(os.environ, RIFF_DATA_DIR=str(self.data), MACLOURIER_TOOLS=str(tools))
         env.pop("NODE_OPTIONS", None)
         proc = subprocess.Popen([node, "--use-system-ca", folder / "worker.js"],
             cwd=folder, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,

@@ -1,6 +1,6 @@
 const {chromium}=require("playwright"),path=require('path'),fs=require('fs');
 (async()=>{
-const assert=require('node:assert/strict'), errors=[];const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:['--mute-audio']});
+const assert=require('node:assert/strict'), errors=[];const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:['--mute-audio']});
 try {
 const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
 const cdp=await p.context().newCDPSession(p);
@@ -13,10 +13,10 @@ await p.route('**/*',r=>{
  if(u.hostname==='i.ytimg.com')return r.fulfill({path:path.resolve(u.pathname.includes('123456789ab')?'print-4.jpg':'print-5.jpg')});
  if(u.hostname!=='appassets.androidplatform.net')return r.abort();
  if(u.pathname.startsWith('/covers/'))return r.fulfill({path:path.resolve('print-'+(Number(u.pathname.at(-1))+1)+'.jpg')});
- const file=path.resolve(process.env.JIRSQUAD_ANDROID_BUILD||'android/build','shared-ui',u.pathname.slice(8));
+ const file=path.resolve(process.env.MACLOURIER_ANDROID_BUILD||'android/build','shared-ui',u.pathname.slice(8));
  return fs.existsSync(file)&&fs.statSync(file).isFile()?r.fulfill({path:file}):r.abort();
 });
-await p.addInitScript(()=>window.Jirsquad={topInset:()=>37,post(raw){
+await p.addInitScript(()=>window.Maclourier={topInset:()=>37,post(raw){
  (window.commands??=[]).push(JSON.parse(raw));
  const {op,id,opName,generation,args}=JSON.parse(raw);
  if(opName==='audio.search'&&args.query==='retry'&&!window.retried){
@@ -24,7 +24,7 @@ await p.addInitScript(()=>window.Jirsquad={topInset:()=>37,post(raw){
    return setTimeout(()=>MobileAudio.reply(id,null,'Сервис отклонил запрос (HTTP 403)'),10);
  }
  if(op==='request')setTimeout(()=>MobileAudio.reply(id,opName==='audio.search'&&args.query==='Высота'?
-   [{id:'au123',source:'audius',title:'Орбита',artist:'Север',duration:120,cover:'print-4.jpg',preview:'https://api.audius.co/v1/tracks/123/stream?app_name=JIRSQUADPlayer'}]:opName==='catalog'?
+   [{id:'au123',source:'audius',title:'Орбита',artist:'Север',duration:120,cover:'print-4.jpg',preview:'https://api.audius.co/v1/tracks/123/stream?app_name=MACLOURIER'}]:opName==='catalog'?
    (['ytmusic','youtube'].includes(args.kind)?[{id:'123456789ab',title:args.query,artist:'Север'}]:
     args.kind==='soundcloud'?[{title:'Сигнал',artist:'Север',cover:'print-2.jpg',external:{soundcloud:'https://soundcloud.com/test/track'}}]:
     args.kind==='apple'?{results:[{trackName:'Тишина',artworkUrl100:'print-5.jpg',artistName:'Север',trackViewUrl:'https://music.apple.com/test'},{trackName:'Лёд',artworkUrl100:'print-7.jpg',artistName:'Север'}]}:

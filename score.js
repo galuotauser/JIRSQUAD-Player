@@ -1,5 +1,5 @@
 "use strict";
-/* JIRSQUAD · Score. The animation clock never drives playback.
+/* MACLOURIER · Score. The animation clock never drives playback.
    All time constants below are specified in physical time, not frame counts. */
 const ScoreMath=(()=>{
   // Step response of an under-damped oscillator. Sample once for CSS/WAAPI;
@@ -645,7 +645,7 @@ const Score=(()=>{
       moveLight((e.clientX-box.x-box.width*.65)*.15,(e.clientY-box.y-box.height*.5)*.24,.23);
     },{passive:true});
     banner.addEventListener("pointerleave",()=>moveLight());
-    window.addEventListener("jirsquad:visibility",e=>{
+    window.addEventListener("maclourier:visibility",e=>{
       nativeVisible=e.detail!==false;visibility();
     });
     document.addEventListener("visibilitychange",visibility);

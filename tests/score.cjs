@@ -9,7 +9,7 @@ const root=path.resolve(__dirname,"..");
 const out=path.join(root,"build/edition422/score-check");
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+  const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
   try{
     const p=await browser.newPage({viewport:{width:1366,height:768}});
     p.setDefaultTimeout(7500);
@@ -89,8 +89,8 @@ fs.mkdirSync(out,{recursive:true});
     assert.ok(reverse.house&&reverse.controls&&reverse.during>0&&reverse.jump<1);
     await p.waitForTimeout(560);
     const vis=await p.evaluate(async()=>{
-      const suspend=()=>window.dispatchEvent(new CustomEvent("jirsquad:visibility",{detail:false}));
-      const restore=()=>window.dispatchEvent(new CustomEvent("jirsquad:visibility",{detail:true}));
+      const suspend=()=>window.dispatchEvent(new CustomEvent("maclourier:visibility",{detail:false}));
+      const restore=()=>window.dispatchEvent(new CustomEvent("maclourier:visibility",{detail:true}));
       suspend();const first=audio.currentTime;
       await new Promise(r=>setTimeout(r,290));
       const suspended={...Score.stats(),raf:vizFrame,clockDelta:audio.currentTime-first,paused:audio.paused};

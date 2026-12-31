@@ -34,7 +34,7 @@ async function measure(browser,root){
   }finally{await page.close()}
 }
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+  const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
   try{
     for(let i=0;i<3;i++)for(const root of (i===1?process.argv.slice(2).reverse():process.argv.slice(2))){
       const result=await measure(browser,root);

@@ -15,7 +15,7 @@ class PresenceTest(unittest.TestCase):
         src = "\n".join(line for line in src.splitlines()
                         if not line.startswith(("using Microsoft.", "using System.Drawing",
                                                 "using System.Windows.Forms", "using System.Net.Http")))
-        pipe = "jirsquad-test-" + uuid.uuid4().hex + "-"
+        pipe = "maclourier-test-" + uuid.uuid4().hex + "-"
         src = (src + HARNESS).replace("discord-ipc-", pipe)
         with tempfile.TemporaryDirectory() as output:
             path = Path(output) / "Test.cs"
@@ -55,7 +55,7 @@ class Harness {
                     Check((string)activity["details"]=="Море");
                     Check((string)activity["state"]=="Маяк");
                     var assets=(Dictionary<string,object>)activity["assets"];
-                    Check((string)assets["large_image"]==(i==1 ? "jirsquad" : "https://i.scdn.co/image/abc"));
+                    Check((string)assets["large_image"]==(i==1 ? "maclourier" : "https://i.scdn.co/image/abc"));
                     Check(assets.ContainsKey("small_image")== (i==3));
                     Check(activity.ContainsKey("buttons")== (i==3 || i==4));
                 } else if (i==2) {
@@ -65,8 +65,8 @@ class Harness {
                     Check((string)activity["state"]=="Пауза · 1:23 · Маяк");
                     var assets=(Dictionary<string,object>)activity["assets"];
                     Check((string)assets["large_image"]=="https://i.scdn.co/image/abc");
-                    Check((string)assets["small_image"]=="jirsquad");
-                    Check((string)assets["small_text"]=="JIRSQUAD PLAYER");
+                    Check((string)assets["small_image"]=="maclourier");
+                    Check((string)assets["small_text"]=="MACLOURIER | МАКЛЮРЬЕР");
                     Check((string)assets["large_text"]=="Ночь");
                     var buttons=(System.Collections.ArrayList)activity["buttons"];
                     var button=(Dictionary<string,object>)buttons[0];

@@ -6,7 +6,7 @@ const path=require("node:path"),fs=require("node:fs"),{pathToFileURL}=require("n
 const root=path.resolve(__dirname,".."),out=path.join(root,"build/edition422/motion-lab");
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+  const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
   try{
     const p=await browser.newPage({viewport:{width:1120,height:760}});
     p.setDefaultTimeout(7500);
@@ -183,9 +183,9 @@ fs.mkdirSync(out,{recursive:true});
     assert.ok(timing.frames>3);assert.equal(timing.writes,0);await clean();
     const hidden=await p.evaluate(()=>{
       $("#fsQueueBtn").click();labClock(85);
-      window.dispatchEvent(new CustomEvent("jirsquad:visibility",{detail:false}));
+      window.dispatchEvent(new CustomEvent("maclourier:visibility",{detail:false}));
       const h={...labInspect(),sleeping:Score.sleeping()};
-      window.dispatchEvent(new CustomEvent("jirsquad:visibility",{detail:true}));
+      window.dispatchEvent(new CustomEvent("maclourier:visibility",{detail:true}));
       return h;
     });
     assert.ok(hidden.sleeping && !hidden.layers && !hidden.masked.length);

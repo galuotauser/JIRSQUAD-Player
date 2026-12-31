@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,"..");
 const out=path.join(root,"build/window-wave","after");
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+  const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
   try {
     const p=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:"reduce"});
     p.setDefaultTimeout(7500);

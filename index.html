@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JIRSQUAD PLAYER — музыкальный плеер</title>
-<link rel="preload" as="image" href="app-icon.png">
+<title>MACLOURIER | МАКЛЮРЬЕР — музыкальный плеер</title>
+<link rel="preload" as="image" href="app-icon.svg">
 <link rel="preload" as="font" type="font/ttf" crossorigin href="fonts/Onest.ttf">
 <link rel="preload" as="font" type="font/ttf" crossorigin href="fonts/LibertinusSerif-Bold.ttf">
 <link rel="stylesheet" href="style.css">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="atlas.css">
 <link rel="stylesheet" href="signal.css">
 <link rel="stylesheet" href="stage.css">
-<link rel="icon" type="image/png" href="app-icon.png">
+<link rel="icon" type="image/svg+xml" href="app-icon.svg">
 <link rel="stylesheet" href="focus.css">
 <link rel="stylesheet" href="folio.css">
 <link rel="stylesheet" href="score.css">
@@ -22,7 +22,7 @@
 <script src="focus.js"></script>
 </head>
 <body>
-<div id="launch" aria-hidden="true"><span><img src="app-icon.png" alt="" width="112" height="112" fetchpriority="high"></span></div>
+<div id="launch" aria-hidden="true"><span><img src="app-icon.svg" alt="" width="112" height="112" fetchpriority="high"></span></div>
 <div hidden inert id="retainedPlaybackBindings"><article class="spotify-card" id="spotifyPanel">
         <div class="spotify-head">
           <div class="spotify-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11"/><path d="M5.5 9c4.3-1.6 9.2-1.3 13 1M6.5 12.5c4-1.3 7.5-1 11 1m-10.2 2.2c3-.9 6.2-.6 9 .9" fill="none" stroke="#101218" stroke-width="1.9" stroke-linecap="round"/></svg></div>
@@ -64,7 +64,7 @@
 <script src="palette.js"></script>
 <script src="studio.js"></script>
 <header id="windowBar">
-  <div class="brand-cap" title="JIRSQUAD PLAYER"><img src="app-icon.png" alt="" width="24" height="24"> JIRSQUAD <span>PLAYER</span></div>
+  <div class="brand-cap" title="MACLOURIER | МАКЛЮРЬЕР"><img src="app-icon.svg" alt="" width="24" height="24"> MACLOURIER <span>| МАКЛЮРЬЕР</span></div>
   <div class="window-separator"></div><span id="windowLabel">Главная</span>
   <div id="topbar">
 
@@ -154,7 +154,7 @@
     <!-- HOME VIEW -->
     <section class="view active" id="view-home">
       <header class="mix-heading surface">
-        <div class="wave-sky" aria-hidden="true"><div class="wave-frame"><img class="sun-mark" src="app-icon.png" alt=""></div></div>
+        <div class="wave-sky" aria-hidden="true"><div class="wave-frame"><img class="sun-mark" src="app-icon.svg" alt=""></div></div>
         <div class="wave-copy">
           <div class="mix-meta"><svg width="25" height="20" viewBox="0 0 25 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 9v2M6 5v10M10 2v16M14 6v8M18 4v12M22 8v4"/></svg><span id="mixKind">Персональный микс</span><span id="waveTime"></span></div>
           <h1>Моя <em>волна</em></h1>
@@ -167,14 +167,14 @@
         </div>
         <figure class="hero-deck">
         <div class="hero">
-          <img id="visualizer" class="logo-icon-img" src="app-icon.png" alt="" fetchpriority="high">
+          <img id="visualizer" class="logo-icon-img" src="app-icon.svg" alt="" fetchpriority="high">
           <button id="waveArtwork" class="beat-surface hidden" title="Открыть трек" aria-label="Открыть трек"></button>
         </div>
           
         </figure>
       </header>
       <div id="homeJump" aria-label="Быстрый доступ">
-        <button id="continueTrack" hidden type="button"><img id="continueCover" data-cover src="app-icon.png" alt=""><span id="continueLabel">Продолжить</span><b id="continueTitle"></b><span class="jump-arrow" aria-hidden="true">›</span></button>
+        <button id="continueTrack" hidden type="button"><img id="continueCover" data-cover src="app-icon.svg" alt=""><span id="continueLabel">Продолжить</span><b id="continueTitle"></b><span class="jump-arrow" aria-hidden="true">›</span></button>
         <button type="button" data-home-view="local"><b>Мои файлы</b><span class="jump-arrow" aria-hidden="true">↗</span></button>
         <div id="homeArtists"></div>
       </div>
@@ -395,7 +395,7 @@
             <span><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 3 2 5-6 4 5"/></svg>Обложка трека на фоне</span>
             <input id="coverBackground" class="switch" type="checkbox" role="switch">
           </label>
-          <p>Если обложки нет, на фоне появится значок JIRSQUAD.</p>
+          <p>Если обложки нет, на фоне появится значок MACLOURIER.</p>
         </article>
         <article class="mode-card" id="sourceSettings">
           <label class="mode-title" for="autoFull"><span><svg class="folio-glyph" data-icon="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 10.4a7.4 7.4 0 1 1-14.8 0 7.4 7.4 0 0 1 14.8 0Z M15.7 15.7 21 21 M6.8 10.4a3.6 3.6 0 0 1 3.6-3.6"/></svg>Искать полные записи</span>
@@ -459,7 +459,7 @@
         </div>
         <textarea id="networkReport" hidden readonly aria-label="Отчёт для копирования"></textarea>
         <details><summary>Совместимость с Zapret</summary>
-          <p>Zapret работает отдельно от плеера и может влиять на соединения других приложений. JIRSQUAD не устанавливает его и не меняет его настройки. Если в системе уже используется Zapret, результаты отражают текущее состояние сети.</p>
+          <p>Zapret работает отдельно от плеера и может влиять на соединения других приложений. MACLOURIER не устанавливает его и не меняет его настройки. Если в системе уже используется Zapret, результаты отражают текущее состояние сети.</p>
         </details>
       </article>
       <article id="waveSettings" class="mode-card">
@@ -522,9 +522,9 @@
   <div id="deckPreview" hidden><button type="button" id="deckQueue">В очереди</button><div id="deckTracks"></div><button id="deckFocus" type="button">На весь экран</button></div>
   <footer id="playerBar" class="surface">
     <button type="button" id="deckToggle" aria-expanded="false" aria-controls="deckPreview" aria-label="Развернуть панель плеера" title="Развернуть панель плеера"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
-    <img id="miniArtWash" src="app-icon.png" alt="" aria-hidden="true">
+    <img id="miniArtWash" src="app-icon.svg" alt="" aria-hidden="true">
     <div class="now-playing">
-      <img id="npCover" class="beat-surface" tabindex="0" role="button" aria-label="Открыть экран воспроизведения" data-cover src="app-icon.png" alt="" title="Открыть обложку на весь экран">
+      <img id="npCover" class="beat-surface" tabindex="0" role="button" aria-label="Открыть экран воспроизведения" data-cover src="app-icon.svg" alt="" title="Открыть обложку на весь экран">
       <div class="np-info">
         <div id="npTitle" class="np-title">Нет трека</div>
         <div id="npArtist" class="np-artist">Выберите трек</div>
@@ -614,10 +614,10 @@
 <div id="fsView" class="hidden" role="dialog" aria-labelledby="fsTitle" aria-owns="fsActions">
   <div class="fs-inner">
     <div class="fs-art-stage"><canvas id="fsStars" aria-hidden="true"></canvas><div id="fsArt" class="beat-surface">
-    <img id="fsCover" data-cover src="app-icon.png" alt="">
+    <img id="fsCover" data-cover src="app-icon.svg" alt="">
     </div></div>
     <div class="fs-meta">
-      <span class="fs-eyebrow"><img alt="" src="app-icon.png" width="22" height="22">Сейчас играет</span>
+      <span class="fs-eyebrow"><img alt="" src="app-icon.svg" width="22" height="22">Сейчас играет</span>
       <h2 id="fsTitle"></h2>
       <p id="fsArtist"></p>
       <span id="fsSource"></span>

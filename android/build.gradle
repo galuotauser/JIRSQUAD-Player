@@ -1,7 +1,8 @@
 plugins { id 'com.android.application' version '8.7.3' }
 
-if (System.getenv('JIRSQUAD_ANDROID_BUILD')) {
-    layout.buildDirectory.set(file(System.getenv('JIRSQUAD_ANDROID_BUILD')))
+def outputPath = System.getenv('MACLOURIER_ANDROID_BUILD') ?: System.getenv('JIRSQUAD_ANDROID_BUILD')
+if (outputPath) {
+    layout.buildDirectory.set(file(outputPath))
 }
 android {
     namespace 'io.jirsquad.player'
@@ -24,7 +25,7 @@ dependencies {
 tasks.register('copyUi', Sync) {
     into layout.buildDirectory.dir('shared-ui')
     from('..') {
-        include '*.css', '*.js', 'index.html', 'app-icon.png', 'horizon.jpg', 'print-*.jpg', 'signal.webp', 'waves/**', 'brands/**', 'fonts/**', 'riff/english.js', 'riff/exports.js', 'tabler.LICENSE.txt', 'riff/*LICENSE*', 'riff/NOTICE.md'
+        include '*.css', '*.js', 'index.html', 'app-icon.svg', 'horizon.jpg', 'print-*.jpg', 'signal.webp', 'waves/**', 'brands/**', 'fonts/**', 'riff/english.js', 'riff/exports.js', 'tabler.LICENSE.txt', 'riff/*LICENSE*', 'riff/NOTICE.md'
         exclude 'smoke.js'
         filteringCharset = 'UTF-8'
         filesMatching('lyrics.js') {

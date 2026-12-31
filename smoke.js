@@ -147,7 +147,8 @@ function lyricSample(text) {
 window.testPlayback = async () => {
   try {
     const check = window.smokeResults;
-    check.appBranding=[$(".brand-cap img"),$(".logo-icon-img")].every(i=>i?.getAttribute("src")===APP_ART && i.complete && i.naturalWidth>0) &&
+    check.appBranding=$(".brand-cap").textContent.trim()==="MACLOURIER | МАКЛЮРЬЕР" &&
+      [$(".brand-cap img"),$(".logo-icon-img")].every(i=>i?.getAttribute("src")===APP_ART && i.complete && i.naturalWidth>0) &&
       $('link[rel="icon"]')?.getAttribute("href")===APP_ART;
     check.launchFinished=!$("#launch") && !document.querySelector("canvas#visualizer");
     check.launchMotion=motionLimited() || ["mark-arrive","launch-out","mark-release"].every(name=>
@@ -915,12 +916,12 @@ async function regression(check){
   $("#discordHideLocal").click();
   $("#discordDetail").value="app";$("#discordDetail").dispatchEvent(new Event("change"));
   const appStatus=presencePayload();
-  check.discordAppOnly=appStatus?.title==="JIRSQUAD PLAYER" && !appStatus.cover && !("start" in appStatus) && !appStatus.trackLink;
+  check.discordAppOnly=appStatus?.title==="MACLOURIER | МАКЛЮРЬЕР" && !appStatus.cover && !("start" in appStatus) && !appStatus.trackLink;
   $("#discordDetail").value="track";$("#discordDetail").dispatchEvent(new Event("change"));
   const current=state.current;
   state.current={...current,source:"spotify",local:false,uri:"spotify:track:0cltVAiU864iUrzTPJfbaM"};
   try{
-    check.spotifyPresencePrivate=presencePayload()?.title==="JIRSQUAD PLAYER";
+    check.spotifyPresencePrivate=presencePayload()?.title==="MACLOURIER | МАКЛЮРЬЕР";
     $("#lyricsBtn").click();
     check.spotifyLyricsPrivate=$("#lyricScroll").textContent.includes("онлайн-поиск текста выключен");
     closeFs();

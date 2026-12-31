@@ -75,7 +75,7 @@ def yandex_track(url):
     match = YANDEX_TRACK.fullmatch(urlsplit(url).path)
     if source(url) != "yandex" or not match:
         raise ValueError("Вставьте публичную ссылку на трек Яндекс Музыки.")
-    request = Request(url, headers={"User-Agent": "JIRSQUADPlayer/4.1", "Accept": "text/html",
+    request = Request(url, headers={"User-Agent": "MACLOURIER/4.1", "Accept": "text/html",
                                     "Accept-Language": "ru,en;q=0.8"})
     with build_opener(PublicOnly()).open(request, timeout=9) as response:
         body = response.read(MAX_BYTES + 1)
@@ -99,7 +99,7 @@ _buzz_lock = Lock()
 
 def soundcloud_trends(refresh=False):
     global _buzz_cache
-    token = os.environ.get("JIRSQUAD_SOUNDCLOUD_TOKEN", "").strip()
+    token = os.getenv("MACLOURIER_SOUNDCLOUD_TOKEN", os.getenv("JIRSQUAD_SOUNDCLOUD_TOKEN", "")).strip()
     result = dict(status="unavailable", tracks=[], updated=0, cached=False)
     if not token:
         return result
@@ -287,7 +287,7 @@ def public_playlist(url):
         raise ValueError("Вставьте ссылку на плейлист Яндекс Музыки.")
     elif platform == "vk" and not re.search(r"/(?:music|audio|playlist|audios)", parsed.path):
         raise ValueError("Вставьте ссылку на музыкальный плейлист VK.")
-    req = Request(url, headers={"User-Agent": "JIRSQUADPlayer/2.1", "Accept": "text/html",
+    req = Request(url, headers={"User-Agent": "MACLOURIER/2.1", "Accept": "text/html",
                                 "Accept-Language": "ru,en;q=0.8"})
     with build_opener(PublicOnly()).open(req, timeout=9) as res:
         data = res.read(MAX_BYTES + 1)

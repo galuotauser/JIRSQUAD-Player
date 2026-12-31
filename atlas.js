@@ -64,12 +64,12 @@ const Atlas = (() => {
     return out;
   }
   function encodeLook(name,settings){
-    return JSON.stringify({format:"jirsquad-theme",version:1,name:name.trim().slice(0,32)||"Мой образ",look:snapshot(settings)},null,2);
+    return JSON.stringify({format:"maclourier-theme",version:1,name:name.trim().slice(0,32)||"Мой образ",look:snapshot(settings)},null,2);
   }
   function decodeLook(text){
     if(text.length>65536)throw Error("Файл темы слишком большой.");
     const data=JSON.parse(text);
-    if(data?.format!=="jirsquad-theme" || data.version!==1 || typeof data.name!=="string" ||
+    if(!["maclourier-theme","jirsquad-theme"].includes(data?.format) || data.version!==1 || typeof data.name!=="string" ||
       !data.name.trim() || data.name.length>32 || !Object.hasOwn(data.look??{},"theme"))throw Error("Несовместимый формат темы.");
     const look=snapshot(data.look);
     if(Object.keys(data.look).some(k=>!Object.hasOwn(look,k) || data.look[k]!==look[k]))
@@ -115,7 +115,7 @@ const Atlas = (() => {
   }
   function updateArt(){
     const cover=$("#npCover"), wash=$("#miniArtWash");
-    const uri=cover?.getAttribute("src")||"app-icon.png";
+    const uri=cover?.getAttribute("src")||"app-icon.svg";
     if(wash && wash.getAttribute("src")!==uri)wash.src=uri;
   }
   function progress(){} // Mini mode now uses only the native progress line.

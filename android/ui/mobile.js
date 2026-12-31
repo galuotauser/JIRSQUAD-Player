@@ -1,11 +1,11 @@
 'use strict';
 document.documentElement.classList.add('phone');
-document.documentElement.style.setProperty('--safe-top',(window.Jirsquad?.topInset?.()||0)+'px');
+document.documentElement.style.setProperty('--safe-top',(window.Maclourier?.topInset?.()||0)+'px');
 window.MobileAudio = (() => {
   const events=new EventTarget(), files=new Map(), pending=new Map();
   let generation=0, serial=0, position=0, volume=1, muted=false;
   const emit=type=>events.dispatchEvent(new Event(type));
-  const send=(op,args={})=>window.Jirsquad?.post(JSON.stringify({op,generation,...args}));
+  const send=(op,args={})=>window.Maclourier?.post(JSON.stringify({op,generation,...args}));
   let queueKey='',nativeRows=[];
   function queueData(){
     const playable=t=>t && (files.has(t.id)||t.source==='audius'&&fullSource(t));

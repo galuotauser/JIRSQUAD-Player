@@ -1,4 +1,4 @@
-/* JIRSQUAD / Folio. An album sleeve, its liner notes and a compact tape transport.
+/* MACLOURIER / Folio. An album sleeve, its liner notes and a compact tape transport.
    The selected accent tints the whole palette. Artwork adds reflected light. */
 @property --air-main {syntax:"<color>";inherits:true;initial-value:#ad6844}
 @property --air-edge {syntax:"<color>";inherits:true;initial-value:#49515c}
@@ -36,10 +36,10 @@ body[data-scheme=light]{
   --disc-shadow:0 2px 6px #4e423516;
   --shade-ink:#393b42;
 }
-body[data-scheme=light] :is(#launch,.brand-cap,.fs-eyebrow) img{filter:brightness(.13)}
+#windowBar .brand-cap{white-space:nowrap}
 /* Give the original mark an ink backing. Filtering the whole image would
    darken its backing too, losing the mark on the paper theme. */
-body[data-scheme=light] #app #playerBar #npCover[src="app-icon.png"],
+body[data-scheme=light] #app #playerBar #npCover[src="app-icon.svg"],
 body[data-scheme=light] #app img.app-art,body[data-scheme=light] #fsView img.app-art{
   filter:none;background-color:var(--text)
 }
@@ -51,6 +51,10 @@ body:not(.mini-mode)[data-font=onest] #windowBar{
 }
 body:not(.mini-mode)[data-font=onest] #windowBar .brand-cap{
   font-family:var(--mark);letter-spacing:-.045em;font-size:clamp(12px,1vw,16px);font-weight:770;
+}
+@media(min-width:1301px){
+  body:not(.mini-mode)[data-font=onest] #windowBar .brand-cap{font-size:min(16px,1.3vw - 6.7px)}
+  body:not(.mini-mode) #windowBar .brand-cap span{display:inline;color:var(--quiet)}
 }
 body:not(.mini-mode) #windowBar .brand-cap img{width:32px;height:32px;margin-right:2px}
 body:not(.mini-mode)[data-font=onest] #windowBar .search-box.surface{
@@ -101,7 +105,7 @@ body[data-font=onest] #main .wave-sky::after{
   background:linear-gradient(90deg,#0d0e10fa 0%,#121214b3 30%,#090a0d26 55%,transparent 73%),
     linear-gradient(0deg,#08090c33,transparent 58%);
 }
-body[data-font=onest] #app #main .wave-frame .sun-mark{width:8.6%}
+body[data-font=onest] #app #main .wave-frame .sun-mark{width:7.2%;opacity:1;filter:none}
 body[data-font=onest] #app #main .mix-heading h1{
   color:#fff9ef;font-family:var(--display);font-size:clamp(52px,6.15vw,118px);font-weight:400;
   margin:clamp(6px,1.4vh,18px) 0 10px -.028em;letter-spacing:-.068em;line-height:1;
@@ -475,7 +479,7 @@ body:is(.game-mode,.score-economy) #app #main .track-card .tc-cover-wrap{box-sha
 @media(min-width:1450px){
   body[data-font=onest]:not(.mini-mode) #app #playerBar #npTitle{font-size:16px}
 }
-@media(max-width:1020px){
+@media(max-width:1170px){
   body:not(.mini-mode)[data-font=onest] #windowBar .brand-cap{font-size:0;gap:0;letter-spacing:0}
 }
 @media(max-width:900px),(max-height:610px){
@@ -839,7 +843,6 @@ body.mini-mode #toasts{bottom:8px;max-width:var(--menu-width-limit)}
 body:not(.mini-mode) #windowBar .search-box{min-width:0}
 body:not(.mini-mode) #windowBar #searchInput{min-width:0}
 @media(max-width:1300px){
-  body:not(.mini-mode)[data-font=onest] #windowBar .brand-cap{font-size:0;gap:0}
   body:not(.mini-mode) #windowBar #topbar{left:auto;right:166px;transform:translateY(-50%);width:calc(100% - 225px);max-width:590px}
   body:not(.mini-mode).app-fullscreen #windowBar #topbar{left:60px;right:auto;width:calc(100% - 75px)}
   body[data-font=onest] #app #main #view-services .modes{grid-template-columns:1fr}

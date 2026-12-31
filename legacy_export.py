@@ -55,21 +55,21 @@ def open_app_window(url):
 def export_previous_library():
     """Opt-in, single-page export from the previous Chrome/Edge origin."""
     route = "/export/" + secrets.token_urlsafe(24)
-    html = """<!doctype html><meta charset="utf-8"><title>JIRSQUAD PLAYER</title>
+    html = """<!doctype html><meta charset="utf-8"><title>MACLOURIER | МАКЛЮРЬЕР</title>
     <style>body{font:18px system-ui;background:#0d0e12;color:white;margin:10vw}
     button{padding:14px 18px;font:inherit;border:0;border-radius:20px;cursor:pointer;background:#d4fc73}</style>
     <h1>Перенос медиатеки</h1><p>Лайки, история и плейлисты из прежней версии. Без данных входа и аудиофайлов.</p>
     <button>Сохранить JSON</button><p id="result"></p>
     <script>
     document.querySelector("button").onclick=function(){
-      const data={format:"jirsquad-library-1"};
+      const data={format:"maclourier-library-1"};
       for (const key of ["liked","history","playlists"]) data[key]=JSON.parse(localStorage.getItem("nw_"+key)||"[]");
       if(!data.liked.length&&!data.history.length&&!data.playlists.length){
         document.querySelector("#result").textContent="В этом профиле нет записей. Убедитесь, что выбрали ту же версию плеера.";return;
       }
       const a=document.createElement("a");
       a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
-      a.download="jirsquad-library.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+      a.download="maclourier-library.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
       document.querySelector("#result").textContent="В новом плеере: Настройки → Моя медиатека → Загрузить JSON.";
     };
     </script>""".encode()

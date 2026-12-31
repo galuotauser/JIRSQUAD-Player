@@ -17,7 +17,7 @@ def normalized(value):
 
 def get_json(host, path, **params):
     url = "https://" + host + "/" + path + "?" + urlencode(params)
-    req = Request(url, headers={"User-Agent": "JIRSQUADPlayer/2.2", "Accept": "application/json"})
+    req = Request(url, headers={"User-Agent": "MACLOURIER/2.2", "Accept": "application/json"})
     with urlopen(req, timeout=8) as response:
         payload = json.loads(response.read(4000000))
     if not isinstance(payload, dict) or payload.get("error"):

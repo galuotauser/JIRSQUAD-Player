@@ -32,7 +32,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='JIRSQUADPlayer',
+    name='MACLOURIER',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

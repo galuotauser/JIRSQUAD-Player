@@ -22,8 +22,8 @@ HLS = {
     "dist/hls.min.js": ("hls.min.js", "e5753b10fc65eae35f21883e684d22c43ce66de968d35166792585b9b8a3f1a2"),
     "LICENSE": ("hls.LICENSE.txt", "ca8773cf798c7ed997d4dd7c8e23c348699f8d5b7462636694cc14de6cda12db"),
 }
-BUNDLE = [*SDK.values(), "hls.min.js", "hls.LICENSE.txt", "JIRSQUAD PLAYER.exe"]
-ASSETS = ["horizon.jpg", *(f"print-{i}.jpg" for i in range(1,11)), "palette.js", "local-playback.js", "app-icon.ico", "window-icon.ico", "app-icon.png", "tabler.LICENSE.txt", "cinema.css", "cinema.js", "atlas.css", "atlas.js", "local-media.js", "provider-links.js", "music-index.js", "index.html", "style.css", "wave.js", "app.js", "integrations.js", "smoke.js",
+BUNDLE = [*SDK.values(), "hls.min.js", "hls.LICENSE.txt", "MACLOURIER.Host.exe"]
+ASSETS = ["horizon.jpg", *(f"print-{i}.jpg" for i in range(1,11)), "palette.js", "local-playback.js", "app-icon.ico", "window-icon.ico", "app-icon.svg", "app-icon.png", "tabler.LICENSE.txt", "cinema.css", "cinema.js", "atlas.css", "atlas.js", "local-media.js", "provider-links.js", "music-index.js", "index.html", "style.css", "wave.js", "app.js", "integrations.js", "smoke.js",
           "studio.js", "studio.css", "lyrics.js", "lyrics.css", "riff/exports.js", "riff/english.js", "library.js", "effects.js", "spotify_hub.js", "record_finder.js",
           "signal.css", "stage.css", "signal.webp", "signal.js"]
 ASSETS.extend(["focus.js", "focus.css", "folio.css", "score.css", "score.js", "waves/indigo.png",
@@ -57,7 +57,7 @@ def build():
         path = BIN / dest
         if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             path.write_bytes(download("https://cdn.jsdelivr.net/npm/hls.js@1.5.13/" + url, digest))
-    output = BIN / "JIRSQUAD PLAYER.exe"
+    output = BIN / "MACLOURIER.Host.exe"
     src = ROOT / "DesktopHost.cs"
     reader = ROOT / "PlaylistView.cs"
     if not output.is_file() or output.stat().st_mtime < max(src.stat().st_mtime, reader.stat().st_mtime, (ROOT / "window-icon.ico").stat().st_mtime):

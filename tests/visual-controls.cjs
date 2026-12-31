@@ -5,7 +5,7 @@ const path=require("node:path"),fs=require("node:fs"),{pathToFileURL}=require("n
 const out=path.resolve("build/personal-check");
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+  const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
   try{
     const p=await browser.newPage({viewport:{width:1440,height:910},reducedMotion:"reduce"});
     const errors=[];

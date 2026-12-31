@@ -17,16 +17,16 @@ using System.Web.Script.Serialization;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-[assembly: System.Reflection.AssemblyTitle("JIRSQUAD PLAYER")]
-[assembly: System.Reflection.AssemblyProduct("JIRSQUAD PLAYER")]
-[assembly: System.Reflection.AssemblyCompany("JIRSQUAD")]
+[assembly: System.Reflection.AssemblyTitle("MACLOURIER | МАКЛЮРЬЕР")]
+[assembly: System.Reflection.AssemblyProduct("MACLOURIER | МАКЛЮРЬЕР")]
+[assembly: System.Reflection.AssemblyCompany("MACLOURIER")]
 [assembly: System.Reflection.AssemblyFileVersion("4.2.2.0")]
 
 internal sealed class Presence : IDisposable {
     NamedPipeClientStream pipe;
     string application;
     // The Rich Presence image key belongs to the configured Discord application.
-    const string PlayerImageKey = "jirsquad";
+    const string PlayerImageKey = "maclourier";
     bool skipPlayerImage;
     readonly SemaphoreSlim busy = new SemaphoreSlim(1,1);
     readonly JavaScriptSerializer json = new JavaScriptSerializer();
@@ -134,9 +134,9 @@ internal sealed class Presence : IDisposable {
                     if(!skipPlayerImage) {
                         if(hasCover)
                             activity["assets"]=new {large_image=cover,large_text=artText,
-                                small_image=PlayerImageKey,small_text="JIRSQUAD PLAYER"};
+                                small_image=PlayerImageKey,small_text="MACLOURIER | МАКЛЮРЬЕР"};
                         else
-                            activity["assets"]=new {large_image=PlayerImageKey,large_text=String.IsNullOrWhiteSpace(album)?"JIRSQUAD PLAYER":artText};
+                            activity["assets"]=new {large_image=PlayerImageKey,large_text=String.IsNullOrWhiteSpace(album)?"MACLOURIER | МАКЛЮРЬЕР":artText};
                     }
                     if(!paused && msg.ContainsKey("start") && msg.ContainsKey("end") && Convert.ToInt64(msg["end"])>Convert.ToInt64(msg["start"]))
                         activity["timestamps"]=new { start=msg["start"], end=msg["end"] };
@@ -362,7 +362,7 @@ internal sealed class PlayerHost : Form {
         {"personal.css","text/css; charset=utf-8"}, {"listening.js","text/javascript; charset=utf-8"},
         {"workshop.js","text/javascript; charset=utf-8"},
         {"waves/indigo.png","image/png"}, {"brands/deezer.png","image/png"},
-        {"index.html","text/html; charset=utf-8"}, {"app-icon.png","image/png"}, {"style.css","text/css; charset=utf-8"},
+        {"index.html","text/html; charset=utf-8"}, {"app-icon.svg","image/svg+xml"}, {"app-icon.png","image/png"}, {"style.css","text/css; charset=utf-8"},
         {"spotify_hub.js","text/javascript; charset=utf-8"}, {"record_finder.js","text/javascript; charset=utf-8"},
         {"lyrics.js","text/javascript; charset=utf-8"}, {"lyrics.css","text/css; charset=utf-8"},
         {"local-media.js","text/javascript; charset=utf-8"},
@@ -643,7 +643,7 @@ internal sealed class PlayerHost : Form {
             var menu=new ContextMenuStrip { ShowImageMargin=false,ShowCheckMargin=false,
                 Renderer=trayStyle,AutoSize=false };
             trayStyle.logo=trayIcon ?? Icon;
-            menu.Items.Add(new ToolStripLabel("JIRSQUAD PLAYER"){Name="brand"});
+            menu.Items.Add(new ToolStripLabel("MACLOURIER | МАКЛЮРЬЕР"){Name="brand"});
             deck=new TrayDeck(trayStyle,delegate(string action){
                 if(Core!=null && Core.Source==Origin)
                     Core.PostWebMessageAsJson(json.Serialize(new {trayAction=action}));
@@ -690,7 +690,7 @@ internal sealed class PlayerHost : Form {
         if (lastVisualState == visible) return;
         lastVisualState=visible;
         try {
-            await Core.ExecuteScriptAsync("window.dispatchEvent(new CustomEvent('jirsquad:visibility',{detail:"+
+            await Core.ExecuteScriptAsync("window.dispatchEvent(new CustomEvent('maclourier:visibility',{detail:"+
                 (visible?"true":"false")+"}))");
         } catch (InvalidOperationException) { lastVisualState=null; }
           catch (System.Runtime.InteropServices.COMException) { lastVisualState=null; }
@@ -710,7 +710,7 @@ internal sealed class PlayerHost : Form {
         Padding=new Padding(Rim);
         Resize+=delegate { RefreshWindowFrame(); ApplyInterfaceZoom(); };
         if (args.Length>1) temporary=args[1];
-        Text="JIRSQUAD PLAYER";
+        Text="MACLOURIER | МАКЛЮРЬЕР";
         BackColor=Color.FromArgb(11,12,16);
         StartPosition=FormStartPosition.CenterScreen;
         AutoScaleMode=AutoScaleMode.Dpi;
@@ -858,7 +858,7 @@ internal sealed class PlayerHost : Form {
     async void Initialize(object sender,EventArgs args) {
         try {
             string profile=Isolated ? Path.Combine(temporary,"profile") :
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"JIRSQUADPlayer","desktop");
+                Path.Combine(Environment.GetEnvironmentVariable("MACLOURIER_DATA"),"desktop");
             var env=await CoreWebView2Environment.CreateAsync(null,profile);
             await view.EnsureCoreWebView2Async(env);
             ApplyInterfaceZoom();
@@ -1036,7 +1036,7 @@ internal sealed class PlayerHost : Form {
                     "worker-src 'self' blob:; frame-src https://sdk.scdn.co https://*.spotify.com; connect-src 'self' blob: https: wss://*.spotify.com; base-uri 'none'; object-src 'none'";
                 e.Response=Core.Environment.CreateWebResourceResponse(new MemoryStream(File.ReadAllBytes(path),false),200,"OK",headers);
             } else if ((!Testing || previewCheck) && System.Text.RegularExpressions.Regex.IsMatch(route,@"^api/full/[a-f0-9]{48}$")) {
-                int port=int.Parse(Environment.GetEnvironmentVariable("JIRSQUAD_AUDIO_PORT"));
+                int port=int.Parse(Environment.GetEnvironmentVariable("MACLOURIER_AUDIO_PORT"));
                 var target=new Uri("http://127.0.0.1:"+port+"/"+route.Substring(9));
                 string range=e.Request.Headers.Contains("Range") ? e.Request.Headers.GetHeader("Range") : "";
                 var response=await GetMedia(target,range,true);
@@ -1062,12 +1062,13 @@ internal sealed class PlayerHost : Form {
             await Task.Delay(5200);
             string result=await Core.ExecuteScriptAsync("({scale:Number(getComputedStyle(document.documentElement).zoom)===1.25,"+
                 "desktop:location.origin==='https://jirsquad.invalid',"+
+                "brand:document.title.startsWith('MACLOURIER | МАКЛЮРЬЕР') && document.querySelector('.brand-cap img').naturalWidth>0,"+
                 "home:!!document.querySelector('#view-home.active'),ready:document.readyState==='complete',"+
                 "noSmoke:!window.__smoke,clean:!remote.account && !remote.connected && !uiSettings.discord,"+
                 "version:document.querySelector('#releaseLabel').textContent==='4.2.2',"+
                 "loginReady:!document.querySelector('#spotifyConnectBtn').disabled})");
             File.WriteAllText(Path.Combine(temporary,"startup.json"),result);
-            if(Environment.GetEnvironmentVariable("JIRSQUAD_TEST_SNAPSHOT")=="1"){
+            if(Environment.GetEnvironmentVariable("MACLOURIER_TEST_SNAPSHOT")=="1"){
                 using(var output=File.OpenWrite(Path.Combine(temporary,"startup.png")))
                     await Core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, output);
             }

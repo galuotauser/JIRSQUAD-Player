@@ -5,7 +5,7 @@ const DATA_DIR=process.env.RIFF_DATA_DIR;
 if(!DATA_DIR)throw Error('Missing private data directory');
 const local=name=>path.join(DATA_DIR,name);
 function resolveBinary(name){
- const file=path.join(process.env.JIRSQUAD_TOOLS,name+'.exe');
+ const file=path.join(process.env.MACLOURIER_TOOLS,name+'.exe');
  return fs.existsSync(file)?file:null;
 }
 module.exports={

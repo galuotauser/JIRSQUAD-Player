@@ -12,7 +12,7 @@ const desktop = (() => {
     else pending.resolve(result);
   });
   return (op, args = {}, timeout = 25000) => new Promise((resolve, reject) => {
-    if (!web) return reject(new Error("Запустите JIRSQUAD PLAYER через start.bat или приложение Windows."));
+    if (!web) return reject(new Error("Запустите MACLOURIER | МАКЛЮРЬЕР через start.bat или приложение Windows."));
     const id = crypto.randomUUID();
     const timer = setTimeout(() => {
       calls.delete(id);
@@ -206,7 +206,7 @@ function loadSpotifySdk(){
     window.onSpotifyWebPlaybackSDKReady=async ()=>{
       if (done || epoch!==remote.epoch) return;
       try {
-        player=new Spotify.Player({name:"JIRSQUAD PLAYER", volume:audio.muted ? 0 : audio.volume,
+        player=new Spotify.Player({name:"MACLOURIER | МАКЛЮРЬЕР", volume:audio.muted ? 0 : audio.volume,
           getOAuthToken:async cb=>cb(epoch===remote.epoch ? await ensureSpotifyToken().catch(()=>null)||"" : "")});
         player.addListener("ready", ({device_id})=>{
           if (done || epoch!==remote.epoch) return;
@@ -368,7 +368,7 @@ function presencePayload(){
       activeSequence!==playSequence || (!state.sdkActive && (audio.ended || audio.error)))return null;
   if(uiSettings.discordHideLocal===true && (t.local || playingSource?.local))return null;
   if(uiSettings.discordDetail==="app" || t.source==="spotify")
-    return {clientId,title:"JIRSQUAD PLAYER",artist:"Слушает музыку",paused:false,cover:"",position:""};
+    return {clientId,title:"MACLOURIER | МАКЛЮРЬЕР",artist:"Слушает музыку",paused:false,cover:"",position:""};
   const {cur,dur}=getProgress(), now=Date.now();
   const paused=!state.playing || (!state.sdkActive && (audio.paused || audio.readyState<3));
   const start=Math.round(now/1000-cur);
@@ -517,7 +517,7 @@ function initNetworkSettings(){
     }finally{
       run.disabled=false;run.textContent="Проверить снова";
     }
-    report.value=["JIRSQUAD Player "+$("#releaseLabel").textContent+" · Windows",status.textContent,
+    report.value=["MACLOURIER | МАКЛЮРЬЕР "+$("#releaseLabel").textContent+" · Windows",status.textContent,
       "Поиск по запросу Bach. Воспроизведение не проверялось.",
       ...rows.map(({label,kind,result,time})=>[label,kind,result,time].map(el=>el.textContent).filter(Boolean).join(" · "))].join("\n");
     copy.disabled=false;

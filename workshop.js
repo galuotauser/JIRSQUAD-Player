@@ -63,7 +63,7 @@ const Workshop=(()=>{
       if(config.playing)slideshow();else display(config.active);
     }).catch(()=>toast("Не удалось открыть сохранённые обои"));
     let hidden=false;
-    window.addEventListener("jirsquad:visibility",e=>{
+    window.addEventListener("maclourier:visibility",e=>{
       if(e.detail===false){hidden=true;return;}
       if(hidden && config.welcome)welcome();
       hidden=false;
@@ -287,7 +287,7 @@ const Workshop=(()=>{
     if(screen.track!==t || !screen.ready){
       screen.track=t;screen.ready=true;
       $("#lockTitle").textContent=t?.title||"Моя волна";
-      $("#lockArtist").textContent=t?.artist||"JIRSQUAD PLAYER";
+      $("#lockArtist").textContent=t?.artist||"MACLOURIER | МАКЛЮРЬЕР";
       setCover($("#lockArt"),t);
     }
     if(screen.playing!==state.playing){

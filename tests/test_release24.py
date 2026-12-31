@@ -82,7 +82,7 @@ class AudiusTests(unittest.TestCase):
         track = audio_catalog.public_track(self.item)
         self.assertEqual(track["duration"], 362)
         self.assertEqual(track["external"]["audius"], "https://audius.co/artist/music")
-        self.assertEqual(track["preview"],"https://api.audius.co/v1/tracks/QxamW/stream?app_name=JIRSQUADPlayer")
+        self.assertEqual(track["preview"],"https://api.audius.co/v1/tracks/QxamW/stream?app_name=MACLOURIER")
 
     def test_unavailable_never_offered(self):
         for overrides in [dict(is_streamable=False),dict(is_stream_gated=True),dict(is_unlisted=True),

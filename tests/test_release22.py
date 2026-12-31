@@ -18,7 +18,7 @@ class AppDefaults(unittest.TestCase):
         self.assertFalse(cfg.pop("connected"))
         self.assertEqual(cfg, desktop.default_app_ids())
 
-    @patch.dict("os.environ", {"JIRSQUAD_SPOTIFY_CLIENT_ID": "", "JIRSQUAD_DISCORD_APP_ID": ""})
+    @patch.dict("os.environ", {"MACLOURIER_SPOTIFY_CLIENT_ID": "", "MACLOURIER_DISCORD_APP_ID": ""})
     def test_missing_blank_and_legacy_configs(self):
         with tempfile.TemporaryDirectory() as output:
             here = Path(output)

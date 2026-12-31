@@ -54,7 +54,7 @@ def metadata(value):
         # Only Spotify's public oEmbed API is contacted, even for short links.
         # Never follow account redirects or execute the returned HTML.
         client.request("GET", "/oembed?" + urlencode({"url": direct["url"]}),
-                       headers={"User-Agent": "JIRSQUADPlayer/2.4", "Accept": "application/json"})
+                       headers={"User-Agent": "MACLOURIER/2.4", "Accept": "application/json"})
         response = client.getresponse()
         if response.status == 429:
             raise ValueError("Spotify временно ограничил запросы. Повторите позже.")

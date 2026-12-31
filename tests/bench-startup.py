@@ -1,4 +1,4 @@
-"""Compare local EXE startup in clean JIRSQUAD profiles (no real user data).
+"""Compare local EXE startup in clean MACLOURIER profiles (no real user data).
 Usage: python -B tests/bench-startup.py <before.exe> <after.exe> --runs 3
 
 Elapsed time includes the same fixed wait in --startup-check. Aggregate

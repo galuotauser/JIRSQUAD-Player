@@ -2,7 +2,7 @@
 const {chromium}=require("playwright"),assert=require("node:assert/strict");
 const path=require("node:path"),fs=require("node:fs"),{pathToFileURL}=require("node:url");
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.JIRSQUAD_BROWSER,args:["--mute-audio"]});
+  const browser=await chromium.launch({executablePath:process.env.MACLOURIER_BROWSER,args:["--mute-audio"]});
   const out=path.resolve("build/personal-check");
   fs.mkdirSync(out,{recursive:true});
   try{
@@ -17,7 +17,7 @@ const path=require("node:path"),fs=require("node:fs"),{pathToFileURL}=require("n
     });
     const shot=name=>p.screenshot({path:path.join(out,name+".png"),style:"#toasts{visibility:hidden}"});
     const restore=()=>p.evaluate(()=>{
-      for(const detail of [false,true,true])window.dispatchEvent(new CustomEvent("jirsquad:visibility",{detail}));
+      for(const detail of [false,true,true])window.dispatchEvent(new CustomEvent("maclourier:visibility",{detail}));
     });
     await p.goto(pathToFileURL(path.resolve("index.html")).href);
     await p.click("#unlockPlayer");

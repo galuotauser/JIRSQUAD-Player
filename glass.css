@@ -57,7 +57,7 @@ body[data-theme=amoled] #ambient canvas.visible{opacity:.16}
 .surface.lit::after{opacity:1}
 #launch span{position:relative}
 #launch.loaded span::after{
-  content:"";position:absolute;inset:0;pointer-events:none;mask:url(app-icon.png) center/contain no-repeat;
+  content:"";position:absolute;inset:0;pointer-events:none;mask:url(app-icon.svg) center/contain no-repeat;
   background:linear-gradient(112deg,transparent 40%,color-mix(in srgb,var(--accent2) 42%,transparent) 47%,var(--glint) 50%,transparent 58%) 100% 0/300% 100% no-repeat;
   animation:polish .46s ease-in-out both;mix-blend-mode:screen
 }

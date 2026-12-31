@@ -19,6 +19,7 @@ node_modules/
 *.db
 *.sqlite*
 /JIRSQUAD_*.md
+/MACLOURIER_*.md
 /screenshot.png
 /android/build/
 /android/.gradle/

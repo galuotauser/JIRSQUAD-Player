@@ -1,5 +1,5 @@
 "use strict";
-/* ================= JIRSQUAD PLAYER ================= */
+/* ================= MACLOURIER | МАКЛЮРЬЕР ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const audio = window.MobileAudio || $("#audio");
@@ -182,7 +182,7 @@ function closeModal(){
 modalRoot.addEventListener("cancel",e=>{e.preventDefault();closeModal();});
 
 /* ---------- Рендер треков ---------- */
-const APP_ART="app-icon.png";
+const APP_ART="app-icon.svg";
 const unavailableCovers=new Set();
 const fileArt=new Map();
 // Spotify playlist embeds supply track URIs without album art. Resolve just
@@ -499,7 +499,7 @@ async function providerPanel(id,term,link=null){
   result.replaceChildren();
   const panel=document.createElement("article");
   panel.className="provider-panel";
-  const tag=document.createElement("p");tag.className="hub-tag";tag.textContent="Открывается вне JIRSQUAD";
+  const tag=document.createElement("p");tag.className="hub-tag";tag.textContent="Открывается вне MACLOURIER";
   const title=document.createElement("h3");title.textContent=provider.name;
   const desc=document.createElement("p");desc.className="muted";
   desc.textContent=link?"Откроется в браузере. Доступ и воспроизведение определяет сама площадка.":
@@ -1640,7 +1640,7 @@ function bindQueue(list){
     drag={index,queue:state.queue,track:state.queue[index]};
     item.classList.add("moving");
     e.dataTransfer.effectAllowed="move";
-    e.dataTransfer.setData("application/x-jirsquad-index",String(index));
+    e.dataTransfer.setData("application/x-maclourier-index",String(index));
   });
   for(const name of ["dragenter","dragover","dragleave","drop"])list.addEventListener(name,e=>{
     if(!drag)return;
@@ -2380,7 +2380,7 @@ async function importLibrary(event){
   try {
     if (file.size>12*1024*1024) throw Error();
     const data=JSON.parse(await file.text());
-    if (data.format!=="jirsquad-library-1" || ![data.liked,data.history,data.playlists].every(Array.isArray)) throw Error();
+    if (!["maclourier-library-1","jirsquad-library-1"].includes(data.format) || ![data.liked,data.history,data.playlists].every(Array.isArray)) throw Error();
     function sanitize(t){
       if (!t || typeof t.source!=="string" || !Object.hasOwn(SRC_LABEL,t.source) || !t.id || typeof t.title!=="string") return null;
       const clean={source:t.source,id:String(t.id),title:t.title, artist:String(t.artist||""),album:String(t.album||""),
@@ -2728,7 +2728,7 @@ function initUi(){
   };
   $("#clearHistoryBtn").onclick=()=>{
     if(!state.history.length){toast("История уже пуста");return;}
-    showModal('<h3>Очистить историю?</h3><p>Удалятся записи о прослушивании в JIRSQUAD и их счётчики. Лайки и плейлисты останутся.</p>'+
+    showModal('<h3>Очистить историю?</h3><p>Удалятся записи о прослушивании в MACLOURIER и их счётчики. Лайки и плейлисты останутся.</p>'+
       '<div class="row"><button class="btn-ghost" data-action="close-modal">Отмена</button><button id="confirmHistory" class="btn-primary">Очистить</button></div>');
     $("#confirmHistory").onclick=()=>{
       const keys=["nw_history","nw_listens"], saved=keys.map(k=>[k,localStorage.getItem(k)]);

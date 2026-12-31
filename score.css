@@ -20,7 +20,7 @@
 .score-echo {opacity:0}
 .score-glint {
   opacity:0;
-  mask:url("app-icon.png") center/contain no-repeat;
+  mask:url("app-icon.svg") center/contain no-repeat;
   background:linear-gradient(112deg,transparent 37%,#ffffff32 44%,#fff 49%,#fff 51%,#ffffff32 56%,transparent 63%) 125% 50% / 350% 100% no-repeat;
   mix-blend-mode:screen;
 }
