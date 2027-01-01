@@ -42,6 +42,20 @@ async function readPlaylist(args){
    duration:Math.round(Number(t.duration)||0),cover:text(t.cover||t.thumbnail,2048),url:text(t.url,2048)
  })).filter(t=>t.title)};
 }
+async function search(a){
+ const query=text(a.query,180);
+ if(!query)return [];
+ const songs=await e.ytmusicSearch(query,{limit:20,timeoutMs:4000,maxRetries:0,fallback:false});
+ const source=songs.length?'youtubeMusic':'youtube';
+ const rows=songs.length?songs:await e.directYoutubeSearch(query,true,20);
+ return rows.filter(t=>/^[\w-]{11}$/.test(t.id)&&t.title&&t.artist).map(t=>{
+   const {artist,title}=songs.length?t:e.parseSmartArtistAndTitle(t.title,t.artist);
+   return {id:source+':'+t.id,riffId:t.id,source,title:text(title),artist:text(artist),
+     album:text(t.album),duration:Number(t.duration)||0,preview:'',
+     cover:'https://i.ytimg.com/vi/'+t.id+'/hqdefault.jpg',
+     external:{[source]:'https://'+(songs.length?'music':'www')+'.youtube.com/watch?v='+t.id}};
+ });
+}
 async function resolve(a){
  const title=text(a.title),artist=text(a.artist);
  if(!title||!artist)return null;
@@ -106,6 +120,7 @@ async function lyrics(a){
 }
 async function run(op,args){
  switch(op){
+ case 'search':return search(args);
  case 'import':return readPlaylist(args);
  case 'resolve':return resolve(args);
  case 'lyrics':return lyrics(args);

@@ -22,7 +22,7 @@ def probe(entry):
     start = monotonic()
     ok = False
     try:
-        req = Request(url, headers={"User-Agent": "MACLOURIER/4.2.2"})
+        req = Request(url, headers={"User-Agent": "MACLOURIER/4.2.3"})
         with urlopen(req, timeout=9) as response:
             status = response.status
             result = f"HTTP {status}"

@@ -461,7 +461,14 @@ async function searchDeezer(q, platform, offset=0){
   return (j.data||[]).map(d=>({
     id:"dz"+d.id, source:"deezer", platform:platform||null, title:d.title, artist:d.artist?.name||"", album:d.album?.title||"",
     cover:d.album?.cover_big||d.album?.cover_medium||d.artist?.picture_medium||"", duration:d.duration||0, preview:"",
+    artistPhoto:d.artist?.picture_medium||"",
     external:{...serviceLinks(d.title,d.artist?.name||""), deezer:d.link}
+  }));
+}
+async function searchArtistNames(q){
+  const page=await catalogue("catalog",{kind:"artists",query:q},9500);
+  return (page.data||[]).filter(a=>a?.name).map(a=>({
+    name:a.name,source:"deezer",photo:a.picture_medium||a.picture_big||""
   }));
 }
 async function searchApple(q, platform, offset=0, scope=""){
@@ -477,6 +484,14 @@ async function searchSoundCloud(q,timeout=25000){
   if(!j.ok) return null;
   return soundCloudRows(j.tracks);
 }
+function searchYouTube(q){
+  return catalogue("riff.search",{query:q},16000);
+}
+function recommendationPlayable(t){
+  if(t.source==="spotify" && !t.publicLink)return !!(t.uri && spotifyToken());
+  if(t.local)return fullSource(t);
+  return libraryPlayable(t);
+}
 function soundCloudRows(rows){
   return (rows||[]).map(d=>({
     id:"sc"+d.id, source:"soundcloud", platform:"soundcloud", title:d.title, artist:d.artist||"", genre:d.genre||"",album:"",
@@ -491,6 +506,40 @@ async function searchCatalogs(q, platform){
 }
 let searchTimer = null;
 let lastSearchQuery = "", searchRevision=0;
+const searchStrip=$("#searchArtists"),artistArrows=$("#searchArtistArrows");
+function updateArtistArrows(){
+  const end=searchStrip.scrollWidth-searchStrip.clientWidth;
+  artistArrows.hidden=end<2;
+  artistArrows.firstElementChild.disabled=searchStrip.scrollLeft<2;
+  artistArrows.lastElementChild.disabled=searchStrip.scrollLeft>=end-2;
+}
+searchStrip.addEventListener("scroll",updateArtistArrows,{passive:true});
+new ResizeObserver(updateArtistArrows).observe(searchStrip);
+artistArrows.onclick=e=>{
+  const button=e.target.closest("button");
+  if(!button)return;
+  searchStrip.scrollBy({left:(button===artistArrows.firstElementChild?-1:1)*searchStrip.clientWidth*.85,
+    behavior:motionLimited()?"instant":"smooth"});
+};
+function paintSearchArtists(artists){
+  const previous=state.lists.searchArtists;
+  if(previous?.length===artists.length && artists.every((a,i)=>a.name===previous[i].name &&
+    a.photo===previous[i].photo && a.cover===previous[i].cover))return;
+  state.lists.searchArtists=artists;
+  $("#searchArtistSection").hidden=!artists.length;
+  const focused=searchStrip.contains(document.activeElement)?document.activeElement.dataset.artist:null;
+  const left=searchStrip.scrollLeft;
+  searchStrip.replaceChildren(...artists.map(a=>{
+    const button=document.createElement("button"),label=document.createElement("b");
+    button.dataset.action="artist";
+    button.dataset.artist=button.title=label.textContent=a.name;
+    button.append(Collection.portrait(a.name,a.photo,a.cover),label);
+    return button;
+  }));
+  searchStrip.scrollLeft=artists.length?left:0;
+  if(focused)Array.from(searchStrip.children).find(b=>b.dataset.artist===focused)?.focus({preventScroll:true});
+  updateArtistArrows();
+}
 async function providerPanel(id,term,link=null){
   const provider=ProviderLinks.definitions[id];
   const result=$("#searchResults");
@@ -558,6 +607,8 @@ async function doSearch(q, platform="all"){
   state.searchSourceFilter=platform;
   q = q.trim(); lastSearchQuery = q;
   const revision=++searchRevision;
+  paintSearchArtists([]);
+  $("#searchTracksHeading").hidden=true;
   window.MobileAudio?.clearCatalog();
   if(window.MobileAudio && q){
     switchView("search");
@@ -589,12 +640,14 @@ async function doSearch(q, platform="all"){
   $("#searchMeta").textContent = `Ищем «${q}»…`;
   $("#searchResults").innerHTML = `<div class="loading">Ищем музыку…</div>`;
   let merged = [], note = "";
+  const artists=[];
+  const addArtists=rows=>{artists.push(...rows);};
   if(platform==="local"){
     merged = MusicIndex.select(state.localTracks,"local",q);
     note = "Воспроизведение локальных файлов внутри приложения.";
   } else if(platform==="spotify"){
     if(!spotifyToken()) note="Вставьте публичную ссылку Spotify без входа или подключите аккаунт для поиска по каталогу.";
-    try { merged=await searchSpotify(q); } catch(e) { note=e.message; }
+    try { merged=await searchSpotify(q,0,addArtists); } catch(e) { note=e.message; }
   } else if(platform==="audius"){
     try { merged=await desktop("audio.search",{query:q},11000); }
     catch(e){ note=e.message; }
@@ -607,30 +660,41 @@ async function doSearch(q, platform="all"){
     note = "Поиск по каталогам Apple и Deezer. При запуске подбирается полная запись.";
   } else {
     merged=MusicIndex.select(state.localTracks,"local",q);
+    // Imported public Spotify tracks remain searchable without an account.
+    for(const pool of [state.liked,state.history,...state.playlists.map(p=>p.tracks)])
+      merged.push(...MusicIndex.select(pool,"spotify",q).filter(t=>t.publicLink));
     const current=()=>revision===searchRevision && platform===state.searchSourceFilter;
     let paint=0;
     function showMatches(){
       paint=0;
-      if(!current() || !merged.length)return;
-      state.lists.search=Collection.unique(merged);
-      $("#searchMeta").textContent="Найдено треков: "+state.lists.search.length+". Поиск продолжается…";
+      if(!current())return;
+      paintSearchArtists(Wave.searchArtists(q,merged,artists));
+      if(!merged.length)return;
+      state.lists.search=Wave.search(merged,q,recommendationPlayable);
+      $("#searchMeta").textContent="Треков: "+state.lists.search.length+" · Поиск продолжается…";
       renderSearchFiltered();
     }
     if(merged.length)showMatches();
-    const jobs=[searchSoundCloud(q),catalogue("audio.search",{query:q},11000),
-      searchDeezer(q,null),searchApple(q,null)];
+    const jobs=[searchApple(q,null),searchYouTube(q),searchSpotify(q,0,addArtists),searchSoundCloud(q),
+      catalogue("audio.search",{query:q},11000),searchDeezer(q,null),searchArtistNames(q).then(addArtists)];
     await Promise.all(jobs.map(async job=>{
       const rows=await job.catch(()=>null);
-      if(!current() || !rows?.length)return;
-      merged.push(...rows);
+      if(!current())return;
+      if(rows?.length)merged.push(...rows);
+      else if(!artists.length)return;
       if(!paint)paint=requestAnimationFrame(showMatches);
     }));
     cancelAnimationFrame(paint);
   }
   if(revision!==searchRevision || platform!==state.searchSourceFilter)return;
-  const final = platform==="local"?merged:Collection.unique(merged);
+  const final = platform==="all"?Wave.search(merged,q,recommendationPlayable):
+    platform==="local"?merged:Collection.unique(merged);
   state.lists.search = final;
-  $("#searchMeta").textContent = final.length ? `Найдено треков: ${final.length}. ${note}`.trim() : (note || "Ничего не нашлось. Попробуйте другой запрос.");
+  paintSearchArtists(Wave.searchArtists(q,merged,artists));
+  const artistCount=state.lists.searchArtists.length;
+  $("#searchMeta").textContent = final.length || artistCount ?
+    [(artistCount?"Исполнителей: "+artistCount:""),"Треков: "+final.length,note].filter(Boolean).join(" · ") :
+    (note || "Ничего не нашлось. Попробуйте другой запрос.");
   renderSearchFiltered();
 }
 function renderSearchFiltered(){
@@ -640,6 +704,8 @@ function renderSearchFiltered(){
   if(f==="local") tracks = MusicIndex.select(state.localTracks,"local",lastSearchQuery);
   else if(f!=="all") tracks = tracks.filter(t=>platformOf(t)===f);
   state.lists.searchView = tracks;
+  $("#searchTracksHeading").hidden=!tracks.length;
+  if(!tracks.length && state.lists.searchArtists?.length){$("#searchResults").replaceChildren();return;}
   renderRows($("#searchResults"), tracks, "searchView");
 }
 $("#clearSearch").onclick=()=>{
@@ -768,7 +834,7 @@ function renderUnified(){
   el.hidden=grouped;
   if(grouped){
     el.replaceChildren();
-    const groups=MusicIndex.groups(selected,libraryMode,Wave.norm);
+    const groups=MusicIndex.groups(selected,libraryMode,Wave.artistId);
     $("#libraryMore").hidden=groups.length<=libraryLimit;
     Signal.collection(groups,libraryMode,selected,libraryLimit);
     return;
@@ -1032,8 +1098,9 @@ function playFromList(list, idx,resume=null,requestMatch=false,options=null,wave
     playlistPlayed.clear();
   }
   state.waveActive = list===state.lists.wave || (list===state.queue && state.waveActive);
-  // Keep account playback separate. Public lists can use the normal queue.
-  const sourceGroup=t=>(t.source==="spotify" && !t.publicLink)===(track.source==="spotify" && !track.publicLink);
+  // Generated lists can alternate SDK and ordinary tracks. Keep imported queues separate.
+  const mixed=list===state.queue || state.waveActive || list===state.lists.radio || list===state.lists.searchView || list===state.lists.artist;
+  const sourceGroup=t=>mixed || (t.source==="spotify" && !t.publicLink)===(track.source==="spotify" && !track.publicLink);
   const queue=[];
   let start=0;
   for(let i=0;i<list.length;i++){
@@ -2207,21 +2274,28 @@ function rotateWave(){
   previousWave=new Set((state.lists.wave||[]).map(Wave.identity));
   state.waveSalt++;
 }
-async function relatedGroup(seed){
-  const key=Wave.identity(seed);
+const seedKey=t=>JSON.stringify([t.source,t.id,Wave.identity(t)]);
+async function relatedGroup(seed,provider){
+  const key=JSON.stringify([seedKey(seed),provider,provider==="spotify"?remote.epoch:0]);
   const old=waveCache.get(key);
   if(old && old.until>Date.now())return old.pending;
   const pending=(async()=>{
-    const sc=seed.source==="soundcloud" && /^sc\d+$/.test(seed.id)?seed:
-      seed.title?(await soundCloudMatches(seed))[0]:null;
-    if(sc){
-      const tracks=await desktop("sc.related",{track:sc.id.slice(2)},11000).catch(()=>[]);
-      if(tracks.length)return {seed,tracks:soundCloudRows(tracks),related:true};
+    const artist=Wave.creditedTrack(seed).artist.split(/,| feat\.? | ft\.? | & /i)[0].trim();
+    if(provider==="soundcloud"){
+      const sc=seed.source==="soundcloud" && /^sc\d+$/.test(seed.id)?seed:
+        seed.title?(await soundCloudMatches(seed).catch(()=>[]))[0]:null;
+      if(!uiSettings.waveOnline)return {seed,tracks:[]};
+      if(sc){
+        const tracks=await desktop("sc.related",{track:sc.id.slice(2)},11000).catch(()=>[]);
+        if(tracks.length)return {seed,tracks:soundCloudRows(tracks),related:true};
+      }
     }
-    const artist=seed.artist.split(/,| feat\.? | ft\.? | & /i)[0].trim();
     if(!uiSettings.waveOnline)return {seed,tracks:[],related:false};
-    const rows=await searchSoundCloud(artist,10000);
-    return {seed,tracks:(rows||[]).filter(t=>Wave.credits(t).includes(Wave.norm(artist))),related:false};
+    const rows=await (provider==="apple"?searchApple(artist,null,0,"artist"):
+      provider==="youtube"?searchYouTube(artist):
+      provider==="spotify"?searchSpotify('artist:"'+artist.replace(/"/g,"")+'"'):
+      searchSoundCloud(artist,10000));
+    return {seed,tracks:(rows||[]).filter(t=>Wave.credits(Wave.creditedTrack(t)).includes(Wave.norm(artist))),related:false};
   })().catch(()=>({seed,tracks:[],related:false}));
   const entry={pending,until:Date.now()+900000};
   waveCache.set(key,entry);
@@ -2230,28 +2304,79 @@ async function relatedGroup(seed){
   if(!group.tracks.length)entry.until=Date.now()+30000;
   return group;
 }
+// The desktop bridge has ten slots shared with playback, lyrics and search.
+// Bound background work and deliver fast catalogues without waiting for the slowest.
+let discoveryBusy=0;
+const discoveryJobs=[];
+function pumpDiscovery(){
+  while(discoveryBusy<3 && discoveryJobs.length){
+    const job=discoveryJobs.shift();
+    discoveryBusy++;
+    job().finally(()=>{discoveryBusy--;pumpDiscovery();});
+  }
+}
+function collectGroups(seeds,current,update,radio=false){
+  const groups=[], jobs=[];
+  for(const seed of seeds){
+    // Keep private Spotify listening data inside the account service.
+    const account=seed.source==="spotify" && !seed.publicLink;
+    const providers=account?[]:["soundcloud"];
+    if(!account && uiSettings.autoFull)providers.push("apple","youtube");
+    if(spotifyToken())providers.push("spotify");
+    for(const provider of providers)jobs.push({seed,provider});
+  }
+  if(!jobs.length)return update([],true);
+  let remaining=0;
+  const artists=new Set(seeds.flatMap(t=>Wave.credits(Wave.creditedTrack(t))));
+  function schedule(seed,provider,parent=null){
+    remaining++;
+    const job=async()=>{
+      if(!current())return;
+      let group=await relatedGroup(seed,provider);
+      if(!current())return;
+      if(parent){
+        // Verify the artist against the actual recommendation before expanding
+        // their catalogue. Radio only accepts the directly related recordings.
+        const ids=new Set(parent.tracks.map(Wave.recordingKey));
+        const matches=group.tracks.filter(t=>ids.has(Wave.recordingKey(t)));
+        group={seed:parent.seed,related:true,tracks:radio || !matches.length?matches:group.tracks};
+      }else if(group.related && uiSettings.autoFull){
+        // One or two additional artist lookups per seed, never one per result.
+        const catalogues=spotifyToken()?["apple","youtube","spotify"]:["apple","youtube"];
+        let count=0;
+        for(const peer of group.tracks){
+          const artist=Wave.credits(Wave.creditedTrack(peer))[0];
+          if(!artist || artists.has(artist))continue;
+          artists.add(artist);
+          schedule(peer,catalogues[(seeds.indexOf(seed)+count)%catalogues.length],group);
+          if(++count>=(seeds.length===1?2:1))break;
+        }
+      }
+      remaining--;
+      if(group.tracks.length)groups.push(group);
+      if(group.tracks.length || !remaining)update(groups.slice(),!remaining);
+    };
+    if(radio)discoveryJobs.unshift(job);
+    else discoveryJobs.push(job);
+  }
+  for(const {seed,provider} of jobs)schedule(seed,provider);
+  pumpDiscovery();
+}
 function requestDiscovery(signals){
   const seeds=uiSettings.waveOnline?Listening.seeds(signals):[];
-  const signature=JSON.stringify([state.waveSalt,...seeds.map(Wave.identity)]);
+  const signature=JSON.stringify([state.waveSalt,uiSettings.autoFull,spotifyToken(),remote.epoch,...seeds.map(seedKey)]);
   if(waveRequest===signature)return;
   waveRequest=signature;
   const version=++waveVersion;
   clearTimeout(discoveryTimer);
   discoveryPending=seeds.length>0;
   if(!seeds.length){waveGroups=[];return;}
-  waveGroups=waveGroups.filter(g=>seeds.some(t=>Wave.identity(t)===Wave.identity(g.seed)));
-  discoveryTimer=setTimeout(async()=>{
-    const groups=[];
-    await Promise.all(seeds.map(async seed=>{
-      const group=await relatedGroup(seed);
-      if(version!==waveVersion)return;
-      groups.push(group);
-      if(groups.length===seeds.length){
-        discoveryPending=false;
-        if(!groups.some(g=>g.tracks.length))setTimeout(()=>{if(version===waveVersion)waveRequest="";},30000);
-      }
-      if(!group.tracks.length && discoveryPending)return;
-      waveGroups=groups.slice();
+  waveGroups=waveGroups.filter(g=>seeds.some(t=>seedKey(t)===seedKey(g.seed)));
+  discoveryTimer=setTimeout(()=>{
+    collectGroups(seeds,()=>version===waveVersion,(groups,done)=>{
+      discoveryPending=!done;
+      if(done && !groups.length)setTimeout(()=>{if(version===waveVersion)waveRequest="";},30000);
+      waveGroups=groups;
       const last=waveQueueSnapshot;
       // Preserve the playing track and never overwrite a manually edited queue.
       const untouched=state.waveActive && last && state.queue.length===last.length &&
@@ -2259,24 +2384,22 @@ function requestDiscovery(signals){
       const count=rebuildWave(null,true);
       if(untouched && count){
         const prefix=state.queue.slice(0,state.currentIdx+1);
-        const played=new Set(prefix.map(Wave.identity));
-        state.queue=[...prefix,...state.lists.wave.filter(t=>!played.has(Wave.identity(t)))];
+        const played=new Set(prefix.map(Wave.recordingKey));
+        state.queue=[...prefix,...state.lists.wave.filter(t=>!played.has(Wave.recordingKey(t)))];
         waveQueueSnapshot=state.queue.slice();renderQueue();
       }
-    }));
+    });
   },200);
 }
 function rebuildWave(previous=null,fromNetwork=false){
-  const local=new Set(state.localTracks.map(t=>t.preview));
-  const usable=t=>window.MobileAudio ? fullSource(t) : t.local ? local.has(t.preview) :
-    t.source==="spotify" ? !!(t.publicLink && autoMatch(t)) : fullSource(t) || autoMatch(t);
+  const usable=window.MobileAudio?fullSource:recommendationPlayable;
   const personal=uiSettings.personalization!==false;
   const signals=personal?Wave.signals(state,waveSession):{history:[],liked:[],likedArtists:[],listens:{},playlists:[]};
   if(personal && !fromNetwork && !window.MobileAudio)requestDiscovery(signals);
   waveInputs=waveSources();
   const skips=personal?waveSkips:emptySkips;
   const filter=window.MobileAudio?null:Listening.filter(signals);
-  const groups=filter?waveGroups.map(g=>({...g,tracks:g.tracks.filter(filter.accept)})):waveGroups;
+  const groups=waveGroups.map(g=>({...g,tracks:g.tracks.filter(t=>usable(t) && (!filter || filter.accept(t)))}));
   const fresh=personal?Wave.discover(groups,signals,state.localTracks,state.current,skips,previousWave,state.waveSalt,filter?.mood?60:18):[];
   const pools=[state.localTracks,state.lists.chart,
     !personal || previousSearch===state.lists.search?[]:state.lists.search,
@@ -2285,10 +2408,10 @@ function rebuildWave(previous=null,fromNetwork=false){
   const real=pools.some(pool=>pool.some(t=>usable(t) && t.source!=="demo")) ||
     [...signals.history,...signals.liked].some(t=>usable(t) && t.source!=="demo");
   if(!real && !window.MobileAudio) pools.push(DEMO);
-  const newIds=new Set(fresh.map(Wave.identity));
+  const newIds=new Set(fresh.map(Wave.recordingKey));
   const limit=filter?.mood?60:18;
   const fallback=fresh.length>=limit?[]:Wave.choose({...signals,pools,salt:state.waveSalt,current:state.current,size:limit-fresh.length,
-    bonus:filter?.bonus,playable:t=>usable(t) && (!filter || filter.accept(t)) && !newIds.has(Wave.identity(t)) && !skips.has(Wave.identity(t)) && (!real || t.source!=="demo")});
+    bonus:filter?.bonus,playable:t=>usable(t) && (!filter || filter.accept(t)) && !newIds.has(Wave.recordingKey(t)) && !skips.has(Wave.identity(t)) && (!real || t.source!=="demo")});
   const items=[...fresh,...fallback];
   if(filter?.mood)items.sort((a,b)=>filter.bonus(b)-filter.bonus(a)).splice(18);
   if(previous && items.length>1 && Wave.identity(items[0])===Wave.identity(previous))items.push(items.shift());
@@ -2310,7 +2433,7 @@ function rebuildWave(previous=null,fromNetwork=false){
     .map(t=>t.artist).filter(a=>a && a!=="Локальный файл" && a!=="SoundHelix Ensemble" && a!=="SoundHelix"))];
   $("#waveSummary").textContent=!personal?"Подборка без учёта вашей истории и лайков.":fresh.length
     ? "Новых треков: "+fresh.length+" из "+items.length+". По вашей истории и отметкам «Нравится»."
-    : discoveryPending?"Ищем похожие треки в SoundCloud…":names.length
+    : discoveryPending?"Ищем похожие треки в каталогах…":names.length
     ? "Вдохновили: "+names.slice(0,2).map(s=>s.slice(0,30)).join(", ")+"."
     : waveSession?"Начинаем с чистого листа. Слушайте музыку и ставьте лайки, чтобы настроить Волну.":"Подборка меняется с каждым прослушиванием и лайком.";
   if(demoMix && personal && !waveSession)$("#waveSummary").textContent="Отмечайте любимые треки, чтобы настроить подборку под себя.";
@@ -2493,7 +2616,7 @@ document.addEventListener("click", e=>{
   }
   if(a==="create-first"){ $("#newPlaylistBtn").click();return; }
   if(a==="album" && track){Collection.openAlbum(track,list);return;}
-  if(a==="artist"){Collection.openArtist(el.dataset.artist,true,el.dataset.provider);return;}
+  if(a==="artist"){Collection.openArtist(el.dataset.artist);return;}
   if(a==="recording-source" && track){recordingMenu(track,list,idx);return;}
   if(a==="more"){
     const rect=el.getBoundingClientRect();
@@ -2518,7 +2641,7 @@ document.addEventListener("click", e=>{
   }
   else if(a==="like"){ e.stopPropagation(); if(track) toggleLike(track,el); }
   else if(a==="add"){ e.stopPropagation(); if(track) openAddToPlaylist(track); }
-  else if(a==="queue-add"){ e.stopPropagation(); if(track){ if(state.queue.some(t=>(track.source==="spotify" && !track.publicLink)!==(t.source==="spotify" && !t.publicLink))){toast("У Spotify отдельная очередь. Сначала включите трек нужного источника.");return;} state.queue.push(track); if(!window.MobileAudio)Listening.snapshot();renderQueue(); toast("Добавлено в очередь"); } }
+  else if(a==="queue-add"){ e.stopPropagation(); if(track){ if(state.queue.length && state.queue.every(t=>(track.source==="spotify" && !track.publicLink)!==(t.source==="spotify" && !t.publicLink))){toast("У Spotify отдельная очередь. Сначала включите трек нужного источника.");return;} state.queue.push(track); if(!window.MobileAudio)Listening.snapshot();renderQueue(); toast("Добавлено в очередь"); } }
   else if(a==="open-playlist"){ state.currentPlaylistId = idx; renderUserLists(); switchView("playlist"); }
   else if(a==="add-to-playlist"){
     const p = state.playlists[idx], t = state.pendingAddTrack;

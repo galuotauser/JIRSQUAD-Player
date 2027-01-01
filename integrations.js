@@ -156,9 +156,13 @@ function mapSpotifyTrack(d){
     preview:"", uri:d.uri||("spotify:track:"+d.id),
     external:{spotify:"https://open.spotify.com/track/"+encodeURIComponent(d.id)}};
 }
-async function searchSpotify(query,offset=0) {
+async function searchSpotify(query,offset=0,onArtists=null) {
   if (!remote.connected) return [];
-  const page=await spotifyApi("search?type=track&limit=10&offset="+offset+"&q="+encodeURIComponent(query));
+  const type=onArtists?"track,artist":"track";
+  const page=await spotifyApi("search?type="+type+"&limit=10&offset="+offset+"&q="+encodeURIComponent(query));
+  if(onArtists)onArtists((page?.artists?.items||[]).filter(a=>a?.name).map(a=>({
+    name:a.name,source:"spotify",photo:a.images?.[1]?.url||a.images?.[0]?.url||""
+  })));
   return (page?.tracks?.items||[]).map(mapSpotifyTrack).filter(Boolean);
 }
 async function spotifyPages(path, limit) {

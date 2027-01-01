@@ -18,6 +18,13 @@ test("the library deduplicates provider IDs, retains genuine versions and prefer
   assert.equal(added[0],ready);
   assert.deepEqual([...sources(added)],[["local",1],["soundcloud",1]]);
 });
+test("one library artist across Spotify and other services, separate album catalogues",()=>{
+  const rows=["spotify","apple","youtubeMusic","soundcloud"].map((source,i)=>({
+    source,artist:i?"Контур":"КОНТУР",album:"Зима",title:"Трек "+i
+  }));
+  assert.deepEqual(groups(rows,"artists",norm).map(a=>a.count),[4]);
+  assert.equal(groups(rows,"albums",norm).length,3);
+});
 test("filters source and splits search terms over title, artist and album",()=>{
   const t={id:1,source:"local",title:"Música",artist:"Ёлка",album:"Ночь"};
   const s={...t,id:2,source:"audius",album:"День"};

@@ -45,7 +45,7 @@ const Listening=(()=>{
       case "listen-copy":
         try{await navigator.clipboard.writeText(t.artist+" — "+t.title);toast("Название скопировано");}
         catch{toast("Не удалось скопировать название");}break;
-      case "listen-artist":Collection.openArtist(t.artist.split(/, | feat\.? | ft\.? | & | x /i)[0],true,t.source);break;
+      case "listen-artist":Collection.openArtist(Wave.creditedTrack(t).artist.split(/, | feat\.? | ft\.? | & | x /i)[0]);break;
       case "listen-sleep":sleep();break;
       case "listen-radio":radio(t);break;
       case "listen-pin":{
@@ -102,7 +102,7 @@ const Listening=(()=>{
   function snapshot(){
     if(!state.history.length || !state.current || state.queue[state.currentIdx]!==state.current)return;
     savedQueue=state.queue;
-    const data={tracks:state.queue,index:state.currentIdx,wave:state.waveActive,
+    const data={tracks:state.queue,index:state.currentIdx,wave:state.waveActive,radio:radioQueue===state.queue,
       source:queuePlaylist===favoritesOrigin?"liked":queuePlaylist?.id};
     MediaVault.put("session",{id:"queue",json:MusicIndex.serialize(data)}).catch(()=>{savedQueue=null;});
   }
@@ -145,7 +145,8 @@ const Listening=(()=>{
       queuePlaylist=data.source==="liked"?favoritesOrigin:state.playlists.find(p=>p.id===data.source)||null;
       state.waveActive=!!data.wave;
     }else state.queue.push(state.current);
-    if(state.queue.length===1 && !queuePlaylist){
+    if(data?.radio && position!==undefined)radioQueue=state.queue;
+    if(state.queue.length===1 && !queuePlaylist && radioQueue!==state.queue){
       rebuildWave(state.current);
       state.queue.push(...state.lists.wave.filter(t=>key(t)!==mark.id && libraryPlayable(t)));
       state.waveActive=true;
@@ -181,28 +182,30 @@ const Listening=(()=>{
     if($("#sleepStatus"))$("#sleepStatus").textContent=deadline?"До паузы "+remaining():"Через сколько поставить музыку на паузу?";
     if($("#sleepShortcut"))$("#sleepShortcut").textContent=deadline?"Таймер · "+remaining():"Сон-таймер";
   }
+  let radioQueue=null;
   function radio(t){
-    if(!libraryPlayable(t))return toast("Запись недоступна. Выберите источник аудио.");
-    const rank=extra=>Wave.choose({history:[t],liked:[t],likedArtists:[t.artist],current:t,size:30,
-      pools:[extra,state.localTracks,state.lists.search,state.lists.artist||[],state.lists.wave,state.liked,state.history,
-        ...state.playlists.map(p=>p.tracks),state.lists.chart],salt:Date.now(),
-      playable:x=>Wave.identity(x)!==Wave.identity(t)&&libraryPlayable(x) && (x.source!=="demo"||t.source==="demo"),
-      bonus:x=>extra.includes(x)?16:0});
-    const rows=[t,...rank([])];
+    if(!recommendationPlayable(t))return toast("Запись недоступна. Выберите источник аудио.");
+    const pools=[state.localTracks,state.liked,state.history,...state.playlists.map(p=>p.tracks)];
+    const previous=new Set((state.lists.wave||[]).map(Wave.recordingKey));
+    const rank=groups=>[t,...Wave.radio(t,groups,pools,recommendationPlayable,previous)];
+    const station={seed:t,tracks:rank([])};
     if(!$("#fsView").classList.contains("hidden"))closeFs();
     setPlayerPanel();
-    playFromList(rows,0);
-    const station={seed:t,tracks:state.queue.slice()};
     switchView("radio",station);
-    const original=state.queue.slice(),sequence=playSequence;
+    playFromList(station.tracks,0);
+    radioQueue=state.queue;
+    const sequence=playSequence;
     toast("Радио · "+t.title);
-    if(uiSettings.waveOnline && (!t.uri||t.publicLink))relatedGroup(t).then(group=>{
-      if(!group.tracks.length || playSequence!==sequence || original.length!==state.queue.length ||
-        !original.every((x,i)=>x===state.queue[i]))return;
-      state.queue=[t,...rank(group.tracks).filter(x=>!x.uri||x.publicLink)];renderQueue();
-      station.tracks=state.queue.slice();
+    const current=()=>uiSettings.waveOnline && playSequence===sequence && state.queue===radioQueue &&
+      station.tracks.length===state.queue.length && station.tracks.every((x,i)=>x===state.queue[i]);
+    if(current() && Wave.credits(t).length)collectGroups([t],current,(groups,done)=>{
+      if(!current())return;
+      station.tracks=rank(groups);
+      state.queue=radioQueue=station.tracks.slice();
+      renderQueue();
       if(tabs[active].detail===station)paintRadio(station);
-    });
+      if(done && station.tracks.length===1)toast("Похожих треков пока не нашлось.");
+    },true);
   }
   function paintRadio(station){
     state.lists.radio=station.tracks;
@@ -372,7 +375,7 @@ const Listening=(()=>{
   function select(index){
     active=index;
     const {view,detail,scroll}=tabs[index];
-    if(view==="artist"&&detail)Collection.openArtist(detail.name,detail.online,detail.provider);
+    if(view==="artist"&&detail)Collection.openArtist(detail.name,detail.online);
     else if(view==="album"&&detail)Collection.openAlbum(detail.track,detail.origin);
     else if(view==="playlist"){
       const i=state.playlists.findIndex(p=>p===detail||p.id===detail?.id);
@@ -410,7 +413,7 @@ const Listening=(()=>{
         const tab=el.closest("[data-position]");if(tab)closeTab(+tab.dataset.position);return;
       }
       const d=el.dataset;
-      if(d.action==="artist")return openTab(route("artist",{name:d.artist,provider:d.provider,online:true}),true);
+      if(d.action==="artist")return openTab(route("artist",{name:d.artist,online:true}),true);
       if(d.action==="album"){
         const origin=state.lists[d.list];if(origin?.[d.idx])openTab(route("album",{track:origin[d.idx],origin}),true);
         return;

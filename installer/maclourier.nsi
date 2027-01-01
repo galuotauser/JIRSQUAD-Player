@@ -6,20 +6,20 @@ Unicode true
 
 Name "MACLOURIER | МАКЛЮРЬЕР"
 !ifndef STAGE_PACKAGE
-  OutFile "..\MACLOURIER-4.2.2-Setup.exe"
+  OutFile "..\MACLOURIER-4.2.3-Setup.exe"
 !else
-  OutFile "..\build\release422-dist\MACLOURIER-4.2.2-Setup.exe"
+  OutFile "..\build\release423-dist\MACLOURIER-4.2.3-Setup.exe"
 !endif
 InstallDir "$LOCALAPPDATA\Programs\MACLOURIER"
 InstallDirRegKey HKCU "Software\JIRSQUADPlayer" "InstallDir"
 RequestExecutionLevel user
 SetCompressor zlib
 BrandingText "MACLOURIER | МАКЛЮРЬЕР"
-VIProductVersion "4.2.2.0"
+VIProductVersion "4.2.3.0"
 VIAddVersionKey "ProductName" "MACLOURIER | МАКЛЮРЬЕР"
 VIAddVersionKey "FileDescription" "MACLOURIER | МАКЛЮРЬЕР Setup"
 VIAddVersionKey "CompanyName" "MACLOURIER"
-VIAddVersionKey "FileVersion" "4.2.2.0"
+VIAddVersionKey "FileVersion" "4.2.3.0"
 
 !define MUI_ABORTWARNING
 !define MUI_ICON "..\app-icon.ico"
@@ -38,9 +38,9 @@ Section "MACLOURIER | МАКЛЮРЬЕР" SecMain
 
   SetOutPath "$INSTDIR"
 !ifdef STAGE_PACKAGE
-  File "..\build\release422-dist\MACLOURIER.exe"
+  File "..\build\release423-dist\MACLOURIER.exe"
 !else
-  File /oname=MACLOURIER.exe "..\dist\MACLOURIER-4.2.2-Portable.exe"
+  File /oname=MACLOURIER.exe "..\dist\MACLOURIER-4.2.3-Portable.exe"
 !endif
   SetOutPath "$INSTDIR\riff-source"
   File "..\riff\*.*"
@@ -52,7 +52,7 @@ Section "MACLOURIER | МАКЛЮРЬЕР" SecMain
 
   WriteRegStr HKCU "Software\JIRSQUADPlayer" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\JIRSQUADPlayer" "DisplayName" "MACLOURIER | МАКЛЮРЬЕР"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\JIRSQUADPlayer" "DisplayVersion" "4.2.2"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\JIRSQUADPlayer" "DisplayVersion" "4.2.3"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\JIRSQUADPlayer" "Publisher" "MACLOURIER"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\JIRSQUADPlayer" "DisplayIcon" "$INSTDIR\MACLOURIER.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\JIRSQUADPlayer" "UninstallString" '"$INSTDIR\Uninstall.exe"'

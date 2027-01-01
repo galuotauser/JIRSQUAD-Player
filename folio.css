@@ -653,6 +653,25 @@ body[data-font=onest] #app #main #view-search .hub-heading .section-title{
   max-width:1220px;
 }
 #app #main #view-search #searchResults:has(>.track-row){padding:0;max-width:1000px}
+#searchArtistSection{max-width:1000px;margin:18px 0 12px}
+#searchArtistSection header{display:flex;align-items:center;justify-content:space-between;min-height:32px;margin-bottom:8px}
+#searchArtistHeading,#searchTracksHeading{font:650 clamp(18px,1.55vw,24px)/1.2 var(--type);letter-spacing:-.025em}
+#searchTracksHeading{margin:18px 0 8px}
+#searchArtistArrows:not([hidden]){display:flex;gap:4px}
+#searchArtistArrows button{display:grid;place-items:center;width:32px;height:32px;background:var(--hush);color:var(--text);border-radius:50%}
+#searchArtistArrows button:disabled{opacity:.35}
+#searchArtistArrows button:enabled:hover{background:var(--wash);color:var(--accent)}
+#searchArtistArrows svg{width:18px;height:18px}
+#searchArtists{scroll-snap-type:x proximity;scrollbar-width:none;gap:clamp(8px,1vw,18px)}
+#searchArtists button{flex-basis:clamp(102px,9vw,140px);grid-template-columns:minmax(0,1fr);scroll-snap-align:start}
+#searchArtists :is(img,span){width:clamp(84px,7vw,114px);height:auto;object-fit:cover}
+#searchArtists b{font-size:clamp(13px,1vw,16px);font-weight:600;line-height:1.35}
+#searchArtists button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#artistImage img{object-fit:cover}
+@media(prefers-reduced-motion:no-preference){
+  body[data-motion=on]:not(.game-mode) #searchArtists :is(img,span){transition:transform .22s var(--spring)}
+  body[data-motion=on]:not(.game-mode) #searchArtists button:is(:hover,:focus-visible) :is(img,span){transform:scale(1.04)}
+}
 .search-rack{display:grid;grid-template-columns:minmax(0,1fr);gap:22px 26px;max-width:870px}
 .search-rack.has-saved{max-width:none}
 .search-group{min-width:0}

@@ -20,7 +20,7 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: System.Reflection.AssemblyTitle("MACLOURIER | МАКЛЮРЬЕР")]
 [assembly: System.Reflection.AssemblyProduct("MACLOURIER | МАКЛЮРЬЕР")]
 [assembly: System.Reflection.AssemblyCompany("MACLOURIER")]
-[assembly: System.Reflection.AssemblyFileVersion("4.2.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("4.2.3.0")]
 
 internal sealed class Presence : IDisposable {
     NamedPipeClientStream pipe;
@@ -1067,7 +1067,7 @@ internal sealed class PlayerHost : Form {
                 "brand:document.title.startsWith('MACLOURIER | МАКЛЮРЬЕР') && document.querySelector('.brand-cap img').naturalWidth>0,"+
                 "home:!!document.querySelector('#view-home.active'),ready:document.readyState==='complete',"+
                 "noSmoke:!window.__smoke,clean:!remote.account && !remote.connected && !uiSettings.discord,"+
-                "version:document.querySelector('#releaseLabel').textContent==='4.2.2',"+
+                "version:document.querySelector('#releaseLabel').textContent==='4.2.3',"+
                 "loginReady:!document.querySelector('#spotifyConnectBtn').disabled})");
             File.WriteAllText(Path.Combine(temporary,"startup.json"),result);
             if(Environment.GetEnvironmentVariable("MACLOURIER_TEST_SNAPSHOT")=="1"){

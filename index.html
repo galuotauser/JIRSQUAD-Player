@@ -218,6 +218,16 @@
     <section class="view" id="view-search">
       <header class="hub-heading"><h2 class="section-title">Результаты поиска</h2></header>
       <div id="searchMeta" role="status" class="search-meta"></div>
+      <section id="searchArtistSection" aria-labelledby="searchArtistHeading" hidden>
+        <header><h3 id="searchArtistHeading">Исполнители</h3>
+          <div id="searchArtistArrows" hidden>
+            <button type="button" aria-label="Предыдущие исполнители" aria-controls="searchArtists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+            <button type="button" aria-label="Следующие исполнители" aria-controls="searchArtists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+        </header>
+        <div id="searchArtists" class="personal-artists"></div>
+      </section>
+      <h3 id="searchTracksHeading" hidden>Треки</h3>
       <div id="searchResults"></div>
       <div id="searchStart" hidden></div>
     </section>
@@ -381,7 +391,7 @@
     </section>
     <!-- SERVICES VIEW -->
     <section class="view" id="view-services">
-      <h2 class="section-title">Настройки <span id="releaseLabel" title="Версия приложения">4.2.2</span></h2>
+      <h2 class="section-title">Настройки <span id="releaseLabel" title="Версия приложения">4.2.3</span></h2>
       <nav class="settings-nav" aria-label="Разделы настроек">
         <a href="#appearanceCard">Оформление</a><a href="#outputSetup">Звук</a><a href="#networkSettings">Сеть</a><a href="#waveSettings">Рекомендации</a><a href="#importCard">Импорт</a><a href="#discordSetup">Discord</a>
       </nav>

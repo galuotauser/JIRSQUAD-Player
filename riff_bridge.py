@@ -65,7 +65,7 @@ class Worker:
                         future.set_exception(RuntimeError("Riff stopped"))
 
     def call(self, op, args):
-        timeout = {"import": 115, "lyrics": 45, "resolve": 40, "translate": 60}[op]
+        timeout = {"search": 15, "import": 115, "lyrics": 45, "resolve": 40, "translate": 60}[op]
         uid, future = uuid.uuid4().hex, Future()
         message = json.dumps(dict(id=uid, op=op, args=args), ensure_ascii=False)
         try:

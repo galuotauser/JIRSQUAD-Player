@@ -6929,4 +6929,4 @@ function fetchItunesJson(url) {
     req.on('error', err => reject(err));
   });
 }
-module.exports={handleSpotifyImport,handleAppleImport,handleYandexImport,handleVkImport,handlePlaylistImport,handleTikTokImport,handleStreamInfo,handleLyrics,handleLyricsCandidates,handleTranslate,fetchWordLevelLyrics,wordLinesToLrc,scoreStreamCandidate,getSourceOrderForCycle,findCachedFile,saveTrackSource,getMetaCacheId,queryGoogleTranslateFallback,pruneDiskCache,readConfiguredCacheLimitGb};
+module.exports={ytmusicSearch,directYoutubeSearch,parseSmartArtistAndTitle,handleSpotifyImport,handleAppleImport,handleYandexImport,handleVkImport,handlePlaylistImport,handleTikTokImport,handleStreamInfo,handleLyrics,handleLyricsCandidates,handleTranslate,fetchWordLevelLyrics,wordLinesToLrc,scoreStreamCandidate,getSourceOrderForCycle,findCachedFile,saveTrackSource,getMetaCacheId,queryGoogleTranslateFallback,pruneDiskCache,readConfiguredCacheLimitGb};

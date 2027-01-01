@@ -4,7 +4,8 @@
   const norm = text => String(text || "").toLowerCase().normalize("NFKC")
     .replace(/[ё]/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const identity = track => norm(track.artist) + "|" + norm(track.title);
-  const credits = track => [...new Set((track.artist || "").split(/,| feat\.? | ft\.? | & | x /i).map(norm).filter(usefulArtist))];
+  const artistId = name => norm(String(name||"").replace(/\s*[-–—]\s*Topic$/i,""));
+  const credits = track => [...new Set((track.artist || "").split(/,| feat\.? | ft\.? | & | x /i).map(artistId).filter(usefulArtist))];
   const usefulArtist = artist => artist && !["локальный файл", "неизвестный исполнитель", "soundhelix ensemble"].includes(artist);
   // SoundCloud uses the album field to display genre. Count it only once.
   const albumOf = track => track.source === "soundcloud" || ["мои файлы", "demo collection"].includes(norm(track.album)) ? "" : norm(track.album);
@@ -32,7 +33,7 @@
       recent.slice().sort((a,b)=>(listens[identity(b)]?.count||0)-(listens[identity(a)]?.count||0))];
     for(let i=0;i<20;i++)for(const group of groups){
       const t=group[i];
-      if(!t || t.source==="demo" || t.source==="spotify" || skipped.has(identity(t)))continue;
+      if(!t || t.source==="demo" || skipped.has(identity(t)))continue;
       const artist=credits(t)[0];
       if(!artist || unique.has(artist))continue;
       unique.add(artist);result.push(t);
@@ -42,9 +43,139 @@
   }
 
   function songName(t,by){
-    let name=norm(t.title).replace(/\b(official|audio|visualizer|lyrics|video|prod by)\b/g,"").replace(/\s+/g," ").trim();
+    let name=norm(t.title).replace(/\s+(?:official (?:music )?(?:audio|video|visualizer|lyrics?|lyric video)|visualizer|lyrics?|lyric video|audio|video)$/,"");
     for(const artist of by)if(name.startsWith(artist+" "))name=name.slice(artist.length+1);
     return name;
+  }
+
+  // Provider preference breaks close calls. Only an available local copy
+  // takes unconditional precedence when two catalogues list the same song.
+  const weights={
+    spotify:3.5, apple:3.4, youtubeMusic:3.2, ytmusic:3.2, youtube:2.8,
+    deezer:1.4, soundcloud:0.5
+  };
+  const preference=t=>t.local ? 5 : weights[t.source] || 0;
+  // A repost may credit the uploader and put the real artist in the title.
+  // Keep version suffixes such as "Song - Live" part of the recording.
+  function creditedTrack(t){
+    if(t.source==="soundcloud" || t.source==="youtube"){
+      const pair=String(t.title||"").match(/^(.{1,80}?)\s+[-–—]\s+(.+)$/);
+      if(pair && !/\b(remix|edit|live|remaster(?:ed)?|mix|version|cover|slowed|sped up)\b/i.test(pair[2]))
+        return {artist:pair[1],title:pair[2]};
+    }
+    return t;
+  }
+  function recordingParts(t){
+    t=creditedTrack(t);
+    const by=credits(t);
+    return {artist:by[0]||artistId(t.artist),name:songName(t,by)};
+  }
+  function recordingKey(t){
+    const {artist,name}=recordingParts(t);
+    return artist+"|"+name;
+  }
+  const quality=(t,playable)=>preference(t)+(playable(t)?6:0);
+  function discography(tracks,playable){
+    const rows=new Map();
+    for(const t of tracks){
+      const id=recordingKey(t), old=rows.get(id);
+      if(!old || quality(t,playable)>quality(old,playable))rows.set(id,t);
+    }
+    return [...rows.values()];
+  }
+  function searchArtists(query,tracks,catalogue){
+    const q=artistId(query), words=q.split(" "), found=new Map();
+    if(!q)return [];
+    function add(name,source,photo,cover,fromTitle=false){
+      const id=artistId(name);
+      if(!usefulArtist(id))return;
+      const match=id===q?4:id.startsWith(q)?3:words.every(w=>id.includes(w))?2:fromTitle?1:0;
+      if(!match)return;
+      const old=found.get(id);
+      const weight=preference({source})+(photo?5:0);
+      if(!old || weight>old.weight){
+        found.set(id,{id,name,photo:photo||old?.photo,cover:cover||old?.cover,weight,
+          match:Math.max(match,old?.match||0),count:(old?.count||0)+1});
+      }else{
+        old.count++;
+        old.match=Math.max(old.match,match);
+        if(!old.cover)old.cover=cover;
+      }
+    }
+    for(const a of catalogue)add(a.name,a.source,a.photo);
+    for(const t of tracks){
+      const {artist,title}=creditedTrack(t);
+      const fromTitle=norm(title)===q;
+      for(const name of (artist||"").split(/, | feat\.? | ft\.? | & | x /i))
+        add(name.replace(/\s*[-–—]\s*Topic$/i,"").trim(),t.source,t.artistPhoto,t.cover,fromTitle);
+    }
+    const rows=[...found.values()];
+    const min=rows.some(a=>a.match>1)?2:1;
+    return rows.filter(a=>a.match>=min).sort((a,b)=>b.match-a.match || b.count-a.count ||
+      b.weight-a.weight || a.name.localeCompare(b.name,"ru")).slice(0,12);
+  }
+  function search(tracks,query,playable=()=>true){
+    const q=norm(query), terms=q.split(" "), positions=new Map(), best=new Map();
+    let hasExact=false;
+    for(const t of tracks){
+      const source=t.source, pos=positions.get(source)||0;
+      positions.set(source,pos+1);
+      const {artist,name:title}=recordingParts(t), id=artist+"|"+title;
+      const text=artist+" "+title;
+      const exact=q===title || q===artist || q===text || q===title+" "+artist;
+      if(exact)hasExact=true;
+      const creditsText=text+" "+norm(t.artist);
+      const coverage=terms.filter(w=>creditsText.includes(w)).length/terms.length;
+      const rank=quality(t,playable);
+      const score=rank+coverage*14+(exact?8:0)+(q===title?4:0)+10/(1+pos/5);
+      const old=best.get(id);
+      const relevant=coverage===1 || old?.relevant || (t.local && norm(t.album).includes(q));
+      if(!old || rank>old.rank || (rank===old.rank && score>old.score))
+        best.set(id,{t,rank,relevant,score:Math.max(score,old?.score||0)});
+      else {old.score=Math.max(old.score,score);old.relevant=relevant;}
+    }
+    // Keep fuzzy results for typos, but drop unrelated catalogue suggestions
+    // when an exact song or artist was found.
+    return [...best.values()].filter(r=>!hasExact || r.relevant)
+      .sort((a,b)=>b.score-a.score || a.t.source.localeCompare(b.t.source)).map(r=>r.t);
+  }
+
+  function radio(seed,groups,pools,playable,previous=new Set(),size=30){
+    const artists=new Set(credits(creditedTrack(seed))), genre=genreOf(seed), album=albumOf(seed);
+    const base=name=>name.replace(/\s+(?:feat|ft|featuring) .+$/,"")
+      .replace(/\s+(?:original mix|radio edit|remaster(?:ed)?(?: \d{4})?|sped up|slowed(?: reverb)?|remix|live)$/,"");
+    const title=base(recordingParts(seed).name), rows=new Map();
+    function consider(t,related,index){
+      if(!t?.title || (t.source==="demo" && seed.source!=="demo") ||
+         (seed.id && seed.source===t.source && seed.id===t.id) || !playable(t))return;
+      const parts=recordingParts(t), name=base(parts.name);
+      if(!usefulArtist(parts.artist) || !name || name===title || /(?:^| )(snippet|preview|teaser|превью|отрывок)(?: |$)/.test(name))return;
+      const artist=artists.has(parts.artist) || credits(creditedTrack(t)).some(a=>artists.has(a)), sameGenre=genre && genre===genreOf(t);
+      if(!related && !artist && !sameGenre)return;
+      const id=parts.artist+"|"+name, old=rows.get(id);
+      const score=(related?12+6/(1+index/6):0)+(artist?7:0)+(sameGenre?5:0)+
+        (artist && album && album===albumOf(t)?3:0);
+      if(!old)rows.set(id,{t,artist:parts.artist,score});
+      else {
+        old.score=Math.max(score,old.score);
+        if(preference(t)>preference(old.t))old.t=t;
+      }
+    }
+    for(const group of groups)group.tracks.forEach((t,i)=>consider(t,group.related,i));
+    for(const pool of pools)for(const t of pool)consider(t,false,0);
+    const candidates=[...rows.values()], chosen=[], used=new Map();
+    for(const row of candidates)if(previous.has(recordingKey(row.t)))row.score-=12;
+    while(candidates.length && chosen.length<size){
+      let best=-Infinity, index=0;
+      candidates.forEach((r,i)=>{
+        const score=r.score+preference(r.t)-(used.get(r.artist)||0)*4-(chosen.at(-1)?.artist===r.artist?10:0);
+        if(score>best){best=score;index=i;}
+      });
+      const row=candidates.splice(index,1)[0];
+      chosen.push(row);
+      used.set(row.artist,(used.get(row.artist)||0)+1);
+    }
+    return chosen.map(r=>r.t);
   }
 
   function discover(groups,signals,local,current,skipped,previous,salt,size=18){
@@ -55,7 +186,7 @@
     for(const t of known){
       if(t.id)ids.add(t.id);
       const by=credits(t);
-      names.add((by[0]||"")+"|"+songName(t,by));
+      names.add(recordingKey(t));
       for(const artist of by)artists.add(artist);
       const genre=genreOf(t);
       if(genre)genres.add(genre);
@@ -63,26 +194,31 @@
     const rows=new Map();
     for(const {seed,tracks,related} of groups){
       tracks.forEach((t,i)=>{
-        const by=credits(t), id=identity(t), name=songName(t,by), artist=by[0];
+        const {artist,name}=recordingParts(t), id=identity(t);
         const songKey=artist+"|"+name;
-        if(!artist || !name || ids.has(t.id) || names.has(songKey) || skipped.has(id) ||
+        if(!usefulArtist(artist) || !name || ids.has(t.id) || names.has(songKey) || skipped.has(id) ||
            Object.hasOwn(signals.listens,id) || t.duration<35 || t.duration>900 ||
            /(?:^| )(?:snippet|preview|teaser|превью|отрывок)(?: |$)/.test(name))return;
-        const score=(related?6:1)+6/(1+i/8)+(artists.has(artist)?0:4)+(genres.has(genreOf(t))?3:0)
+        const score=(related?6:5)+6/(1+i/8)+(artists.has(artist)?0:2)+(genres.has(genreOf(t))?3:0)
           +digest(salt+":"+id)*5-(previous.has(id)?30:0);
         const old=rows.get(songKey);
-        if(old){if(old.t.id===t.id)old.score+=3;return;}
         const waveReason=related?"Похоже на «"+seed.title+"»":"Ещё от "+seed.artist;
+        if(old){
+          if(preference(t)>preference(old.t))old.t=t;
+          if(score>old.score)Object.assign(old,{score,waveReason,seed:identity(seed)});
+          return;
+        }
         rows.set(songKey,{t,artist,score,waveReason,seed:identity(seed)});
       });
     }
-    const pool=[...rows.values()], chosen=[], used=new Map(), sources=new Map();
+    const pool=[...rows.values()], chosen=[], used=new Map(), sources=new Map(), providers=new Map();
     while(pool.length && chosen.length<size){
       let best=-Infinity, index=-1;
       pool.forEach((r,i)=>{
         const n=used.get(r.artist)||0;
         if(n>=3)return;
-        const value=r.score-n*6-(sources.get(r.seed)||0)*2-(chosen.at(-1)?.artist===r.artist?20:0);
+        const value=r.score+preference(r.t)-n*3-(providers.get(r.t.source)||0)*1.3
+          -(sources.get(r.seed)||0)*2-(chosen.at(-1)?.artist===r.artist?20:0);
         if(value>best){best=value;index=i;}
       });
       if(index<0)break;
@@ -90,6 +226,7 @@
       chosen.push(r);
       used.set(r.artist,(used.get(r.artist)||0)+1);
       sources.set(r.seed,(sources.get(r.seed)||0)+1);
+      providers.set(r.t.source,(providers.get(r.t.source)||0)+1);
     }
     return chosen.map(({t,waveReason})=>({...t,waveReason}));
   }
@@ -132,15 +269,15 @@
     for (const pool of [...pools, ...lists.map(p => p.tracks), liked, history]) {
       for (const t of pool || []) {
         if (!t || !t.title || !playable(t)) continue;
-        const id = identity(t);
+        const id = recordingKey(t);
         const old = candidates.get(id);
-        const quality = x => x.local ? 5 : x.source === "spotify" ? 4 : x.source === "soundcloud" ? 3 : 1;
-        if (!old || quality(t) > quality(old)) candidates.set(id, t);
+        if (!old || preference(t) > preference(old)) candidates.set(id, t);
       }
     }
-    const scored = [], currentId=current && identity(current);
-    for (const [id, t] of candidates) {
-      if (current && id === currentId && candidates.size > 1) continue;
+    const scored = [], currentId=current && recordingKey(current);
+    for (const [recording, t] of candidates) {
+      if (current && recording === currentId && candidates.size > 1) continue;
+      const id=identity(t);
       const names = credits(t), artist = names[0] || id, pos = seen.get(id);
       const affinity = Math.max(0, ...names.map(name => artists.get(name) || 0));
       const scores = [
@@ -157,7 +294,7 @@
       const reason = likedTrack ? "Из любимых" : scores[0][0] > 0 ? scores[0][1] :
         pos !== undefined ? "Слушали раньше" : "Новое для вас";
       const score = scores.reduce((s, [w]) => s + w, 0) + (bonus?bonus(t):0) + (likedTrack ? 1.5 : 0) +
-        (pos === undefined ? 3 : -12 / (1 + pos / 3)) + digest(salt + ":" + id) * 4.5;
+        (pos === undefined ? 3 : -12 / (1 + pos / 3)) + digest(salt + ":" + id) * 4.5 + (t.local?0:preference(t));
       scored.push({t, artist, score, reason, fresh:pos === undefined && !likedTrack, recent:pos < 3});
     }
     const selected = [], used = new Map();
@@ -215,5 +352,5 @@
       listens
     };
   }
-  root.Wave = {seeds,discover,choose,identity,norm,credits,freshSession,validSession,mark,listChanges,signals,addedKey};
+  root.Wave = {seeds,discover,choose,search,searchArtists,artistId,discography,radio,recordingKey,creditedTrack,identity,norm,credits,freshSession,validSession,mark,listChanges,signals,addedKey};
 })(typeof module === "object" ? module.exports : window);

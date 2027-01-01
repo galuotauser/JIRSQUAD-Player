@@ -19,7 +19,7 @@ function use(node){
  if(!node||used.has(node))return;
  used.add(node);walk(node);
 }
-const names='handleSpotifyImport handleAppleImport handleYandexImport handleVkImport handlePlaylistImport handleTikTokImport handleStreamInfo handleLyrics handleLyricsCandidates handleTranslate fetchWordLevelLyrics wordLinesToLrc scoreStreamCandidate getSourceOrderForCycle findCachedFile saveTrackSource getMetaCacheId queryGoogleTranslateFallback pruneDiskCache readConfiguredCacheLimitGb'.split(' ');
+const names='ytmusicSearch directYoutubeSearch parseSmartArtistAndTitle handleSpotifyImport handleAppleImport handleYandexImport handleVkImport handlePlaylistImport handleTikTokImport handleStreamInfo handleLyrics handleLyricsCandidates handleTranslate fetchWordLevelLyrics wordLinesToLrc scoreStreamCandidate getSourceOrderForCycle findCachedFile saveTrackSource getMetaCacheId queryGoogleTranslateFallback pruneDiskCache readConfiguredCacheLimitGb'.split(' ');
 for(const key of names){if(!defs.has(key))throw Error(key);use(defs.get(key))}
 for(const node of body)if([553,554,555,556,557,560,874,723,1064].includes(node.loc.start.line))use(node);
 let result=body.filter(n=>used.has(n)).map(n=>src.slice(n.start,n.end)).join('\n\n');

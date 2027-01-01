@@ -315,6 +315,7 @@ def catalog(kind, query, offset=0, scope=""):
     urls = {
         "chart": "https://api.deezer.com/chart/0/tracks?limit=16",
         "deezer": "https://api.deezer.com/search?" + urlencode(dict(q=query, limit=25, index=offset)),
+        "artists": "https://api.deezer.com/search/artist?" + urlencode(dict(q=query, limit=12)),
         "apple": "https://itunes.apple.com/search?" + urlencode(apple),
     }
     if kind not in urls:
@@ -420,7 +421,7 @@ class Bridge:
                 raise PlayerError("Нет полной записи SoundCloud.")
             manifest = self.sc.rewrite_hls_playlist(raw, url).replace("/api/proxy?u=", ORIGIN + "/api/proxy?u=")
             return dict(manifest=manifest)
-        if op in ("riff.resolve", "riff.import", "riff.lyrics", "riff.translate"):
+        if op in ("riff.search", "riff.resolve", "riff.import", "riff.lyrics", "riff.translate"):
             if self.testing and not self.preview_check:
                 return None
             result = self.media.worker.call(op[5:], args)

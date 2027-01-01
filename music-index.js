@@ -74,8 +74,7 @@ const MusicIndex=(()=>{
          (!albums && ["Локальный файл","Неизвестный исполнитель"].includes(name)))return;
       const artist=artistKey(track.artist);
       if(!albums && !artist)return;
-      const id=JSON.stringify(albums?[track.source,track.local?"":artist,name]:
-        [track.source==="spotify",artist]);
+      const id=albums?JSON.stringify([track.source,track.local?"":artist,name]):artist;
       const group=result.get(id);
       if(group){
         group.count++;

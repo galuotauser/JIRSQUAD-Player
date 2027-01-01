@@ -15,6 +15,7 @@ const Collection = (() => {
   };
   function artistLink(name,provider='') {
     if(!name || ["Локальный файл","Неизвестный исполнитель"].includes(name)) return esc(name);
+    if(["youtube","youtubeMusic","ytmusic"].includes(provider))name=name.replace(/\s*[-–—]\s*Topic$/i,"");
     // Keep the original display credits, including separators.
     return name.split(/(, | feat\.? | ft\.? | & | x )/i).map((part,i)=>
       i%2 ? esc(part) : '<button class="artist-link" data-action="artist" data-provider="'+esc(provider)+'" data-artist="'+esc(part)+'">'+esc(part)+'</button>'
@@ -28,17 +29,41 @@ const Collection = (() => {
     ).join("") || emptyCollection("artists");
   }
   function followLabel() {
-    const on=state.likedArtists.some(a=>Wave.norm(a)===profile.id);
+    const on=state.likedArtists.some(a=>Wave.artistId(a)===profile.id);
     $("#artistFollow").innerHTML=HEART_SVG+(on?"В любимых":"Нравится");
     $("#artistFollow").classList.toggle("liked",on);
     $("#artistFollow").setAttribute("aria-pressed",on);
   }
-  const matches = (t,id) => Wave.norm(t?.artist)===id || Wave.credits(t).includes(id);
+  const matches = (t,id) => {
+    const credited=Wave.creditedTrack(t);
+    return Wave.artistId(credited.artist)===id || Wave.credits(credited).includes(id);
+  };
+  function portrait(name,photo,cover){
+    const initial=document.createElement("span");
+    initial.textContent=Array.from(name)[0]?.toUpperCase()||"";
+    initial.setAttribute("aria-hidden","true");
+    const images=[MusicIndex.importedCover(photo),cover].filter(Boolean)
+      .map(url=>coverSource({cover:url})).filter(src=>src!==APP_ART);
+    if(!images.length)return initial;
+    const img=new Image();
+    img.alt="";img.loading="lazy";
+    img.onerror=()=>{
+      unavailableCovers.add(img.getAttribute("src"));
+      if(unavailableCovers.size>256)unavailableCovers.delete(unavailableCovers.values().next().value);
+      if(images.length)img.src=images.shift();
+      else img.replaceWith(initial);
+    };
+    img.src=images.shift();
+    return img;
+  }
   function paintArtist() {
     if(!profile) return;
-    const p=profile, tracks=state.lists.artist=unique(p.tracks);
+    const p=profile, tracks=state.lists.artist=p.tracks;
     const cover=tracks.find(t=>t.cover);
-    $("#artistImage").innerHTML=cover ? coverImg(cover,"tr-cover") : '<span>'+esc(p.name.slice(0,1))+'</span>';
+    if(p.lastCover!==cover?.cover || p.lastPhoto!==p.photo || !p.painted){
+      p.painted=true;p.lastCover=cover?.cover;p.lastPhoto=p.photo;
+      $("#artistImage").replaceChildren(portrait(p.name,p.photo,cover?.cover));
+    }
     $("#artistName").textContent=p.name;
     $("#artistPlay").disabled=!tracks.length;
     const next=p.sources.some(src=>!src.done);
@@ -59,6 +84,12 @@ const Collection = (() => {
   async function fetchShelf(p,src){
     const provider=src.provider;
     if(src.done)return [];
+    if(["soundcloud","youtube","audius"].includes(provider)){
+      const rows=await (provider==="soundcloud"?searchSoundCloud(p.name,11000):
+        provider==="youtube"?searchYouTube(p.name):catalogue("audio.search",{query:p.name},11000));
+      src.done=true;
+      return (rows||[]).filter(t=>matches(t,p.id));
+    }
     if(provider==="spotify"){
       if(!spotifyToken()){src.done=true;return [];}
       const page=await spotifyApi("search?type=track&limit=10&offset="+src.offset+"&q="+encodeURIComponent('artist:"'+p.name.replace(/"/g,"")+'"'));
@@ -125,15 +156,26 @@ const Collection = (() => {
     if(!p.sources.some(s=>!s.done))return;
     p.busy=true;p.error=false;paintArtist();
     try {
-      const pages=await Promise.allSettled(p.sources.map(source=>fetchShelf(p,source)));
+      // Show the first available songs even when a slower provider is still pending.
+      const pages=await Promise.allSettled(p.sources.map(async source=>{
+        const rows=await fetchShelf(p,source);
+        if(profile===p && !p.tracks.length && rows.length){
+          p.tracks=Wave.discography(rows,recommendationPlayable).slice(0,10);
+          paintArtist();
+        }
+        return rows;
+      }));
       if(profile!==p)return;
-      const loaded=new Set(p.tracks.map(Wave.identity));
+      // Interleave pages so a large release catalogue cannot hide other providers.
+      // Keep positions stable while upgrading duplicates already on screen.
+      const batches=pages.filter(r=>r.status==="fulfilled").map(r=>r.value);
+      if(batches.length!==pages.length)p.error=true;
       const batch=[];
-      for(const result of pages){
-        if(result.status==="fulfilled")batch.push(...result.value);
-        else p.error=true;
-      }
-      p.buffer=unique(batch).filter(t=>!loaded.has(Wave.identity(t)));
+      const length=Math.max(0,...batches.map(rows=>rows.length));
+      for(let i=0;i<length;i++)for(const rows of batches)if(rows[i])batch.push(rows[i]);
+      const combined=Wave.discography([...p.tracks,...batch],recommendationPlayable);
+      p.buffer=combined.splice(p.tracks.length);
+      p.tracks=combined;
       drain(p);
     } finally { if(profile===p){p.busy=false;paintArtist();} }
   }
@@ -158,20 +200,29 @@ const Collection = (() => {
     renderRows($("#albumList"),tracks,"album");
     switchView("album",{track:t,origin:tracks});
   }
-  function openArtist(name, online=true, provider="") {
-    const id=Wave.norm(name);
+  function openArtist(name, online=true) {
+    const id=Wave.artistId(name);
     if(!id) return;
+    const hit=state.lists.searchArtists?.find(a=>a.id===id);
+    name=hit?.name||name.replace(/\s*[-–—]\s*Topic$/i,"").trim();
     if(!$("#fsView").classList.contains("hidden")) closeFs();
     setPlayerPanel();
     const back=$(".view.active").id.slice(5);
     const pool=[state.current,...state.localTracks,...state.liked,...state.history,...state.lists.chart,
       ...state.lists.search,...(state.lists.wave||[]),...state.queue,...state.playlists.flatMap(p=>p.tracks)];
-    const spotify=provider==="spotify";
-    const sources=online?(spotify?(spotifyToken()?["spotify"]:[]):["deezer","apple"]).map(shelf):[];
-    profile={id,name,sources,buffer:[],back:back==="artist"?profile?.back||"home":back,
-      tracks:unique(pool.filter(t=>t && (t.source==="spotify")===spotify && matches(t,id)))};
-    switchView("artist",{name,provider,online});
+    const providers=["apple","deezer","youtube","soundcloud","audius"];
+    if(spotifyToken())providers.unshift("spotify");
+    const sources=online?providers.map(shelf):[];
+    const tracks=Wave.discography(pool.filter(t=>t && matches(t,id)),recommendationPlayable);
+    const p=profile={id,name,sources,buffer:[],back:back==="artist"?profile?.back||"home":back,
+      tracks,photo:hit?.photo||tracks.find(t=>t.artistPhoto)?.artistPhoto};
+    switchView("artist",{name,online});
     paintArtist();
+    if(online && !p.photo && !window.MobileAudio)searchArtistNames(name).then(rows=>{
+      if(profile!==p)return;
+      p.photo=rows.find(a=>Wave.artistId(a.name)===id)?.photo;
+      if(p.photo)paintArtist();
+    }).catch(()=>{});
     if(online)return more();
   }
   function record(t) {
@@ -597,7 +648,7 @@ const Collection = (() => {
     $("#artistPlay").onclick=()=>playFromList(state.lists.artist,0);
     $("#artistBack").onclick=()=>switchView(profile?.back||"home");
     $("#artistFollow").onclick=()=>{
-      const i=state.likedArtists.findIndex(a=>Wave.norm(a)===profile.id);
+      const i=state.likedArtists.findIndex(a=>Wave.artistId(a)===profile.id);
       if(i<0)state.likedArtists.unshift(profile.name);else state.likedArtists.splice(i,1);
       Wave.mark(waveSession,"artists",profile.id,i<0);persistWaveSession();
       LS.set("nw_artists",state.likedArtists);
@@ -649,5 +700,5 @@ const Collection = (() => {
     $("#spotifyImportBtn").onclick=()=>SpotifyHub.open();
     $("#importPlaylistBtn").onclick=()=>openImport();
   }
-  return {init,artistLink,openArtist,openAlbum,paintArtist,more,record,pasted,richPaste,detect,unique,mapped,openImport,playLink};
+  return {init,artistLink,portrait,openArtist,openAlbum,paintArtist,more,record,pasted,richPaste,detect,unique,mapped,openImport,playLink};
 })();
