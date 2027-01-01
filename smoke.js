@@ -205,9 +205,9 @@ window.testPlayback = async () => {
     $("#albumBack").click();check.albumBack=!!$("#view-home.active");
     check.matteNoPointerRepaint=!$("#ambient, #fsBg") && !pane.classList.contains("lit");
     const frame=$(".wave-frame");
-    check.mixCover=getComputedStyle(frame,"::before").backgroundImage.includes("horizon.jpg") &&
+    check.mixCover=$(".wave-photos img")?.dataset.photo==="amber" &&
       !!$("#homeJump button[data-home-view=local]") && $(".sun-mark").naturalWidth>0 &&
-      $(".sun-mark").getAttribute("src")===APP_ART;
+      $(".sun-mark").getAttribute("src")===APP_ART+"#mark";
     check.cinemaPreferences=uiSettings.density==="standard" && uiSettings.size==="regular" &&
       uiSettings.atmosphere===true && document.body.dataset.atmosphere==="on" &&
       !$("#uiDensity,#uiSize,#uiMotion,#uiAtmosphere");
@@ -280,13 +280,14 @@ window.testPlayback = async () => {
       chooseAccent(color);
       check[scene+"Picker"]=document.body.dataset.scene===scene && Studio.accent()===color &&
         LS.get("nw_ui",{}).uiAccent===color && $$("[data-accent-picker]").every(el=>el.value===color);
-      const cool=["cyan","indigo","violet"].includes(scene),art=cool?"waves/indigo.png":"horizon.jpg";
+      const art=Focus.photos[scene];
+      for(let i=0;i<80 && $(".wave-photos img:last-child")?.dataset.photo!==art;i++)await new Promise(r=>setTimeout(r,25));
       const logo=bounds($(".sun-mark")),back=bounds(frame);
-      check[scene+"Sun"]=getComputedStyle(frame,"::before").backgroundImage.includes(art) &&
-        Math.abs(logo.x+logo.width/2-back.x-back.width*(cool?.7215:.73))<1 &&
-        Math.abs(logo.y+logo.height/2-back.y-back.height*(cool?.533:.54))<1;
+      check[scene+"Sun"]=$(".wave-photos img:last-child")?.dataset.photo===art &&
+        Math.abs(logo.x+logo.width/2-back.x-back.width*.73)<1 &&
+        Math.abs(logo.y+logo.height/2-back.y-back.height*.54)<1;
     }
-    for(const image of ["waves/indigo.png","horizon.jpg",...["spotify","applemusic","soundcloud","vk","audius","youtube","youtubemusic","yandexmusic"].map(k=>"brands/"+k+".svg"),"brands/deezer.png"]){
+    for(const image of [...new Set(Object.values(Focus.photos).map(name=>"waves/"+name+".png")),...["spotify","applemusic","soundcloud","vk","audius","youtube","youtubemusic","yandexmusic"].map(k=>"brands/"+k+".svg"),"brands/deezer.png"]){
       const asset=new Image();asset.src=image;
       check[image]=await asset.decode().then(()=>asset.naturalWidth>0,()=>false);
     }

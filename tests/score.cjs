@@ -41,6 +41,11 @@ fs.mkdirSync(out,{recursive:true});
       return playFromList(testTracks,0);
     });
     await p.waitForFunction(()=>state.playing && !audio.paused && audio.currentTime>0 && Score.stats().energy>.28);
+    assert.ok(await p.evaluate(()=>{
+      const photo=document.querySelector(".wave-photos");
+      return getComputedStyle(photo).transform==="none" &&
+        !document.querySelector(".wave-sky :is(.score-light,.score-reflection)");
+    }),"The home photo stays still during bass peaks");
     await p.evaluate(()=>openFs());
     await p.waitForFunction(()=>!$("#fsSpectrum").hidden && Score.stats().energy>.36);
     await p.waitForTimeout(475);

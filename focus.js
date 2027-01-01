@@ -93,10 +93,29 @@ const Focus=(()=>{
     tones[6]=clean(accent);tones[7]=controlColor(accent,scheme,tones);
     return tones;
   }
+  const photos={amber:"amber",crimson:"amber",gold:"gold",leaf:"jade",jade:"jade",
+    cyan:"blue",indigo:"blue",violet:"violet",rose:"rose",silver:"silver"};
+  let requested="";
+  async function showPhoto(scene){
+    const layer=document.querySelector(".wave-photos"),name=photos[scene];
+    if(!layer || requested===name)return;
+    requested=name;
+    const image=new Image();
+    image.alt="";image.src="waves/"+name+".png";
+    try{await image.decode()}catch{if(name===requested)requested="";return}
+    if(name!==requested || layer.lastElementChild?.dataset.photo===name)return;
+    image.dataset.photo=name;
+    const previous=layer.lastElementChild;
+    layer.replaceChildren(...(previous?[previous]:[]),image);
+    if(!previous || motionLimited()){previous?.remove();return}
+    const fade=image.animate([{opacity:0},{opacity:1}],{duration:380,easing:"ease-out"});
+    fade.onfinish=()=>previous.remove();
+  }
   function apply(value,safeColor){
     const color=clean(value),body=document.body,scheme=mode(body.dataset.scheme);
     const art=scene(color);
     if(body.dataset.scene!==art)body.dataset.scene=art;
+    showPhoto(art);
     body.style.setProperty("--picked-accent",color);
     const safe=safeColor || controlColor(color,scheme);
     body.style.setProperty("--control-accent",safe);
@@ -115,16 +134,8 @@ const Focus=(()=>{
   }
   function init(){
     let frame=0,dirty=false;
-    // Decode the other local landscape before the picker crosses a hue boundary.
-    function warmScene(){
-      const image=new Image();
-      image.src=["cyan","indigo","violet"].includes(document.body.dataset.scene)
-        ?"horizon.jpg":"waves/indigo.png";
-      image.decode().catch(()=>{});
-    }
     document.getElementById("lookDock").addEventListener("toggle",e=>{
-      if(e.newState==="open")warmScene();
-      else commit();
+      if(e.newState!=="open")commit();
     });
     function preview(){
       frame=0;
@@ -159,7 +170,7 @@ const Focus=(()=>{
     }
     apply(uiSettings.uiAccent);
   }
-  return {settings,persistable,mode,palette,controlColor,scene,badge,apply,init,fixed};
+  return {settings,persistable,mode,palette,controlColor,scene,photos,badge,apply,init,fixed};
 })();
 if(typeof module!=="undefined")module.exports=Focus;
 

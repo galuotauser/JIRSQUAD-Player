@@ -75,7 +75,7 @@ const Score=(()=>{
   const timing={touch:130,menu:190,page:250,disc:375};
   const runs=new Map(), lows=ScoreMath.bass(), pressure=ScoreMath.governor();
   let active=false, nativeVisible=true, economy=false, lastId="", lastArt="", guard=0;
-  let homeLight, stageLight, reflection, cursorFrame=0, cursorTime=0;
+  let stageLight;
   let currentArt=null, energy=0, lastDraw=0, returnToWave=false;
   const sleeping=()=>document.hidden||!nativeVisible;
   const allowed=()=>active&&!sleeping()&&!motionLimited();
@@ -291,27 +291,24 @@ const Score=(()=>{
   }
   function glint(direction){
     if(!allowed()||restrained())return;
-    const mark=$("#view-home.active .sun-mark"), brand=$(".brand-cap img");
-    const deck=$("#fsView:not(.hidden) .fs-eyebrow img");
-    for(const [name,img] of [["sun",mark],["brand",deck||brand]]){
-      if(!img || (name==="sun" && !$("#fsView").classList.contains("hidden")))continue;
-      const rect=img.getBoundingClientRect();
-      if(!rect.width || rect.bottom<0 || rect.top>innerHeight)continue;
-      const box=localRect(rect);
-      const shine=document.createElement("span");
-      shine.className="score-glint";shine.setAttribute("aria-hidden","true");
-      Object.assign(shine.style,{left:box.left+"px",top:box.top+"px",
-        width:box.width+"px",height:box.height+"px"});
-      document.body.append(shine);
-      animate("glint-"+name,shine,[
-        {backgroundPosition:(direction>0?"110%":"-10%")+" 50%",opacity:0},
-        {opacity:.93,offset:.46},{backgroundPosition:(direction>0?"-10%":"110%")+" 50%",opacity:0}
-      ],435,"cubic-bezier(.36,.1,.42,.96)",()=>shine.remove());
-      animate("shine-"+name,img,[
-        {scale:"1",rotate:"0deg"},{scale:"1.035",rotate:(direction*4)+"deg",offset:.4},
-        {scale:"1",rotate:"0deg"}
-      ],410,out);
-    }
+    const img=$("#fsView:not(.hidden) .fs-eyebrow img") || $(".brand-cap img");
+    if(!img)return;
+    const rect=img.getBoundingClientRect();
+    if(!rect.width || rect.bottom<0 || rect.top>innerHeight)return;
+    const box=localRect(rect);
+    const shine=document.createElement("span");
+    shine.className="score-glint";shine.setAttribute("aria-hidden","true");
+    Object.assign(shine.style,{left:box.left+"px",top:box.top+"px",
+      width:box.width+"px",height:box.height+"px"});
+    document.body.append(shine);
+    animate("glint-brand",shine,[
+      {backgroundPosition:(direction>0?"110%":"-10%")+" 50%",opacity:0},
+      {opacity:.93,offset:.46},{backgroundPosition:(direction>0?"-10%":"110%")+" 50%",opacity:0}
+    ],435,"cubic-bezier(.36,.1,.42,.96)",()=>shine.remove());
+    animate("shine-brand",img,[
+      {scale:"1",rotate:"0deg"},{scale:"1.035",rotate:(direction*4)+"deg",offset:.4},
+      {scale:"1",rotate:"0deg"}
+    ],410,out);
   }
   function primary(){
     if(!$("#fsView").classList.contains("hidden"))return $("#fsCover");
@@ -502,36 +499,6 @@ const Score=(()=>{
     flight.masked=masked;
   }
 
-  // Time-based, constrained momentum for the light travelling over the sky.
-  const cursor={x:0,y:0,a:0}, target={x:0,y:0,a:0};
-  function tilt(ts){
-    cursorFrame=0;
-    if(!allowed()||restrained())return resetTilt();
-    const gain=1-Math.exp(-Math.min(70,ts-cursorTime)/94);
-    cursorTime=ts;
-    let more=false;
-    for(const k of ["x","y","a"]){
-      const d=target[k]-cursor[k];
-      cursor[k]+=d*gain;
-      if(Math.abs(d)>(k==="a"?.002:.25))more=true;
-    }
-    reflection.style.transform="translate("+cursor.x.toFixed(2)+"px,"+cursor.y.toFixed(2)+"px)";
-    reflection.style.opacity=more?cursor.a.toFixed(3):String(target.a);
-    if(more)cursorFrame=requestAnimationFrame(tilt);
-  }
-  function resetTilt(){
-    cancelAnimationFrame(cursorFrame);cursorFrame=0;
-    Object.assign(cursor,{x:0,y:0,a:0});Object.assign(target,cursor);
-    if(reflection){reflection.style.opacity="0";reflection.style.transform="";}
-  }
-  function moveLight(x=0,y=0,a=0){
-    if(!allowed()||restrained())return;
-    Object.assign(target,{x,y,a});
-    if(!cursorFrame){
-      cursorTime=performance.now()-8;
-      cursorFrame=requestAnimationFrame(tilt);
-    }
-  }
   function lightAt(selector,kind){
     const light=document.createElement("span");
     light.className=kind;light.setAttribute("aria-hidden","true");
@@ -550,13 +517,11 @@ const Score=(()=>{
         animate(channel,surface,[{transform:start},{transform:"scale(1)"}],255,out);
       }
     }
-    for(const [name,node] of [["sun",homeLight],["deck",stageLight]]){
-      const opacity=+node.style.opacity;
-      stop("tail-"+name);
-      node.style.opacity="0";
-      if(fade && opacity && allowed()){
-        animate("tail-"+name,node,[{opacity},{opacity:0}],330,out);
-      }
+    const opacity=+stageLight.style.opacity;
+    stop("tail-deck");
+    stageLight.style.opacity="0";
+    if(fade && opacity && allowed()){
+      animate("tail-deck",stageLight,[{opacity},{opacity:0}],330,out);
     }
     currentArt=null;
   }
@@ -571,7 +536,7 @@ const Score=(()=>{
     if(level===energy && currentArt===art)return raw;
     if(energy===0 && level>0){
       for(const id of ["npCover","fsArt","waveArtwork"])stop("damp-"+id);
-      stop("tail-sun");stop("tail-deck");
+      stop("tail-deck");
     }
     if(currentArt && currentArt!==art)currentArt.style.transform="";
     energy=level;currentArt=art;
@@ -583,7 +548,6 @@ const Score=(()=>{
     }
     const light=level*(restrained()?.15:.32);
     stageLight.style.opacity=full?light.toFixed(3):"0";
-    homeLight.style.opacity=home&&!full?light.toFixed(3):"0";
     return raw;
   }
   function reset(){
@@ -595,14 +559,14 @@ const Score=(()=>{
     stopStage();
     guard++;
     for(const channel of runs.keys())stop(channel);
-    resetTilt();release();
+    release();
   }
   function sample(ts){
     const save=pressure.observe(ts);
     if(save!==economy){
       economy=save;
       document.body.classList.toggle("score-economy",save);
-      if(save){resetTilt();stop("rail-smear");stopStage();}
+      if(save){stop("rail-smear");stopStage();}
     }
     // Keep motion compositor-native. Cap canvas analysis separately so a
     // 240 Hz monitor doesn't mean 240 FFT reads and canvas paints per second.
@@ -635,16 +599,7 @@ const Score=(()=>{
     if(CSS.supports("animation-timing-function",spring)){
       body.style.setProperty("--score-return",spring);
     }
-    homeLight=lightAt(".wave-frame","score-light");
     stageLight=lightAt(".fs-art-stage","score-light");
-    reflection=lightAt(".wave-sky","score-reflection");
-    const banner=$(".mix-heading");
-    banner.addEventListener("pointermove",e=>{
-      if(!allowed()||restrained()||e.pointerType!=="mouse")return;
-      const box=banner.getBoundingClientRect();
-      moveLight((e.clientX-box.x-box.width*.65)*.15,(e.clientY-box.y-box.height*.5)*.24,.23);
-    },{passive:true});
-    banner.addEventListener("pointerleave",()=>moveLight());
     window.addEventListener("maclourier:visibility",e=>{
       nativeVisible=e.detail!==false;visibility();
     });

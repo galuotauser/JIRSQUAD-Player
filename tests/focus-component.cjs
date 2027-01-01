@@ -29,11 +29,11 @@ const path=require("node:path"),assert=require("node:assert/strict");
       if(window.writes!==before+1)throw Error("expected one commit");
       const profile=JSON.parse(window.saved);
       if(profile.uiAccent!==c||profile.autoFull||profile.waveOnline||!profile.gapless)throw Error("state drift");
-      grades.push(getComputedStyle(document.querySelector(".wave-frame"),"::before").filter);
+      grades.push(Focus.photos[document.body.dataset.scene]);
     }
     return grades;
   });
-  assert.equal(new Set(result).size,10);
+  assert.deepEqual(result,["amber","blue","rose","silver","gold","jade","jade","violet","blue","amber"]);
   for(const [width,height] of [[640,500],[1024,710],[1440,900],[1920,1080]]){
     await p.setViewportSize({width,height});
     const geo=await p.evaluate(()=>{
@@ -44,7 +44,7 @@ const path=require("node:path"),assert=require("node:assert/strict");
     });
     assert.ok(geo.x<.3&&geo.y<.3&&geo.inside,JSON.stringify(geo));
   }
-  console.log("Isolated component: 10 unique scene grades, synchronized picker pair, consent retained, 4 geometry checks passed.");
+  console.log("Isolated component: 10 accent families mapped to 7 photos, synchronized picker pair, consent retained, 4 geometry checks passed.");
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1;});
 

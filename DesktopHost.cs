@@ -361,7 +361,7 @@ internal sealed class PlayerHost : Form {
         {"score.css","text/css; charset=utf-8"}, {"score.js","text/javascript; charset=utf-8"},
         {"personal.css","text/css; charset=utf-8"}, {"listening.js","text/javascript; charset=utf-8"},
         {"workshop.js","text/javascript; charset=utf-8"},
-        {"waves/indigo.png","image/png"}, {"brands/deezer.png","image/png"},
+        {"brands/deezer.png","image/png"},
         {"index.html","text/html; charset=utf-8"}, {"app-icon.svg","image/svg+xml"}, {"app-icon.png","image/png"}, {"style.css","text/css; charset=utf-8"},
         {"spotify_hub.js","text/javascript; charset=utf-8"}, {"record_finder.js","text/javascript; charset=utf-8"},
         {"lyrics.js","text/javascript; charset=utf-8"}, {"lyrics.css","text/css; charset=utf-8"},
@@ -697,6 +697,8 @@ internal sealed class PlayerHost : Form {
     }
 
     PlayerHost(string[] args) {
+        foreach(string photo in new [] {"amber","gold","jade","blue","violet","rose","silver"})
+            files["waves/"+photo+".png"]="image/png";
         for(int i=1;i<=10;i++)files["print-"+i+".jpg"]="image/jpeg";
         foreach(string brand in new [] {"spotify","soundcloud","applemusic","audius","youtube","youtubemusic","yandexmusic","vk"})
             files["brands/"+brand+".svg"]="image/svg+xml";

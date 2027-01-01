@@ -102,10 +102,14 @@ body[data-font=onest] #app #main #view-home .mix-heading{
   padding:clamp(25px,3.2vw,64px) clamp(28px,3.85vw,74px);box-shadow:var(--air-shadow);
 }
 body[data-font=onest] #main .wave-sky::after{
-  background:linear-gradient(90deg,#0d0e10fa 0%,#121214b3 30%,#090a0d26 55%,transparent 73%),
-    linear-gradient(0deg,#08090c33,transparent 58%);
+  background:linear-gradient(90deg,#09090bf5,#09090bc9 29%,#09090b55 56%,transparent 83%),
+    radial-gradient(ellipse 20% 62% at 73% 54%,#0007,transparent),linear-gradient(0deg,#07070940,transparent 58%);
 }
-body[data-font=onest] #app #main .wave-frame .sun-mark{width:7.2%;opacity:1;filter:none}
+@media(max-width:900px){
+  body[data-font=onest] #main .wave-sky::after{
+    background:linear-gradient(90deg,#09090bf5,#09090bc9 42%,#09090b60 72%,#09090b20);
+  }
+}
 body[data-font=onest] #app #main .mix-heading h1{
   color:#fff9ef;font-family:var(--display);font-size:clamp(52px,6.15vw,118px);font-weight:400;
   margin:clamp(6px,1.4vh,18px) 0 10px -.028em;letter-spacing:-.068em;line-height:1;

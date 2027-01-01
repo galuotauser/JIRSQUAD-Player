@@ -5,7 +5,7 @@
   --score-out:cubic-bezier(.18,.75,.22,1);
   --score-return:cubic-bezier(.18,.78,.26,1.05);
 }
-.score-echo,.score-glint,.score-light,.score-reflection {
+.score-echo,.score-glint,.score-light {
   display:block;
   pointer-events:none;
   user-select:none;
@@ -24,25 +24,11 @@
   background:linear-gradient(112deg,transparent 37%,#ffffff32 44%,#fff 49%,#fff 51%,#ffffff32 56%,transparent 63%) 125% 50% / 350% 100% no-repeat;
   mix-blend-mode:screen;
 }
-.score-light,.score-reflection {
+.score-light {
   position:absolute;
   opacity:0;
   background:radial-gradient(closest-side,var(--air-main,var(--accent)),transparent 98%);
   border-radius:50%;
-}
-.wave-frame>.score-light {
-  z-index:1;
-  width:47%;
-  aspect-ratio:1.75;
-  left:73%;
-  top:54%;
-  translate:-50% -50%;
-  mix-blend-mode:screen;
-}
-.wave-sky>.score-reflection {
-  inset:1% 2% 5% 46%;
-  background:radial-gradient(closest-side,var(--air-edge,var(--accent)),transparent 98%);
-  mix-blend-mode:screen;
 }
 .fs-art-stage>.score-light {
   inset:-31%;
@@ -207,7 +193,7 @@ body:is(.score-economy,.score-sleep,.game-mode) .score-rail-smear {display:none}
     to {opacity:1;transform:none}
   }
 }
-body.score-economy :is(.score-glint,.score-reflection){display:none}
+body.score-economy .score-glint{display:none}
 body.score-economy #app :is(#lookDock,#shelf,#queueDrawer,#eqPanel,#trackMenu),
 body.score-economy :is(#modalRoot .modal,#atlasFinder){backdrop-filter:none!important}
 body.score-sleep *,body.score-sleep *::before,body.score-sleep *::after {
@@ -218,5 +204,5 @@ body.score-sleep *,body.score-sleep *::before,body.score-sleep *::after {
   body[data-score] *,body[data-score] *::before,body[data-score] *::after {
     animation:none!important;transition:none!important;
   }
-  body[data-score] :is(.score-reflection,.score-echo,.score-glint,.score-light) {display:none}
+  body[data-score] :is(.score-echo,.score-glint,.score-light) {display:none}
 }

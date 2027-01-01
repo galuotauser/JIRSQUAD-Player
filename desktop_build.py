@@ -26,7 +26,7 @@ BUNDLE = [*SDK.values(), "hls.min.js", "hls.LICENSE.txt", "MACLOURIER.Host.exe"]
 ASSETS = ["horizon.jpg", *(f"print-{i}.jpg" for i in range(1,11)), "palette.js", "local-playback.js", "app-icon.ico", "window-icon.ico", "app-icon.svg", "app-icon.png", "tabler.LICENSE.txt", "cinema.css", "cinema.js", "atlas.css", "atlas.js", "local-media.js", "provider-links.js", "music-index.js", "index.html", "style.css", "wave.js", "app.js", "integrations.js", "smoke.js",
           "studio.js", "studio.css", "lyrics.js", "lyrics.css", "riff/exports.js", "riff/english.js", "library.js", "effects.js", "spotify_hub.js", "record_finder.js",
           "signal.css", "stage.css", "signal.webp", "signal.js"]
-ASSETS.extend(["focus.js", "focus.css", "folio.css", "score.css", "score.js", "waves/indigo.png",
+ASSETS.extend(["focus.js", "focus.css", "folio.css", "score.css", "score.js", *(f"waves/{name}.png" for name in ("amber","gold","jade","blue","violet","rose","silver")),
                "fonts/Onest.ttf", "fonts/Onest-OFL.txt",
                "fonts/LibertinusSerif-Regular.ttf", "fonts/LibertinusSerif-Bold.ttf", "fonts/LibertinusSerif-OFL.txt",
                "brands/SOURCES.txt", "brands/SIMPLE-ICONS-LICENSE.md", "brands/deezer.png",
