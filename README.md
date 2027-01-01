@@ -35,7 +35,7 @@
 
 ## Запуск Windows
 
-Для новой версии соберите MACLOURIER по инструкции ниже. [Предыдущие выпуски](https://github.com/galuotauser/JIRSQUAD-Player/releases) доступны под прежним названием. Нужен [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Если старая версия запущена, выберите «Выйти» в трее.
+Для новой версии соберите MACLOURIER по инструкции ниже. [Предыдущие выпуски](https://github.com/galuotauser/MACLOURIER-PLAYER/releases) доступны под прежним названием. Нужен [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Если старая версия запущена, выберите «Выйти» в трее.
 
 В репозитории `start.bat` ищет готовую сборку в `dist`, а при её отсутствии запускает исходники через Python. Для сборки нужны Python x64, зависимости из `requirements.txt`, PyInstaller, компилятор .NET Framework и инструменты Riff, перечисленные ниже. Выполните `python -m PyInstaller MACLOURIER.spec` в корне проекта. При первой сборке скрипт загрузит WebView2 SDK и hls.js с проверкой SHA-256. Результат появится в `dist/MACLOURIER.exe`.
 
